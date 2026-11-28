@@ -427,6 +427,23 @@ def simplify_ring(points: list[tuple[Point, Any]]) -> list[tuple[Point, Any]]:
     return ring
 
 
+def ring_edges(ring: list[tuple[Point, Any]], role: "EdgeRole" = None) -> list["Edge"]:
+    """Cut edges along a closed ring of ``(point, tag)`` (as for
+    :func:`simplify_ring`): tag ``None`` is a line to the next point, or
+    ``(centre, clockwise)`` for an arc. The ring is simplified first."""
+    role = EdgeRole.OUTLINE if role is None else role
+    ring = simplify_ring(ring)
+    out = []
+    for k, (p, tag) in enumerate(ring):
+        q = ring[(k + 1) % len(ring)][0]
+        if tag is None:
+            out.append(Edge(p, q, LineType.CUT, role=role))
+        else:
+            cen, cw = tag
+            out.append(Edge(p, q, LineType.CUT, role=role, center=cen, clockwise=cw))
+    return out
+
+
 def _inside(p: Point, poly: list[Point]) -> bool:
     """Even-odd point in polygon (points on the boundary may go either way;
     callers probe loops that do not touch)."""

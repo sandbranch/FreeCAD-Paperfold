@@ -425,3 +425,16 @@ comparatively mechanical once the math is right.
   direction (FD) on FEFCO styles, slit lock / tongue tuck options (no
   public source for their geometry was looked for or found; ECMA code
   30 "scissor lock" is a different closure).
+- 2026-11-28: CI's first GitHub run (push of 3e3dc5f) green on the first
+  try: run 46196340703, pytest 224 passed, all 5 headless and 4 GUI
+  markers. ECMA B40.20.00.00 glued four-corner tray
+  (`styles/ecma_b40_20_00_00.py`), checked on ECMA p. 41 (layout, 3D
+  sketch with the flap edges inside the end walls), coding pp. 34 to 35
+  (40 = glued tray with 4 single walls, 20 = glued corner, not webbed).
+  Corner flaps are GLUE_TAB panels on the A walls, layer -1 inside the B
+  walls; end walls T short of the side creases, flaps T short of the base
+  crease (negative controls in the test: layer 0, clearance 0 each give
+  the interference they should). `pattern.ring_edges()` added (ring of
+  (point, tag) to cut edges). GUI styles render turns ECMA B trays over
+  and uses 200 x 150 x 50. pytest 238, PAPERFOLD-STYLES-OK (8 styles),
+  `renders/styles/fold_B40200000_*.png` looked at.

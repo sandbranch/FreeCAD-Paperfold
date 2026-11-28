@@ -11,7 +11,7 @@ from typing import Callable
 
 from ..params import StyleSchema
 from ..pattern import FlatPattern
-from . import ecma_a20_20_01_01, ecma_a20_20_03_01, fefco_0200, fefco_0201, fefco_0203, fefco_0320, fefco_0427
+from . import ecma_a20_20_01_01, ecma_a20_20_03_01, ecma_b40_20_00_00, fefco_0200, fefco_0201, fefco_0203, fefco_0320, fefco_0427
 
 Generator = Callable[..., FlatPattern]
 
@@ -23,6 +23,7 @@ STYLES: dict[str, Generator] = {
     "FEFCO 0427": fefco_0427.generate,
     "ECMA A20.20.01.01": ecma_a20_20_01_01.generate,
     "ECMA A20.20.03.01": ecma_a20_20_03_01.generate,
+    "ECMA B40.20.00.00": ecma_b40_20_00_00.generate,
 }
 
 # Declared parameter schema per style, same keys as STYLES.
@@ -34,6 +35,7 @@ SCHEMAS: dict[str, StyleSchema] = {
     "FEFCO 0427": fefco_0427.SCHEMA,
     "ECMA A20.20.01.01": ecma_a20_20_01_01.SCHEMA,
     "ECMA A20.20.03.01": ecma_a20_20_03_01.SCHEMA,
+    "ECMA B40.20.00.00": ecma_b40_20_00_00.SCHEMA,
 }
 
 

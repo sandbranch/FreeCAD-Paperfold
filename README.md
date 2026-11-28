@@ -39,6 +39,7 @@ freecad/                       namespace package (no __init__.py)
       styles/fefco_0200.py, fefco_0203.py, fefco_0320.py, fefco_0427.py
       styles/_slotted.py       shared builder for the FEFCO 02 slotted cases
       styles/ecma_a20_20_03_01.py, ecma_a20_20_01_01.py   same interface
+      styles/ecma_b40_20_00_00.py   glued four-corner tray
       params.py                declared parameter schema (labels, tooltips, defaults)
       export.py                production DXF (R12), SVG and CFF2 export
       fold.py                  fold kinematics and the structural check
@@ -428,6 +429,7 @@ mountains.
 | FEFCO 0427 | Folder with double end walls (mailer) | p. 44 | inside exact, no interference at all |
 | ECMA A20.20.01.01 | Straight tuck end | ECMA code p. 24, coding p. 17 | both tucks land in panel 3 |
 | ECMA A20.20.03.01 | Reverse tuck end | ECMA code pp. 6 to 8, 17, 25 | tucks land in panels 3 and 1 |
+| ECMA B40.20.00.00 | Glued four-corner tray | ECMA code p. 41, coding pp. 34 to 35 | corner flaps glued inside the end walls, no interference |
 
 The FEFCO code PDF is FEFCO's own: "International Fibreboard Case Code",
 11th edition (2007), fefco.org/sites/default/files/documents/FEFCO_Codes_of_Designs.pdf
@@ -469,6 +471,18 @@ locking tab width (min(0.3 B, 40)). `lock_tabs="no"` drops tabs and slots.
 
 **A20.20.01.01**: the reverse tuck generator with the bottom closure on
 panel 1 (former code A2320); same clearances and unconfirmed parameters.
+
+**B40.20.00.00**: base A x B, four single walls H, a corner glue flap at
+each end of the two A walls (40 "glued tray with 4 single walls", 20
+"glued corner/panel, not webbed"). The flaps turn round the corner and
+lie one caliper inside the end walls (the ECMA sketch shows their edges
+inside). First principles: end walls T short of the side creases at both
+ends (`end_wall_clearance`), flaps T short of the base crease line
+(`glue_flap_clearance`), `dimensions="inside"` adds T, T and T/2 (open
+top). Unconfirmed: corner flap length (min(0.75 H, B/2 - T)). Fold order:
+side walls, corner flaps, end walls (`metadata["stages"]`). The GUI render
+turns the tray over (`Placement`) because it folds away from the printed
+side.
 
 ## FEFCO 0201 numbers and where they come from
 

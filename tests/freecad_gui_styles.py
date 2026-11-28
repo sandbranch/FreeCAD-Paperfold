@@ -57,7 +57,13 @@ try:
         dims = (60, 30, 120, 0.5) if code.startswith("ECMA") else (300, 200, 150, 4)
         if code.endswith("0427"):
             dims = (300, 200, 100, 3)
+        if code.startswith("ECMA B"):  # trays
+            dims = (200, 150, 50, 0.5)
         box = make_parametric_box(code, *dims, doc=doc)
+        if code.startswith("ECMA B"):
+            # drawn from the outside, so the tray folds downwards: turn it
+            # over to look into it
+            box.Placement = App.Placement(App.Vector(), App.Rotation(App.Vector(1, 0, 0), 180))
         pv = make_fold_preview(box, 0.0)
         box.ViewObject.Visibility = False
         for s in line_sketches(box):
