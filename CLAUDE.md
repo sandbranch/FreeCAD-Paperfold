@@ -1,26 +1,26 @@
-# PaperFold — Project Scope
+# PaperFold: Project Scope
 
 ## What this is
 
 **PaperFold** is a FreeCAD workbench for generating parametric structural
-paper/board packaging — folding cartons, corrugated cases, trays, sleeves,
-and point-of-sale displays — from industry-standard style conventions
+paper/board packaging (folding cartons, corrugated cases, trays, sleeves,
+and point-of-sale displays) from industry-standard style conventions
 (FEFCO for corrugated, ECMA for folding carton).
 
 It exists because no free/open-source tool currently does FEFCO/ECMA-aware
 parametric dieline generation inside a real CAD kernel. Commercial tools
 that do this (ArtiosCAD, EngView, KASEMAKE, Cimex) are enterprise-priced
-and quote-gated. PaperFold is meant to close that specific gap — not to
+and quote-gated. PaperFold is meant to close that specific gap, not to
 be a general packaging suite.
 
 ## Explicitly out of scope
 
 - **Plastics packaging** (snap fits, living hinges, bottle-neck finishes,
   blister/clamshell thermoforming). This is a deliberately separate
-  problem — different geometry paradigm (solid mechanics / stress-strain
+  problem: different geometry paradigm (solid mechanics / stress-strain
   validation vs. flat-pattern generation), and largely already covered by
   free calculators elsewhere (SABIC Engineering Tools, Fictiv, RD8). If a
-  plastics tool gets built later, it should be its own macro or addon —
+  plastics tool gets built later, it should be its own macro or addon,
   not folded into this codebase.
 - **Graphic design / print artwork.** PaperFold generates structural
   dielines (cut/crease/perforation geometry), not branding, color
@@ -29,7 +29,7 @@ be a general packaging suite.
   job. PaperFold's 3D fold-preview is for structural validation, not
   photoreal mockups.
 - **Being a general parts library.** Unlike Gears/Fasteners, there is no
-  open, redistributable FEFCO/ECMA geometry data file to import — the
+  open, redistributable FEFCO/ECMA geometry data file to import; the
   codes are a published *numbering and convention standard*, not
   licensed CAD data. Every style generator here is an original
   implementation of the published proportions, written from first
@@ -39,7 +39,7 @@ be a general packaging suite.
 
 Two layers, kept separate on purpose:
 
-1. **Geometry core** (`paperfold/core/`) — pure Python, no FreeCAD GUI
+1. **Geometry core** (`paperfold/core/`): pure Python, no FreeCAD GUI
    dependency. Implements the actual panel/flap/crease math per box
    style: given L/W/H, board thickness, and flute/board-grade
    compensation, return a flat-pattern description (list of panels,
@@ -47,7 +47,7 @@ Two layers, kept separate on purpose:
    This should be testable and importable standalone (unit tests should
    not require a running FreeCAD instance).
 
-2. **Workbench layer** (`paperfold/gui/`) — thin FreeCAD integration:
+2. **Workbench layer** (`paperfold/gui/`): thin FreeCAD integration:
    - Task panel: box-style selector (dropdown of implemented FEFCO/ECMA
      codes), dimension fields (L/W/H, board thickness, board grade),
      live parameter editing.
@@ -65,17 +65,17 @@ layer should stay replaceable/thin.
 
 ## Standards being implemented (the actual "spec" to work from)
 
-- **FEFCO code** — corrugated board style catalogue (~200 styles, 4-digit
+- **FEFCO code**: corrugated board style catalogue (~200 styles, 4-digit
   codes e.g. 0201, 0427). Public PDF from FEFCO. Defines panel naming,
   standardized cut/crease/perforation line notation, and proportional
   relationships between the box's internal dimensions and each panel.
-- **ECMA code** — folding carton style catalogue from the European Carton
+- **ECMA code**: folding carton style catalogue from the European Carton
   Makers Association. Public PDF. Uses A (long base dimension), B (short
   base dimension), H (height) convention; styles grouped by closure type.
 
 Reference books (Roth & Wybenga's *Packaging Designer's Book of
 Patterns*, etc.) are useful for **learning** panel logic but are
-copyrighted — do not transcribe, trace, or algorithmically reproduce
+copyrighted; do not transcribe, trace, or algorithmically reproduce
 plates from these books. Implementations must be derived from the FEFCO/
 ECMA public specs and first-principles geometry, the same way Boxes.py's
 generators were written from joinery first-principles rather than copied
@@ -83,24 +83,24 @@ from a commercial pattern book.
 
 ## Build order (suggested milestones)
 
-1. Core geometry module: single style first — **FEFCO 0201** (RSC, the
-   most common corrugated case) — as the reference implementation that
+1. Core geometry module: single style first, **FEFCO 0201** (RSC, the
+   most common corrugated case), as the reference implementation that
    proves the panel/flap/glue-tab math and the line-type model.
    Standalone, unit-tested, no FreeCAD dependency yet.
 2. Minimal FreeCAD integration: hardcoded style, dimension inputs via
    Python console or a bare macro, Sketch output. Prove the FreeCAD
    object model works before building UI polish.
-3. Second style — **ECMA reverse tuck-top carton** — to prove the
+3. Second style, **ECMA reverse tuck-top carton**, to prove the
    architecture generalizes across FEFCO and ECMA conventions, not just
    within one.
 4. Task panel UI, style dropdown, live parameter editing.
 5. DXF/SVG export.
 6. 3D fold-preview in Part Design.
 7. Addon Manager packaging (package.xml, icons, submission to the
-   FreeCAD addon catalog) — only once the above is stable and you intend
+   FreeCAD addon catalog), only once the above is stable and you intend
    this to be publicly distributed/discoverable.
 
-Do not front-load workbench GUI scaffolding before step 1 is solid —
+Do not front-load workbench GUI scaffolding before step 1 is solid:
 the geometry core is where the actual value lives; the GUI is
 comparatively mechanical once the math is right.
 
@@ -108,10 +108,10 @@ comparatively mechanical once the math is right.
 
 - Workbench name: **PaperFold**.
 - Python package: `freecad.paperfold` (namespace-package convention, per
-  FreeCAD's current addon template — not the deprecated
+  FreeCAD's current addon template, not the deprecated
   `workbench_starterkit` cookiecutter).
 - Style generator modules named by code, not nickname:
-  `styles/fefco_0201.py`, `styles/ecma_reverse_tuck.py`, etc. — keep the
+  `styles/fefco_0201.py`, `styles/ecma_reverse_tuck.py`, etc. Keep the
   standard's own naming as the source of truth, since that's what a user
   or future contributor will search for.
 - Each style module should expose a consistent interface (e.g. a
@@ -122,10 +122,10 @@ comparatively mechanical once the math is right.
 ## Open questions to resolve early
 
 - Exact `FlatPattern` data structure (panels + line-typed edges +
-  metadata) — get this right before writing a second style generator,
+  metadata): get this right before writing a second style generator,
   since every downstream consumer (Sketch builder, DXF exporter, fold
   preview) depends on it.
-- Board-thickness / flute-profile compensation formulas — confirm against
+- Board-thickness / flute-profile compensation formulas: confirm against
   the FEFCO PDF's own guidance rather than assuming a fixed offset;
   corrugated flute types (A/B/C/E flute) have different thickness
   conventions.
