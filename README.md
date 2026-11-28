@@ -14,6 +14,20 @@ gaps, inside dimensions), and exports its flat pattern as layered DXF or
 SVG. The exporters and the fold kinematics are pure Python too, so they
 work without FreeCAD.
 
+![Task panel with a FEFCO 0201 blank](docs/images/task_panel.png)
+
+![Fold preview and structural check of a FEFCO 0201](docs/images/fold_preview.png)
+
+FEFCO 0427 mailer, blank and fold preview at 0, 50 and 100 %:
+
+![FEFCO 0427 blank](docs/images/dieline_0427.png)
+
+![FEFCO 0427 folding](docs/images/fold_0427.png)
+
+FEFCO 0320 telescope box, body and lid folded, then the lid placed:
+
+![FEFCO 0320 folding](docs/images/fold_0320.png)
+
 ## Layout
 
 ```
@@ -22,9 +36,11 @@ freecad/                       namespace package (no __init__.py)
     core/                      pure Python, never imports FreeCAD
       pattern.py               FlatPattern, Panel, Edge, LineType, Fold
       styles/fefco_0201.py     generate(length, width, height, board_thickness, **kwargs)
-      styles/ecma_a20_20_03_01.py   same interface
+      styles/fefco_0200.py, fefco_0203.py, fefco_0320.py, fefco_0427.py
+      styles/_slotted.py       shared builder for the FEFCO 02 slotted cases
+      styles/ecma_a20_20_03_01.py, ecma_a20_20_01_01.py   same interface
       params.py                declared parameter schema (labels, tooltips, defaults)
-      export.py                production DXF (R12) and SVG export
+      export.py                production DXF (R12), SVG and CFF2 export
       fold.py                  fold kinematics and the structural check
       svg.py                   quick SVG preview
     fc/                        FreeCAD document layer (App only, works in FreeCADCmd)
@@ -35,6 +51,8 @@ freecad/                       namespace package (no __init__.py)
     init_gui.py                registers the workbench (FreeCAD imports it)
     resources/icons/           SVG icons
 macros/PaperFold_MakeBox.FCMacro   bare macro, values at the top
+package.xml                    Addon Manager manifest
+docs/images/                   README screenshots
 tests/                         pytest (no FreeCAD needed), plus FreeCAD scripts
 ```
 
@@ -495,6 +513,35 @@ topology (which panel carries which flap, which way the dust flap slants)
 comes from them.
 
 No dimensions or drawings were taken from pattern books.
+
+## Addon Manager packaging (prepared, not submitted)
+
+`package.xml` follows the manifest rules of the FreeCAD Addon Academy
+("Addon Manifest", github.com/FreeCAD/Addon-Academy,
+`Source/Topics/Structuring/Manifest`; the wiki's Package_Metadata page
+could not be fetched, it sits behind a bot wall): format 1 with every
+required tag (name, version as SemVer `0.1.0-dev`, date, description,
+maintainer, license `LGPL-2.1-or-later` pointing at `LICENSE`, icon,
+content), repository URL with its branch, a raw README URL, the modern
+namespaced layout (`freecad/paperfold/`, no top-level Python), a workbench
+content item with `subdirectory ./`, the `PaperFoldWorkbench` class name
+and its icon, `freecadmin` 1.1.0 (only 1.1.4 has been tested),
+`pythonmin` 3.10, internal dependencies Part and Sketcher. Icons are
+plain SVGs in `freecad/paperfold/resources/icons/` (workbench, New box,
+Edit box, Fold preview, Export).
+
+Checked by `tests/test_package_xml.py` (required tags, formats, files and
+icons exist, class name matches `init_gui.py`, version in step with
+`pyproject.toml`) and `tests/freecad_package_check.py`, which reads the
+manifest with the Addon Manager's own parser shipped in FreeCAD 1.1.4
+(`addonmanager_metadata.MetadataReader`; prints `PAPERFOLD-PACKAGE-OK`).
+
+Before submitting to the index (an issue of type "Addon - Addition" on
+github.com/FreeCAD/Addons, per the Academy's "Publishing / Indexed"
+guide): the repository must be public and at least 30 days old, have some
+user testing, a release branch the index tracks (the Academy recommends
+one separate from day-to-day work) with `<version>` and `<date>` bumped on
+every change, and the `freecad` and `addon` topics on GitHub.
 
 ## Licence
 

@@ -379,3 +379,21 @@ comparatively mechanical once the math is right.
   rounded rectangle (radius parameter); 0203 inner flap stacking reduces
   inside height (could instead shorten inner flaps); no ECMA tray yet
   (B40.20.00.00 glued four corner tray is on ECMA p. 41).
+- 2026-11-28: milestone 7 prep (NOT submitted). `package.xml` per the
+  Addon Academy manifest page (github.com/FreeCAD/Addon-Academy,
+  Source/Topics/Structuring/Manifest; wiki Package_Metadata is behind an
+  Anubis bot wall, not read; fetching around it was refused by the
+  session's permission classifier and not attempted further). Required:
+  name, version, date, description, maintainer, license, icon, content;
+  workbench needs classname + icon (icon relative to the content folder,
+  here subdirectory `./`). Index submission: issue "Addon - Addition" on
+  github.com/FreeCAD/Addons; Qualities page: public, 30+ days old,
+  maintained, user tested, release branch, manifest accurate. Icons
+  already existed (5 SVGs). Checks: `tests/test_package_xml.py` (8 tests),
+  `tests/freecad_package_check.py` (FreeCAD 1.1.4's own
+  `addonmanager_metadata.MetadataReader`, found at
+  /app/freecad/Mod/AddonManager in the flatpak; 1.1.4 has no
+  get_icon_from_metadata) PAPERFOLD-PACKAGE-OK. README screenshots in
+  `docs/images/` (task panel, fold preview, 0427 blank and folding, 0320
+  folding), regenerated from current code (gui fold test rerun:
+  PAPERFOLD-GUIFOLD-OK).

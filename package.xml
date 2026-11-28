@@ -1,0 +1,31 @@
+<?xml version="1.0" encoding="UTF-8" standalone="no" ?>
+<package format="1" xmlns="https://wiki.freecad.org/Package_Metadata">
+  <name>PaperFold</name>
+  <description>Parametric folding carton and corrugated case dielines from the FEFCO and ECMA style codes: cut, crease and perforation lines as sketches, DXF, SVG and CFF2 export, and a 3D fold preview that checks the closed box.</description>
+  <version>0.1.0-dev</version>
+  <date>2026-11-28</date>
+  <maintainer email="david@katalystnord.com">David</maintainer>
+  <license file="LICENSE">LGPL-2.1-or-later</license>
+  <url type="repository" branch="main">https://github.com/sandbranch/FreeCAD-Paperfold</url>
+  <url type="readme">https://github.com/sandbranch/FreeCAD-Paperfold/raw/main/README.md</url>
+  <url type="bugtracker">https://github.com/sandbranch/FreeCAD-Paperfold/issues</url>
+  <icon>freecad/paperfold/resources/icons/PaperFold.svg</icon>
+  <freecadmin>1.1.0</freecadmin>
+  <pythonmin>3.10</pythonmin>
+  <tag>packaging</tag>
+  <tag>dieline</tag>
+  <tag>carton</tag>
+  <tag>corrugated</tag>
+  <tag>FEFCO</tag>
+  <tag>ECMA</tag>
+  <content>
+    <workbench>
+      <name>PaperFold</name>
+      <classname>PaperFoldWorkbench</classname>
+      <subdirectory>./</subdirectory>
+      <icon>freecad/paperfold/resources/icons/PaperFold.svg</icon>
+      <depend type="internal">part</depend>
+      <depend type="internal">sketcher</depend>
+    </workbench>
+  </content>
+</package>
