@@ -5,3 +5,4 @@ __pycache__/
 *.FCBak
 .refs/
 renders/
+.venv/

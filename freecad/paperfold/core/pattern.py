@@ -299,6 +299,31 @@ class FlatPattern:
             ],
         }
 
+    @classmethod
+    def from_dict(cls, data: dict[str, Any]) -> "FlatPattern":
+        """Inverse of :meth:`to_dict` (for example from a saved document)."""
+        def pt(p):
+            return (float(p[0]), float(p[1]))
+
+        panels = [
+            Panel(p["name"], PanelKind(p["kind"]), [pt(q) for q in p["polygon"]],
+                  dict(p.get("metadata") or {}))
+            for p in data["panels"]
+        ]
+        edges = [
+            Edge(
+                pt(e["start"]), pt(e["end"]), LineType(e["line_type"]),
+                fold=Fold(e["fold"]) if e.get("fold") else None,
+                angle=e.get("angle"),
+                role=EdgeRole(e.get("role", "other")),
+                panels=tuple(e.get("panels") or ()),
+                center=pt(e["center"]) if e.get("center") else None,
+                clockwise=bool(e.get("clockwise", False)),
+            )
+            for e in data["edges"]
+        ]
+        return cls(data["style"], panels, edges, dict(data.get("metadata") or {}))
+
 
 # Geometry helpers ------------------------------------------------------------
 

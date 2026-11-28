@@ -14,7 +14,8 @@ from .pattern import (
     Panel,
     PanelKind,
 )
-from .styles import STYLES, get_style
+from .params import Param, StyleSchema
+from .styles import SCHEMAS, STYLES, get_schema, get_style, style_key
 
 __all__ = [
     "Edge",
@@ -24,6 +25,11 @@ __all__ = [
     "LineType",
     "Panel",
     "PanelKind",
+    "Param",
+    "SCHEMAS",
     "STYLES",
+    "StyleSchema",
+    "get_schema",
     "get_style",
+    "style_key",
 ]

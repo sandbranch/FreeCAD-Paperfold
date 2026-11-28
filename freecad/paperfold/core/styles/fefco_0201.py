@@ -43,6 +43,7 @@ Unconfirmed defaults (explicit parameters; override them per converter)
 
 from __future__ import annotations
 
+from ..params import Dimension, Param, StyleSchema
 from ..pattern import (
     Edge,
     EdgeRole,
@@ -264,5 +265,59 @@ def generate(
         },
         "outline": outline,
         "unconfirmed": ["slot_width", "glue_flap_width", "glue_tab_taper"],
+        # every keyword argument as actually used, defaults resolved
+        "params": {
+            "length_allowance": aL,
+            "width_allowance": aW,
+            "height_allowance": aH,
+            "slot_width": s,
+            "flap_gap": float(flap_gap),
+            "joint_gap": float(joint_gap),
+            "glue_flap_width": G,
+            "glue_tab_taper": t,
+            "joint_panel": joint_panel,
+            "joint_side": joint_side,
+        },
     }
     return FlatPattern(STYLE, panels, edges, metadata)
+
+
+SCHEMA = StyleSchema(
+    code=STYLE,
+    name=NAME,
+    standard="FEFCO",
+    length=Dimension("Length L (inside)",
+                     "Inside length, the longer side at the opening (FEFCO L)"),
+    width=Dimension("Width B (inside)", "Inside width at the opening (FEFCO B)"),
+    height=Dimension("Height H (inside)", "Inside depth of the case (FEFCO H)"),
+    params=(
+        Param("length_allowance", "Length allowance",
+              tooltip="Added to L to get the score-to-score length panels",
+              auto="T (one board caliper)"),
+        Param("width_allowance", "Width allowance",
+              tooltip="Added to B to get the score-to-score width panels",
+              auto="T (one board caliper)"),
+        Param("height_allowance", "Height allowance",
+              tooltip="Added to H to get the distance between the flap scores",
+              auto="2T (two board calipers)"),
+        Param("slot_width", "Slot width",
+              tooltip="Width of the slots between flaps",
+              auto="T (one board caliper)", unconfirmed=True),
+        Param("flap_gap", "Outer flap gap", default=0.0,
+              tooltip="Designed gap between the outer flaps when closed; "
+                      "PMMI B155-TR2.1 allows up to 6.4 mm, never overlapping"),
+        Param("joint_gap", "Joint gap", default=DEFAULT_JOINT_GAP,
+              tooltip="Gap at the manufacturer's joint; B155-TR2.1: 3 to 12.7 mm"),
+        Param("glue_flap_width", "Glue flap width", default=DEFAULT_GLUE_FLAP_WIDTH,
+              tooltip="Width of the glue tab", unconfirmed=True),
+        Param("glue_tab_taper", "Glue tab taper", default=DEFAULT_GLUE_TAB_TAPER,
+              tooltip="How far each end of the glue tab's free edge is cut back",
+              unconfirmed=True),
+        Param("joint_panel", "Glue tab on", kind="choice", default="length",
+              choices=("length", "width"),
+              tooltip="Which panel type carries the glue tab"),
+        Param("joint_side", "Glue tab folds", kind="choice", default="inside",
+              choices=("inside", "outside"),
+              tooltip="Whether the glue tab sits inside or outside the case"),
+    ),
+)

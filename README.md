@@ -3,11 +3,12 @@
 A FreeCAD workbench (in progress) for parametric structural packaging
 dielines from the FEFCO (corrugated) and ECMA (folding carton) style codes.
 
-Status: milestones 1 to 3 of the plan in `CLAUDE.md`. The pure-Python
+Status: milestones 1 to 5 of the plan in `CLAUDE.md`. The pure-Python
 geometry core has two styles, FEFCO 0201 (regular slotted container) and
-ECMA A20.20.03.01 (reverse tuck end carton), and a minimal FreeCAD layer
-builds either as sketches from the Python console or a bare macro. There is
-no task panel yet.
+ECMA A20.20.03.01 (reverse tuck end carton). In FreeCAD, the PaperFold
+workbench makes a parametric Box from a task panel with live preview, and
+exports its flat pattern as layered DXF or SVG. The exporters are pure
+Python too, so they work without FreeCAD.
 
 ## Layout
 
@@ -18,11 +19,17 @@ freecad/                       namespace package (no __init__.py)
       pattern.py               FlatPattern, Panel, Edge, LineType, Fold
       styles/fefco_0201.py     generate(length, width, height, board_thickness, **kwargs)
       styles/ecma_a20_20_03_01.py   same interface
+      params.py                declared parameter schema (labels, tooltips, defaults)
+      export.py                production DXF (R12) and SVG export
       svg.py                   quick SVG preview
     fc/                        FreeCAD document layer (App only, works in FreeCADCmd)
       sketch.py                build(pattern), make_box(style, L, W, H, T, **kwargs)
+      feature.py               parametric Box: make_parametric_box(...)
+    gui/                       workbench commands, task panel, view providers
+    init_gui.py                registers the workbench (FreeCAD imports it)
+    resources/icons/           SVG icons
 macros/PaperFold_MakeBox.FCMacro   bare macro, values at the top
-tests/                         pytest (no FreeCAD needed), plus two FreeCAD scripts
+tests/                         pytest (no FreeCAD needed), plus FreeCAD scripts
 ```
 
 ## Use
@@ -42,9 +49,71 @@ Preview a blank:
 python3 -m freecad.paperfold.core.svg 0201 300 200 150 4 rsc.svg
 ```
 
-Run the tests with `python3 -m pytest`.
+Export a production dieline (DXF R12 or layered SVG, true mm):
 
-## In FreeCAD
+```
+python3 -m freecad.paperfold.core.export 0201 300 200 150 4 rsc.dxf
+python3 -m freecad.paperfold.core.export A20.20.03.01 60 30 120 0.5 rte.svg --face=inside
+```
+
+```python
+from freecad.paperfold.core.export import export, to_dxf
+export(rsc, "rsc.dxf", layers="simple")          # one CREASE layer
+export(rsc, "rsc.dxf", layers={"cut": "KNIFE"})  # rename any layer
+```
+
+Run the tests with `python3 -m pytest`. The DXF read-back tests use
+ezdxf and are skipped without it; to run them too:
+
+```
+python3 -m venv .venv && .venv/bin/pip install ezdxf pytest
+.venv/bin/python -m pytest
+```
+
+## The workbench
+
+Install by linking or copying the checkout into FreeCAD's `Mod` folder
+(for the 1.1 flatpak: `~/.var/app/org.freecad.FreeCAD/data/FreeCAD/v1-1/Mod/`).
+FreeCAD then adds the checkout's `freecad` folder to `freecad.__path__`
+and imports `freecad/paperfold/init_gui.py` at start. Checked with FreeCAD
+1.1.4 using a throwaway user data folder (`FREECAD_USER_DATA` pointing at
+a folder whose `Mod/PaperFold` links to the checkout): the workbench and
+its three commands are registered. Then pick the PaperFold workbench:
+
+* **New box** creates a parametric Box (a 0201 at 300 x 200 x 150 x 4 to
+  start) and opens the task panel: style dropdown, the four main
+  dimensions labelled the way the style's standard names them (FEFCO
+  inside L x B x H, ECMA A x B x H), the dimensions mode where the style
+  has one (ECMA: crease or inside), and a collapsible Advanced section
+  with every optional parameter of the style. Parameters the generator
+  derives (for example slot width = T) have an "auto" box; while ticked the
+  field shows the value actually used. A `*` marks defaults that no
+  published source backs (see the tables below). The sketches update as
+  you type (after 150 ms); invalid combinations are shown in the panel and
+  not applied. OK keeps the Box, Cancel removes it (or restores an edited
+  one).
+* **Edit box** (or double click the Box, or any of its sketches) reopens
+  the panel.
+* **Export dieline...** writes the selected Box (or a `make_box` Part, or
+  any of their sketches) as DXF or SVG.
+
+The Box is parametric: its inputs are properties (Style, Length, Width,
+Height, BoardThickness, and the style's options in the Options group), so
+they can be edited in the property editor or bound to a spreadsheet with
+expressions, and it regenerates on recompute and after reopening. Its own
+shape is the blank's face (handy for area checks); its four child sketches
+(Cut, CreaseInward, CreaseOutward, Perforation) are regenerated from it.
+Do not edit those sketches by hand: they are rewritten on recompute. From
+the console:
+
+```python
+from freecad.paperfold.fc import make_parametric_box
+box = make_parametric_box("0201", 300, 200, 150, 4, joint_gap=5)
+box.Height = 180
+box.Document.recompute()
+```
+
+## Static sketches from the console
 
 From the Python console (with the addon installed, or the checkout's
 `freecad` folder appended to `freecad.__path__` as the macro does):
@@ -78,11 +147,65 @@ under the home directory):
 
 ```
 flatpak run --command=FreeCADCmd org.freecad.FreeCAD tests/freecad_headless_check.py
-xvfb-run -a -s "-screen 0 1600x1200x24" flatpak run --env=QT_QPA_PLATFORM=xcb org.freecad.FreeCAD tests/freecad_gui_screenshot.py
+flatpak run --command=FreeCADCmd org.freecad.FreeCAD tests/freecad_feature_check.py
+xvfb-run -a -s "-screen 0 1600x1200x24" flatpak run --socket=x11 --env=QT_QPA_PLATFORM=xcb org.freecad.FreeCAD tests/freecad_gui_screenshot.py
+xvfb-run -a -s "-screen 0 1600x1200x24" flatpak run --socket=x11 --env=QT_QPA_PLATFORM=xcb org.freecad.FreeCAD tests/freecad_gui_taskpanel.py
 ```
 
-The first prints `PAPERFOLD-FC-OK` (FreeCADCmd exits 0 even on failure, so
-grep for it); the second writes `renders/gui_*.png` and a log.
+`tests/run_freecad.sh [--gui] SCRIPT` runs any of them under a 2 GB
+memory cap. The headless ones print `PAPERFOLD-FC-OK` and `PAPERFOLD-FEATURE-OK`
+(FreeCADCmd exits 0 even on failure, so grep for them). The feature check
+covers the Box: regeneration on edits, auto options, invalid input, style
+switch, placement, undo and redo across a style switch, save and reopen,
+and reading an exported DXF back with FreeCAD's own DXF importer. The GUI
+ones log to `renders/*.log` and save screenshots; the task panel test
+drives the real panel widgets (new, live preview, advanced options,
+refused invalid input, OK, edit and Cancel, style switch, cancelled new
+box, export command).
+
+## DXF and SVG export
+
+`freecad.paperfold.core.export` writes from the `FlatPattern` itself, so
+it needs no FreeCAD and is tested with plain pytest.
+
+**Layer names.** No standard for DXF layer names in packaging was found.
+The die-making exchange formats carry numbered line types rather than
+layer names (CFF2: 1 cut, 2 crease, 3 perforation, among others; the older
+DDES2 table: 100 knife, 200 crease, 300 perforation; per Kodak's
+workflow documentation, which also notes that CAD applications let users
+remap them and advises asking the die file's creator), and cutting-table
+software maps layers to tools in its own import settings. Dieline
+generators and shop advice commonly use plain names such as CUT, CREASE,
+PERF. So PaperFold names each layer for what is on it and makes the map
+configurable:
+
+| Key | Default layer | `"simple"` preset | ACI colour | Linetype |
+|---|---|---|---|---|
+| cut (outline and slots) | `CUT` | `CUT` | 7 | CONTINUOUS |
+| valley crease | `CREASE_VALLEY` | `CREASE` | 5 blue | DASHED |
+| mountain crease | `CREASE_MOUNTAIN` | `CREASE` | 1 red | DASHDOT |
+| perforation | `PERF` | `PERF` | 3 green | DOTTED |
+
+Valley and mountain are relative to the face the file is drawn from, and
+both files say which (a DXF `999` comment, the SVG `<desc>`): by default
+the style's own convention, FEFCO from the inside, ECMA printed side up.
+`face="inside"` or `"outside"` mirrors the blank to the other face, which
+swaps valley and mountain. Empty layers are not written.
+
+**DXF**: ASCII R12 (AC1009), the most widely read version, with LTYPE and
+LAYER tables, LINE and ARC entities (arcs are true ARCs), mm
+(`$INSUNITS` 4), origin at the blank's lower left corner (`origin=
+"pattern"` keeps the generator's coordinates). Verified by reading back
+with ezdxf 1.4.5 (`recover.readfile` audit: no errors; entity counts per
+layer, arc centres, radii and sweep, and total line length match the
+pattern), with FreeCAD 1.1.4's own DXF importer (57 entities, 4 arcs,
+layers CUT and CREASE_MOUNTAIN, same total length) and with Inkscape's
+DXF import (renders the same blank).
+
+**SVG**: `width`/`height` in mm with a matching viewBox (1 unit = 1 mm),
+one Inkscape layer per DXF layer, the outline as one closed path per cut
+loop, arcs as SVG arcs, creases carrying `data-fold` and `data-angle`, no
+fills unless `fill_panels=True`.
 
 ## The data model
 

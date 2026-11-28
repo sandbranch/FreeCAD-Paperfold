@@ -1,0 +1,124 @@
+"""Declared parameter schemas for style generators.
+
+Each style module declares a :class:`StyleSchema` next to its ``generate``
+function: labels and tooltips for the four main dimensions, and one
+:class:`Param` per optional keyword argument. User interfaces (the FreeCAD
+task panel, the parametric Box feature, a future CLI) build their fields
+from it instead of guessing from the function signature, so labels, units
+and tooltips read well. ``tests/test_params.py`` checks every schema
+against its generator's real signature, so the two cannot drift apart.
+"""
+
+from __future__ import annotations
+
+import inspect
+from dataclasses import dataclass, field
+from typing import Any, Callable
+
+
+@dataclass(frozen=True)
+class Param:
+    """One optional keyword argument of a style generator.
+
+    kind
+        ``"length"`` (mm), ``"int"`` or ``"choice"``.
+    default
+        The generator's default. ``None`` means the generator derives the
+        value from other inputs ("auto"); ``auto`` then says how.
+    main
+        Show with the main dimensions rather than in the advanced section
+        (used for the dimensions mode).
+    unconfirmed
+        The default is not backed by a published source (see README).
+    """
+
+    name: str
+    label: str
+    kind: str = "length"
+    default: Any = None
+    tooltip: str = ""
+    auto: str = ""
+    choices: tuple[str, ...] = ()
+    minimum: float | None = 0.0
+    main: bool = False
+    unconfirmed: bool = False
+
+    def __post_init__(self) -> None:
+        if self.kind not in ("length", "int", "choice"):
+            raise ValueError(f"{self.name}: unknown kind {self.kind!r}")
+        if self.kind == "choice" and self.default not in self.choices:
+            raise ValueError(f"{self.name}: default not among choices")
+
+    @property
+    def is_auto(self) -> bool:
+        return self.default is None
+
+    @property
+    def prop_name(self) -> str:
+        """CamelCase name, used for FreeCAD properties (``glue_flap_width``
+        becomes ``GlueFlapWidth``)."""
+        return "".join(w.capitalize() for w in self.name.split("_"))
+
+
+@dataclass(frozen=True)
+class Dimension:
+    label: str
+    tooltip: str = ""
+
+
+@dataclass(frozen=True)
+class StyleSchema:
+    code: str
+    name: str
+    standard: str  # "FEFCO" or "ECMA"
+    length: Dimension
+    width: Dimension
+    height: Dimension
+    board_thickness: Dimension = Dimension(
+        "Board thickness T", "Board caliper in mm")
+    params: tuple[Param, ...] = field(default_factory=tuple)
+
+    def param(self, name: str) -> Param:
+        for p in self.params:
+            if p.name == name:
+                return p
+        raise KeyError(name)
+
+    @property
+    def main_params(self) -> tuple[Param, ...]:
+        return tuple(p for p in self.params if p.main)
+
+    @property
+    def advanced_params(self) -> tuple[Param, ...]:
+        return tuple(p for p in self.params if not p.main)
+
+    def defaults(self) -> dict[str, Any]:
+        """Explicit defaults only (auto parameters are left out)."""
+        return {p.name: p.default for p in self.params if not p.is_auto}
+
+
+def signature_params(generate: Callable) -> dict[str, Any]:
+    """Keyword-only parameters of a generator and their defaults."""
+    sig = inspect.signature(generate)
+    return {
+        n: p.default
+        for n, p in sig.parameters.items()
+        if p.kind is inspect.Parameter.KEYWORD_ONLY
+    }
+
+
+def check_schema(schema: StyleSchema, generate: Callable) -> list[str]:
+    """Differences between a schema and its generator's signature."""
+    problems = []
+    sig = signature_params(generate)
+    names = [p.name for p in schema.params]
+    for n in sig:
+        if n not in names:
+            problems.append(f"{n} missing from schema")
+    for p in schema.params:
+        if p.name not in sig:
+            problems.append(f"{p.name} not a generator argument")
+        elif sig[p.name] != p.default:
+            problems.append(f"{p.name}: schema default {p.default!r}, "
+                            f"generator {sig[p.name]!r}")
+    return problems

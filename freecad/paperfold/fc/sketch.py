@@ -134,46 +134,68 @@ def build(pattern: FlatPattern, doc=None, name: str | None = None):
          "The full FlatPattern as JSON", json.dumps(pattern.to_dict())),
     ])
 
-    groups: dict[str, list[int]] = {k: [] for k in CLASSES}
-    for i, e in enumerate(pattern.edges):
-        groups[edge_class(e, viewed_from)].append(i)
-
+    groups = class_groups(pattern)
     sketches = {}
     for cls, idx in groups.items():
         if not idx:
             continue
-        line_type, inward = CLASSES[cls]
         sk = doc.addObject("Sketcher::SketchObject", f"{label}_{cls}")
         sk.Label = f"{label} {cls}"
         part.addObject(sk)
-        geos, ends = [], []
-        for i in idx:
-            g, flipped = to_geometry(pattern.edges[i])
-            geos.append(g)
-            e = pattern.edges[i]
-            # (point at PointPos 1, point at PointPos 2)
-            ends.append((e.end, e.start) if flipped else (e.start, e.end))
-        sk.addGeometry(geos, False)
-        sk.addConstraint(_coincidences(ends))
-        sample = pattern.edges[idx[0]]
-        _add_props(sk, [
-            ("LineClass", "App::PropertyString", "PaperFold", "Line class", cls),
-            ("LineType", "App::PropertyString", "PaperFold", "cut, crease or perforation",
-             line_type.value),
-            ("Inward", "App::PropertyString", "PaperFold",
-             "Creases: true if they bend inwards", "" if inward is None else str(inward).lower()),
-            ("FefcoCode", "App::PropertyString", "PaperFold", "FEFCO line code",
-             "CL/SC" if cls == "Cut" else sample.fefco_code(viewed_from)),
-            ("EcmaCode", "App::PropertyString", "PaperFold", "ECMA line code",
-             sample.ecma_code()),
-            ("EdgeIndex", "App::PropertyIntegerList", "PaperFold",
-             "Pattern edge index of each geometry index", idx),
-        ])
+        fill_sketch(sk, pattern, cls, idx)
         sketches[cls] = sk
     doc.recompute()
     if App.GuiUp:
-        _style(sketches)
+        style_sketches(sketches)
     return part
+
+
+def class_groups(pattern: FlatPattern) -> dict[str, list[int]]:
+    """Pattern edge indices per line class (every class present, maybe empty)."""
+    viewed_from = pattern.metadata.get("viewed_from", "inside")
+    groups: dict[str, list[int]] = {k: [] for k in CLASSES}
+    for i, e in enumerate(pattern.edges):
+        groups[edge_class(e, viewed_from)].append(i)
+    return groups
+
+
+def fill_sketch(sk, pattern: FlatPattern, cls: str, idx: list[int]) -> None:
+    """Replace the sketch's geometry with the pattern edges ``idx`` of line
+    class ``cls``, constrain touching endpoints, and set the PaperFold
+    properties. Also used by the parametric Box's child sketches, from
+    inside their own execute()."""
+    viewed_from = pattern.metadata.get("viewed_from", "inside")
+    line_type, inward = CLASSES[cls]
+    sk.deleteAllGeometry()
+    geos, ends = [], []
+    for i in idx:
+        g, flipped = to_geometry(pattern.edges[i])
+        geos.append(g)
+        e = pattern.edges[i]
+        # (point at PointPos 1, point at PointPos 2)
+        ends.append((e.end, e.start) if flipped else (e.start, e.end))
+    if geos:
+        sk.addGeometry(geos, False)
+        sk.addConstraint(_coincidences(ends))
+    sample = pattern.edges[idx[0]] if idx else None
+    if cls == "Cut":
+        fefco = "CL/SC"
+    elif sample is not None:
+        fefco = sample.fefco_code(viewed_from)
+    else:
+        fefco = {"CreaseInward": "CI", "CreaseOutward": "CO", "Perforation": "PL"}[cls]
+    ecma = {"Cut": "CL", "Perforation": "PL"}.get(cls, "FL")
+    _add_props(sk, [
+        ("LineClass", "App::PropertyString", "PaperFold", "Line class", cls),
+        ("LineType", "App::PropertyString", "PaperFold", "cut, crease or perforation",
+         line_type.value),
+        ("Inward", "App::PropertyString", "PaperFold",
+         "Creases: true if they bend inwards", "" if inward is None else str(inward).lower()),
+        ("FefcoCode", "App::PropertyString", "PaperFold", "FEFCO line code", fefco),
+        ("EcmaCode", "App::PropertyString", "PaperFold", "ECMA line code", ecma),
+        ("EdgeIndex", "App::PropertyIntegerList", "PaperFold",
+         "Pattern edge index of each geometry index", list(idx)),
+    ])
 
 
 def _coincidences(ends):
@@ -196,14 +218,15 @@ def _coincidences(ends):
     return out
 
 
-def _style(sketches):
+def style_sketches(sketches):
     for cls, sk in sketches.items():
         vo = getattr(sk, "ViewObject", None)
         if vo is None:
             continue
         colour, width, draw = STYLES[cls]
         for prop, value in (("LineColor", colour), ("LineWidth", width),
-                            ("DrawStyle", draw), ("PointSize", 1.0)):
+                            ("DrawStyle", draw), ("PointSize", 1.0),
+                            ("PointColor", colour)):
             try:
                 setattr(vo, prop, value)
             except Exception:  # noqa: BLE001 (styling is cosmetic)

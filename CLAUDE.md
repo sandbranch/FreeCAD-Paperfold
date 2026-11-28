@@ -182,3 +182,61 @@ comparatively mechanical once the math is right.
   Next: milestone 4 (task panel). Open: slit lock / tongue features for
   the tuck, grain direction (ECMA shows MD/CD), whether crease sketches
   should also split by fold angle once non-90 degree styles exist.
+- 2026-11-28: milestones 4 and 5 done.
+  M4: workbench (`freecad/paperfold/init_gui.py`, found by FreeCAD's
+  `freecad.*` init_gui scan; verified loading from a `Mod/PaperFold` link
+  with a throwaway `FREECAD_USER_DATA`), commands New box / Edit box /
+  Export dieline (`gui/commands.py`), task panel (`gui/task_panel.py`).
+  Fields come from a declared schema per style (`core/params.py`,
+  `SCHEMA` in each style module, `SCHEMAS`/`get_schema` in the registry):
+  labels, tooltips, auto rules, unconfirmed flags, `main=True` for the
+  ECMA dimensions mode. `tests/test_params.py` checks each schema against
+  `inspect.signature(generate)`. Generators now also report
+  `metadata["params"]` (every kwarg resolved), which the panel and the Box
+  show for auto fields. `FlatPattern.from_dict()` added.
+  Parametric object (`fc/feature.py`): `Part::FeaturePython` Box (shape =
+  blank face) + four `Sketcher::SketchObjectPython` children, one per line
+  class, created once at creation (never during recompute; all four even
+  if empty, since a style switch can change which classes exist). Each
+  child links to the Box and rebuilds its own geometry in execute(), then
+  returns False so Sketcher's own execute still solves and builds the
+  Shape (verified: without it the Shape is invalid). The Box claims them
+  via the view provider, not a Group (that would be a dependency cycle).
+  Child Placement bound by expression to the Box's. Shapes built at the
+  origin, so Mortise's placement-in-execute gotcha does not apply.
+  Gotchas found: (1) `InList` lists an object once per reference (link +
+  expression), dedupe. (2) Adding/removing dynamic properties inside an
+  undo transaction does not roll back cleanly, so the Box carries the
+  union of every style's option properties and only hides the unused ones.
+  (3) Never reset values in onChanged(Style): undo restores Style, lands
+  in onChanged, and a reset clobbers what undo just restored; use
+  `set_style()` / `write_kwargs()`. (4) PySide6 enums are not ints
+  (`getStandardButtons` needs `.value`). (5) Box face at 30 % transparency
+  greyed the crease colours; 60 % via `ShapeAppearance` keeps them.
+  The panel validates by running the generator first and only pushes valid
+  values (150 ms debounce); Cancel restores a snapshot (edit) or removes
+  the Box (new) and aborts the transaction.
+  M5: `core/export.py`, pure Python. DXF R12 ASCII (LTYPE + LAYER tables,
+  LINE + true ARC, `$INSUNITS` 4) and SVG (mm, Inkscape layers, cut loops
+  as one closed path). Layers CUT / CREASE_VALLEY / CREASE_MOUNTAIN /
+  PERF, configurable (`layers=` map or `"simple"` preset). Research: no
+  layer naming standard; CFF2/DDES use numbered line types (Kodak docs,
+  fetched via search results only, the site's TLS cert failed to verify),
+  shops remap per table. Valley/mountain relative to the drawn face
+  (stated in the files); `face=` mirrors. Verified: ezdxf 1.4.5 audit
+  clean (in gitignored `.venv`), FreeCAD 1.1.4 importDXF reads it back
+  (57 entities, 4 arcs, layers kept, same length), Inkscape renders both.
+  Tests: 89 pytest (85 + 1 skipped without ezdxf),
+  `tests/freecad_feature_check.py` (PAPERFOLD-FEATURE-OK),
+  `tests/freecad_gui_taskpanel.py` (PAPERFOLD-TASKPANEL-OK, screenshots
+  `renders/panel_*.png`), old checks still pass. `tests/run_freecad.sh`
+  wraps runs in the memory cap.
+  Open: which face die makers want the file drawn from (not checked;
+  ask a converter before changing the `face` default);
+  whether to add CFF2 export (numbered line types) since that is what die
+  shops actually exchange; the Box label keeps its first style's code
+  after a style switch; QDoubleSpinBox used instead of
+  Gui::QuantitySpinBox (mm only, no imperial display or expressions in the
+  panel; the properties themselves take expressions).
+  Next: milestone 6 (3D fold preview); the Box's face and the creases'
+  `panels`/`angle` are the inputs.

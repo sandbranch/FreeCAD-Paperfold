@@ -55,6 +55,7 @@ Unconfirmed defaults (explicit parameters; override them per converter)
 
 from __future__ import annotations
 
+from ..params import Dimension, Param, StyleSchema
 from ..pattern import (
     Edge,
     EdgeRole,
@@ -322,6 +323,25 @@ def generate(
             "tuck_length", "tuck_corner_radius", "dust_flap_length",
             "dust_flap_taper", "glue_flap_width", "glue_flap_taper", "joint_gap",
         ],
+        # every keyword argument as actually used, defaults resolved
+        "params": {
+            "dimensions": dimensions,
+            "length_allowance": aA,
+            "width_allowance": aB,
+            "height_allowance": aH,
+            "lid_crease_offset": o,
+            "lid_depth": Ld,
+            "tuck_length": Tl,
+            "tuck_corner_radius": r,
+            "tuck_side_clearance": ct,
+            "dust_flap_length": Dl,
+            "dust_flap_clearance": c,
+            "dust_flap_taper": d,
+            "glue_flap_width": G,
+            "glue_flap_taper": tg,
+            "joint_gap": jg,
+            "arc_segments": int(arc_segments),
+        },
     }
     return FlatPattern(STYLE, panels, edges, metadata)
 
@@ -354,3 +374,65 @@ def _ccw(poly):
     from ..pattern import polygon_area
 
     return poly if polygon_area(poly) > 0 else list(reversed(poly))
+
+
+SCHEMA = StyleSchema(
+    code=STYLE,
+    name=NAME,
+    standard="ECMA",
+    length=Dimension("A (along the lid hinge)",
+                     "ECMA A: panel length along the hinge of the lid"),
+    width=Dimension("B", "ECMA B: the other base dimension"),
+    height=Dimension("H (between the end creases)",
+                     "ECMA H: height between the side flap creases"),
+    params=(
+        Param("dimensions", "Dimensions are", kind="choice", default="crease",
+              choices=("crease", "inside"), main=True,
+              tooltip="crease: A, B, H crease centre to crease centre (the ECMA "
+                      "convention); inside: inner dimensions of the carton"),
+        Param("length_allowance", "A allowance",
+              tooltip="Added to A to get the panel size on the blank",
+              auto="0 for crease, T for inside"),
+        Param("width_allowance", "B allowance",
+              tooltip="Added to B to get the panel size on the blank",
+              auto="0 for crease, T for inside"),
+        Param("height_allowance", "H allowance",
+              tooltip="Added to H to get the panel size on the blank",
+              auto="0 for crease, T for inside"),
+        Param("lid_crease_offset", "Lid crease offset",
+              tooltip="How far the lid creases sit beyond the side flap creases",
+              auto="T"),
+        Param("lid_depth", "Lid depth",
+              tooltip="Depth of the lid from its hinge to the tuck flap crease",
+              auto="B - T"),
+        Param("tuck_length", "Tuck flap length",
+              tooltip="Depth of the tuck flap",
+              auto="min(max(B/2, 10), 0.4 H)", unconfirmed=True),
+        Param("tuck_corner_radius", "Tuck corner radius",
+              tooltip="Radius of the tuck flap's two free corners",
+              auto="0.4 x tuck length", unconfirmed=True),
+        Param("tuck_side_clearance", "Tuck side clearance",
+              tooltip="How much narrower than the lid the tuck flap is, each side",
+              auto="T"),
+        Param("dust_flap_length", "Dust flap length",
+              tooltip="Depth of the dust (side) flaps",
+              auto="min((A - T)/2 - T, B)", unconfirmed=True),
+        Param("dust_flap_clearance", "Dust flap clearance",
+              tooltip="Relief at each end of the dust flap hinge", auto="T"),
+        Param("dust_flap_taper", "Dust flap taper",
+              tooltip="How far the dust flap's slanted edge is set back at the tip",
+              auto="0.25 x hinge length", unconfirmed=True),
+        Param("glue_flap_width", "Glue flap width",
+              tooltip="Width of the glue flap", auto="min(15, B/2)",
+              unconfirmed=True),
+        Param("glue_flap_taper", "Glue flap taper",
+              tooltip="How far each end of the glue flap's free edge is cut back",
+              auto="0.3 x glue flap width", unconfirmed=True),
+        Param("joint_gap", "Joint gap",
+              tooltip="Panel 4 is shortened by this much at its free edge",
+              auto="T", unconfirmed=True),
+        Param("arc_segments", "Arc samples", kind="int", default=16, minimum=1,
+              tooltip="Points per arc in panel polygons (the cut edges keep "
+                      "exact arcs)"),
+    ),
+)
