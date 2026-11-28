@@ -2,13 +2,16 @@
 
 Not the production exporter (that is milestone 5); just enough to see the
 blank. Cuts are solid black, valley creases dashed blue, mountain creases
-dash-dot red, perforations dotted green. Glue tabs are shaded.
+dash-dot red, perforations dotted green. Glue tabs are shaded. Valley and
+mountain are relative to the drawn face (inside for FEFCO, printed side
+for ECMA), so inward folds are blue on a FEFCO blank and red on an ECMA one.
 
     python3 -m freecad.paperfold.core.svg 0201 300 200 150 3 out.svg
 """
 
 from __future__ import annotations
 
+import math
 import sys
 
 from .pattern import Edge, FlatPattern, Fold, LineType, PanelKind
@@ -55,6 +58,17 @@ def to_svg(pattern: FlatPattern, margin: float = 10.0) -> str:
         out.append(f'<g id="{lt.value}" fill="none" stroke-linecap="round">')
         for e in pattern.edges_of(lt):
             a, b = tx(e.start).split(","), tx(e.end).split(",")
+            if e.is_arc:
+                # tx() keeps the picture upright, and SVG sweep 1 is
+                # clockwise on screen
+                large = 1 if abs(e.sweep) > math.pi else 0
+                sweep = 1 if e.clockwise else 0
+                r = f"{e.radius:.3f}"
+                out.append(
+                    f'<path d="M{a[0]},{a[1]} A{r},{r} 0 {large} {sweep} {b[0]},{b[1]}" '
+                    f"{_stroke(e)}/>"
+                )
+                continue
             out.append(
                 f'<line x1="{a[0]}" y1="{a[1]}" x2="{b[0]}" y2="{b[1]}" {_stroke(e)}/>'
             )

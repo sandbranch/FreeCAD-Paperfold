@@ -17,12 +17,20 @@ Conventions, chosen to match the FEFCO code:
   ``VALLEY`` means the two sides rise towards the viewer, so with an
   inside view it is FEFCO's "crease line (inward bend)", computer code
   ``CI``; ``MOUNTAIN`` is ``CO``.
+* Each style records which face it is drawn from. FEFCO layouts are
+  viewed from the inside; ECMA layouts are drawn "printed side up", that
+  is from the outside, so an inward fold there is a ``MOUNTAIN``.
+* An edge is a straight segment, or a circular arc when ``center`` is set
+  (counter-clockwise from ``start`` to ``end`` unless ``clockwise``). The
+  edge list is the exact geometry. Panel polygons are for area, fill and
+  adjacency only, so where a panel is bounded by an arc its polygon holds
+  sampled points along it (see :func:`arc_points`).
 """
 
 from __future__ import annotations
 
 import math
-from dataclasses import dataclass, field
+from dataclasses import dataclass, field, replace
 from enum import Enum
 from typing import Any, Iterable
 
@@ -77,16 +85,55 @@ class Edge:
     role: EdgeRole = EdgeRole.OTHER
     # Names of the panels on either side (creases), for the fold preview.
     panels: tuple[str, ...] = ()
+    # Circular arc: centre point, and sense of travel from start to end.
+    center: Point | None = None
+    clockwise: bool = False
 
     def __post_init__(self) -> None:
         if self.line_type is LineType.CREASE and self.fold is None:
             raise ValueError("a crease needs a fold direction")
         if self.line_type is not LineType.CREASE and self.fold is not None:
             raise ValueError("only creases carry a fold direction")
+        if self.center is not None:
+            r0 = math.dist(self.center, self.start)
+            r1 = math.dist(self.center, self.end)
+            if abs(r0 - r1) > 1e-6 * max(1.0, r0):
+                raise ValueError("arc start and end are not on one circle")
+            if r0 < EPS:
+                raise ValueError("arc radius is zero")
+
+    @property
+    def is_arc(self) -> bool:
+        return self.center is not None
+
+    @property
+    def radius(self) -> float | None:
+        return None if self.center is None else math.dist(self.center, self.start)
+
+    @property
+    def sweep(self) -> float:
+        """Signed swept angle in radians (positive counter-clockwise), 0 for lines."""
+        if self.center is None:
+            return 0.0
+        cx, cy = self.center
+        a0 = math.atan2(self.start[1] - cy, self.start[0] - cx)
+        a1 = math.atan2(self.end[1] - cy, self.end[0] - cx)
+        d = (a1 - a0) % (2 * math.pi)
+        if d < EPS:
+            d = 2 * math.pi  # full circle
+        return -(2 * math.pi - d) if self.clockwise else d
 
     @property
     def length(self) -> float:
-        return math.dist(self.start, self.end)
+        if self.center is None:
+            return math.dist(self.start, self.end)
+        return abs(self.sweep) * self.radius
+
+    def ecma_code(self) -> str:
+        """ECMA drawing-symbol code for this line (CL, FL, PL)."""
+        return {LineType.CUT: "CL", LineType.CREASE: "FL", LineType.PERFORATION: "PL"}[
+            self.line_type
+        ]
 
     def fefco_code(self, viewed_from: str = "inside") -> str:
         """FEFCO computer code for this line (CL, SC, CI, CO, PL)."""
@@ -191,6 +238,37 @@ class FlatPattern:
             loops.append(chain)
         return loops
 
+    def outline_area(self) -> float:
+        """Exact signed area enclosed by the outer cut loop, arcs included."""
+        loops = self.cut_loop_edges()
+        return max((loop_area(lp) for lp in loops), key=abs, default=0.0)
+
+    def cut_loop_edges(self) -> list[list["Edge"]]:
+        """Like :meth:`cut_loops` but returns oriented edges, arcs kept.
+
+        Edges that had to be walked backwards are returned reversed (an arc
+        reversed swaps its sense), so each loop runs head to tail.
+        """
+        remaining = list(self.edges_of(LineType.CUT))
+        loops: list[list[Edge]] = []
+        while remaining:
+            chain = [remaining.pop(0)]
+            extended = True
+            while extended and not _close(chain[0].start, chain[-1].end):
+                extended = False
+                for i, f in enumerate(remaining):
+                    if _close(f.start, chain[-1].end):
+                        chain.append(f)
+                    elif _close(f.end, chain[-1].end):
+                        chain.append(reversed_edge(f))
+                    else:
+                        continue
+                    remaining.pop(i)
+                    extended = True
+                    break
+            loops.append(chain)
+        return loops
+
     def to_dict(self) -> dict[str, Any]:
         """Plain-data form (JSON-serialisable) for other tools."""
         return {
@@ -214,6 +292,8 @@ class FlatPattern:
                     "angle": e.angle,
                     "role": e.role.value,
                     "panels": list(e.panels),
+                    "center": list(e.center) if e.center else None,
+                    "clockwise": e.clockwise,
                 }
                 for e in self.edges
             ],
@@ -232,6 +312,39 @@ def polygon_area(points: list[Point]) -> float:
         x1, y1 = points[(i + 1) % n]
         s += x0 * y1 - x1 * y0
     return s / 2.0
+
+
+def arc_points(center: Point, start: Point, end: Point, clockwise: bool = False,
+               n: int = 16) -> list[Point]:
+    """Points along an arc, excluding ``start`` and including ``end``."""
+    e = Edge(start, end, LineType.CUT, center=center, clockwise=clockwise)
+    cx, cy = center
+    r = e.radius
+    a0 = math.atan2(start[1] - cy, start[0] - cx)
+    sw = e.sweep
+    pts = [
+        (cx + r * math.cos(a0 + sw * k / n), cy + r * math.sin(a0 + sw * k / n))
+        for k in range(1, n)
+    ]
+    pts.append(end)
+    return pts
+
+
+def reversed_edge(e: Edge) -> Edge:
+    return replace(e, start=e.end, end=e.start, clockwise=not e.clockwise)
+
+
+def loop_area(edges: list[Edge]) -> float:
+    """Signed area of a closed head-to-tail loop of lines and arcs."""
+    s = 0.0
+    for e in edges:
+        (x0, y0), (x1, y1) = e.start, e.end
+        s += (x0 * y1 - x1 * y0) / 2.0
+        if e.center is not None:
+            th = e.sweep
+            r = e.radius
+            s += 0.5 * r * r * (th - math.sin(th))
+    return s
 
 
 def rect(x0: float, y0: float, x1: float, y1: float) -> list[Point]:
