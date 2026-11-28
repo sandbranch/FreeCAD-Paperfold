@@ -7,7 +7,15 @@ import pytest
 from freecad.paperfold.core import SCHEMAS, STYLES, FlatPattern, get_schema
 from freecad.paperfold.core.params import check_schema, signature_params
 
-DIMS = {"FEFCO 0201": (300, 200, 150, 4), "ECMA A20.20.03.01": (60, 30, 120, 0.5)}
+class _Dims(dict):
+    """Test dimensions per style: FEFCO cases in mm of corrugated, ECMA
+    cartons in mm of paperboard."""
+
+    def __missing__(self, code):
+        return (60, 30, 120, 0.5) if code.startswith("ECMA") else (300, 200, 150, 4)
+
+
+DIMS = _Dims()
 
 
 def test_every_style_has_a_schema():

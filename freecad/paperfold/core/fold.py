@@ -47,7 +47,10 @@ Folding order
     ones halfway, so by default creases fold in stages, each stage taking an
     equal share of the fraction: the walls (body), then the glued joint tab,
     then minor flaps (FEFCO inner flaps, ECMA dust flaps), then tuck flaps,
-    then major flaps (FEFCO outer flaps, ECMA lids). That is the order a
+    then major flaps (FEFCO outer flaps, ECMA lids). Flaps that lie on top
+    of another flap of their kind (FEFCO 0203) have stages of their own:
+    ``minor_under`` before the minor flaps, ``major_over`` after the major
+    ones. That is the order a
     packer closes the case in: inner flaps under outer ones, and a tuck flap
     creased before its lid swings it into the carton. The joint tab could
     fold before or after the walls without collision, since it swings
@@ -77,7 +80,7 @@ from .pattern import EdgeRole, FlatPattern, Fold, LineType, Panel, PanelKind
 
 Vec = tuple[float, float, float]
 
-STAGES = ("body", "joint", "minor", "tuck", "major")
+STAGES = ("body", "joint", "minor_under", "minor", "tuck", "major", "major_over")
 
 # Default layer (in units of T, towards the outside of the box) by flap role.
 ROLE_LAYERS = {"outer": 0.5, "inner": -0.5}
@@ -623,7 +626,8 @@ def inside_dimensions(folded: Folded, kinds: Iterable[PanelKind] | None = None) 
 
     With ``kinds=None`` the slabs counted on an axis are the walls normal to
     it, or the flaps where no wall is (the closures): the nominal inside
-    size. Pass a set of kinds (for example every kind) to get the smallest
+    size. Where one end has no closure (an open case or tray) the far end
+    is the walls' edge. Pass a set of kinds (for example every kind) to get the smallest
     clearance including tucks and joint tabs.
     """
     c = box_centre(folded)
@@ -639,6 +643,16 @@ def inside_dimensions(folded: Folded, kinds: Iterable[PanelKind] | None = None) 
             pick = [fp for fp in normal if fp.panel.kind in ks]
         lo = [fp.interval(ax)[1] for fp in pick if fp.interval(ax)[1] <= c[_idx(key)] + TOL]
         hi = [fp.interval(ax)[0] for fp in pick if fp.interval(ax)[0] >= c[_idx(key)] - TOL]
+        if (lo or hi) and not (lo and hi):
+            # an open end (FEFCO 0200, trays): measure to the walls' edge
+            walls = [fp for fp in folded.panels.values()
+                     if fp.panel.kind is PanelKind.PANEL and abs(_dot(fp.normal, ax)) < 1e-6]
+            if walls:
+                ends = [_dot(p, ax) for fp in walls for p in fp.mid_points()]
+                if not hi:
+                    hi = [max(ends)]
+                else:
+                    lo = [min(ends)]
         out[key] = (min(hi) - max(lo)) if lo and hi else float("nan")
     return out
 

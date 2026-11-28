@@ -44,17 +44,8 @@ Unconfirmed defaults (explicit parameters; override them per converter)
 from __future__ import annotations
 
 from ..params import Dimension, Param, StyleSchema
-from ..pattern import (
-    Edge,
-    EdgeRole,
-    FlatPattern,
-    Fold,
-    LineType,
-    Panel,
-    PanelKind,
-    rect,
-    simplify_ring,
-)
+from ..pattern import FlatPattern
+from . import _slotted
 
 STYLE = "FEFCO 0201"
 NAME = "Regular slotted container (RSC)"
@@ -63,7 +54,7 @@ DEFAULT_GLUE_FLAP_WIDTH = 32.0
 DEFAULT_GLUE_TAB_TAPER = 10.0
 DEFAULT_JOINT_GAP = 3.0  # B155-TR2.1 minimum, 1/8 in
 
-FOLD_ANGLE = 90.0
+FOLD_ANGLE = _slotted.FOLD_ANGLE
 
 
 def generate(
@@ -117,174 +108,41 @@ def generate(
         preview showed that folds the tab away from the case.)
     """
     L, W, H, T = (float(v) for v in (length, width, height, board_thickness))
-    for name, v in (("length", L), ("width", W), ("height", H), ("board_thickness", T)):
-        if not v > 0:
-            raise ValueError(f"{name} must be positive, got {v}")
-    if joint_panel not in ("length", "width"):
-        raise ValueError("joint_panel must be 'length' or 'width'")
-    if joint_side not in ("inside", "outside"):
-        raise ValueError("joint_side must be 'inside' or 'outside'")
-
+    _slotted.check_dims(length=L, width=W, height=H, board_thickness=T)
     aL = T if length_allowance is None else float(length_allowance)
     aW = T if width_allowance is None else float(width_allowance)
     aH = 2 * T if height_allowance is None else float(height_allowance)
     s = T if slot_width is None else float(slot_width)
-    for name, v in (("allowances", min(aL, aW, aH)), ("flap_gap", flap_gap), ("joint_gap", joint_gap)):
-        if v < 0:
-            raise ValueError(f"{name} must not be negative")
-    if not s > 0:
-        raise ValueError("slot_width must be positive")
-    if not glue_flap_width > 0:
-        raise ValueError("glue_flap_width must be positive")
-
-    Lp, Wp, Hp = L + aL, W + aW, H + aH
-    F = (Wp - flap_gap) / 2.0
+    if flap_gap < 0:
+        raise ValueError("flap_gap must not be negative")
+    F = (W + aW - flap_gap) / 2.0
     if not F > 0:
         raise ValueError("flap_gap leaves no flap")
-    if not 0 <= glue_tab_taper < Hp / 2:
-        raise ValueError("glue_tab_taper must be in [0, panel height / 2)")
-
-    kinds = ["length", "width"] if joint_panel == "length" else ["width", "length"]
-    sizes = {"length": Lp, "width": Wp}
-    order = [kinds[0], kinds[1], kinds[0], kinds[1]]
-    names = [f"{k}_{i // 2 + 1}" for i, k in enumerate(order)]
-    widths = [sizes[k] for k in order]
-    widths[-1] -= joint_gap
-    if widths[-1] <= s:
-        raise ValueError("joint_gap leaves no free-end panel")
-    if s >= min(widths):
-        raise ValueError("slot_width is wider than a panel")
-
-    xs = [0.0]
-    for w in widths:
-        xs.append(xs[-1] + w)
-    x_end = xs[-1]
-
-    y_body0, y_body1 = F, F + Hp
-    y_top = 2 * F + Hp
-    G = float(glue_flap_width)
-    t = float(glue_tab_taper)
-
-    # Flap extents: half a slot is taken off each side that meets a crease
-    # (including the joint crease at x = 0); the free end is left square.
-    extents = []
-    for i in range(4):
-        a = xs[i] + s / 2
-        b = xs[i + 1] - s / 2 if i < 3 else x_end
-        extents.append((a, b))
-
-    panels: list[Panel] = []
-    edges: list[Edge] = []
-
-    tab_fold = Fold.VALLEY  # inward for both sides, see joint_side above
-    panels.append(
-        Panel(
-            "glue_tab",
-            PanelKind.GLUE_TAB,
-            [(0.0, y_body0), (0.0, y_body1), (-G, y_body1 - t), (-G, y_body0 + t)],
-            {"joint": "glued", "side": joint_side, "attached_to": names[0]},
-        )
-    )
-    edges.append(
-        Edge((0.0, y_body0), (0.0, y_body1), LineType.CREASE, tab_fold, FOLD_ANGLE,
-             EdgeRole.JOINT_CREASE, ("glue_tab", names[0]))
-    )
-
-    for i, (name, kind) in enumerate(zip(names, order)):
-        x0, x1 = xs[i], xs[i + 1]
-        a, b = extents[i]
-        flap_role = "outer" if kind == "length" else "inner"
-        panels.append(
-            Panel(name, PanelKind.PANEL, rect(x0, y_body0, x1, y_body1),
-                  {"side": kind, "score_to_score": (x1 - x0, Hp)})
-        )
-        for where, (y0, y1), yc in (
-            ("bottom", (0.0, y_body0), y_body0),
-            ("top", (y_body1, y_top), y_body1),
-        ):
-            flap = f"{name}_{where}"
-            panels.append(
-                Panel(flap, PanelKind.FLAP, rect(a, y0, b, y1),
-                      {"closure": where, "role": flap_role, "parent": name})
-            )
-            edges.append(
-                Edge((a, yc), (b, yc), LineType.CREASE, Fold.VALLEY, FOLD_ANGLE,
-                     EdgeRole.FLAP_CREASE, (name, flap))
-            )
-        if i < 3:
-            edges.append(
-                Edge((x1, y_body0), (x1, y_body1), LineType.CREASE, Fold.VALLEY,
-                     FOLD_ANGLE, EdgeRole.PANEL_CREASE, (name, names[i + 1]))
-            )
-
-    # Outline, counter-clockwise, each point tagged with the role of the
-    # segment that leaves it.
-    O, S = EdgeRole.OUTLINE, EdgeRole.SLOT
-    ring: list[tuple[tuple[float, float], EdgeRole]] = [((0.0, y_body0), S)]
-    for i, (a, b) in enumerate(extents):  # bottom, left to right
-        ring.append(((a, y_body0), S))
-        ring.append(((a, 0.0), O))
-        if i < 3:
-            ring.append(((b, 0.0), S))
-            ring.append(((b, y_body0), S))
-        else:
-            ring.append(((b, 0.0), O))
-    for i in range(3, -1, -1):  # top, right to left
-        a, b = extents[i]
-        if i == 3:
-            ring.append(((b, y_top), O))
-        else:
-            ring.append(((b, y_body1), S))
-            ring.append(((b, y_top), O))
-        ring.append(((a, y_top), S))
-        ring.append(((a, y_body1), S))
-    ring.append(((0.0, y_body1), O))
-    ring.append(((-G, y_body1 - t), O))
-    ring.append(((-G, y_body0 + t), O))
-    ring = simplify_ring(ring)
-    outline = [p for p, _ in ring]
-    for k, (p, role) in enumerate(ring):
-        q = ring[(k + 1) % len(ring)][0]
-        edges.append(Edge(p, q, LineType.CUT, role=role))
-
-    metadata = {
-        "style": STYLE,
-        "name": NAME,
-        "units": "mm",
-        "viewed_from": "inside",
-        "erection": "M/A",  # FEFCO code: manual or automated
-        "inside": {"length": L, "width": W, "height": H},
-        "board_thickness": T,
-        "allowances": {"length": aL, "width": aW, "height": aH},
-        "score_to_score": {"length": Lp, "width": Wp, "height": Hp},
-        "flap_length": F,
-        "flap_gap": float(flap_gap),
+    flaps = _slotted.Closure(F, F)
+    pat = _slotted.build(
+        STYLE, NAME, L, W, H, T, aL=aL, aW=aW, aH=aH, slot_width=s,
+        joint_gap=joint_gap, glue_flap_width=glue_flap_width,
+        glue_tab_taper=glue_tab_taper, joint_panel=joint_panel,
+        joint_side=joint_side, bottom=flaps, top=flaps)
+    m = pat.metadata
+    G, t = m["joint"]["glue_flap_width"], m["joint"]["glue_tab_taper"]
+    m["flap_length"] = F
+    m["flap_gap"] = float(flap_gap)
+    m["unconfirmed"] = ["slot_width", "glue_flap_width", "glue_tab_taper"]
+    # every keyword argument as actually used, defaults resolved
+    m["params"] = {
+        "length_allowance": aL,
+        "width_allowance": aW,
+        "height_allowance": aH,
         "slot_width": s,
-        "joint": {
-            "type": "glued",
-            "panel": joint_panel,
-            "side": joint_side,
-            "gap": float(joint_gap),
-            "glue_flap_width": G,
-            "glue_tab_taper": t,
-        },
-        "outline": outline,
-        "unconfirmed": ["slot_width", "glue_flap_width", "glue_tab_taper"],
-        # every keyword argument as actually used, defaults resolved
-        "params": {
-            "length_allowance": aL,
-            "width_allowance": aW,
-            "height_allowance": aH,
-            "slot_width": s,
-            "flap_gap": float(flap_gap),
-            "joint_gap": float(joint_gap),
-            "glue_flap_width": G,
-            "glue_tab_taper": t,
-            "joint_panel": joint_panel,
-            "joint_side": joint_side,
-        },
+        "flap_gap": float(flap_gap),
+        "joint_gap": float(joint_gap),
+        "glue_flap_width": G,
+        "glue_tab_taper": t,
+        "joint_panel": joint_panel,
+        "joint_side": joint_side,
     }
-    return FlatPattern(STYLE, panels, edges, metadata)
+    return pat
 
 
 SCHEMA = StyleSchema(
