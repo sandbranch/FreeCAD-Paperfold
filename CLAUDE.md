@@ -537,3 +537,15 @@ comparatively mechanical once the math is right.
   first run link, layout scripts; local CI mirror redone with the
   AppImage (`.refs/appimage`, workflow step scripts extracted with
   PyYAML): 6 headless + 5 GUI markers OK; pytest 313 on Python 3.11.
+- 2026-11-29: left open from this round. Styles: FEFCO 0426 (p. 44:
+  base B x L, double front wall with two lock tabs into the base, single
+  rear wall carrying the lid, end walls with ears, rounded lid side flaps,
+  rounded tuck; buildable by analogy with 0427, not started), 0421 (p. 43,
+  double end walls with stepped lugs at the rim; lug geometry unclear),
+  0215/0216 (pp. 29 to 30, snap-lock "1-2-3" bottom: notched L1 flap,
+  tapered L2 flap whose tongue fits the notch, B flaps with a hook at the
+  L1 corner; topology clear on a 500 dpi zoom, but how the hooks and
+  tongue lock is not derivable from the generic drawing, and the planar
+  slab model would need expected overlaps; 0215 also needs a tuck top on
+  a slotted body). Crash lock: notch chamfers and lead-in slant not drawn.
+  Layout: no free-form nesting, gutter not Euclidean.
