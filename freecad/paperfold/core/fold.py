@@ -42,6 +42,14 @@ Board thickness
     board crushes and bulges there; the interference check therefore skips
     crease-joined pairs.
 
+Several pieces
+    A style made of separate blanks (a telescope box: body and lid) lists
+    them in ``metadata["pieces"]``: ``{name: {"base": panel, "place":
+    4x4}}``. Each further piece folds from its own base panel, and in a
+    last stage, ``assemble``, moves from where it lies on the blank to its
+    ``place`` (a rigid transform of the piece's folded shape, row-major).
+    Panels name their piece in ``metadata["piece"]``.
+
 Folding order
     Folding everything at once makes the outer flaps pass through the inner
     ones halfway, so by default creases fold in stages, each stage taking an
@@ -164,6 +172,37 @@ class Rigid:
         rot = Rigid(R, (0.0, 0.0, 0.0))
         return Rigid(R, _sub(p, rot.apply(p)))
 
+    @staticmethod
+    def from_matrix(m) -> "Rigid":
+        """From a row-major 4x4 (16 numbers, last row ignored) or 3x4."""
+        m = [float(v) for v in m]
+        return Rigid(((m[0], m[1], m[2]), (m[4], m[5], m[6]), (m[8], m[9], m[10])),
+                     (m[3], m[7], m[11]))
+
+    def scaled(self, f: float) -> "Rigid":
+        """The fraction ``f`` of this motion from the identity: rotation by
+        f x its angle about its own axis (through the origin), f x the
+        translation. Exact for pure translations and for f in {0, 1}."""
+        R, t = self.R, self.t
+        tr = R[0][0] + R[1][1] + R[2][2]
+        ang = math.acos(max(-1.0, min(1.0, (tr - 1.0) / 2.0)))
+        if ang < 1e-12:
+            rot = IDENTITY
+        elif f == 1.0:
+            rot = Rigid(R, (0.0, 0.0, 0.0))
+        else:
+            ax = (R[2][1] - R[1][2], R[0][2] - R[2][0], R[1][0] - R[0][1])
+            if _norm(ax) < 1e-9:  # half turn: axis from the diagonal
+                diag = [(R[i][i] + 1.0) / 2.0 for i in range(3)]
+                k = max(range(3), key=lambda i: diag[i])
+                ax = [0.0, 0.0, 0.0]
+                ax[k] = math.sqrt(max(diag[k], 0.0))
+                for j in range(3):
+                    if j != k:
+                        ax[j] = R[k][j] / (2 * ax[k])
+            rot = Rigid.rotation((0.0, 0.0, 0.0), _unit(tuple(ax)), f * ang)
+        return Rigid(rot.R, _mul(t, f))
+
     def close_to(self, other: "Rigid", tol: float = 1e-6) -> bool:
         return all(abs(a - b) <= tol for a, b in zip(self.matrix(), other.matrix()))
 
@@ -195,13 +234,19 @@ class FoldTree:
     order: list[str]  # panels, parents before children
     loops: list[int] = field(default_factory=list)  # creases closing a loop
     issues: list[str] = field(default_factory=list)
+    # base panel of each further piece -> where that piece goes when folded
+    places: dict[str, "Rigid"] = field(default_factory=dict)
 
     @property
     def stages(self) -> list[str]:
         """The stages actually used, in folding order: the pattern's own
         ``metadata["stages"]`` order if it has one, else :data:`STAGES`."""
         used = {h.stage for h in self.hinges.values()}
+        if self.places:
+            used.add("assemble")
         order = list(self.pattern.metadata.get("stages") or STAGES)
+        if "assemble" not in order:
+            order.append("assemble")
         extra = sorted(used - set(order))
         return [s for s in order if s in used] + extra
 
@@ -294,28 +339,46 @@ def build_tree(pattern: FlatPattern, base: str | None = None) -> FoldTree:
         graph[b].append((i, a))
 
     hinges: dict[str, Hinge] = {}
-    order = [base]
-    seen = {base}
+    order: list[str] = []
+    seen: set[str] = set()
     used: set[int] = set()
-    queue = deque([base])
-    while queue:
-        cur = queue.popleft()
-        for i, nb in graph[cur]:
-            if i in used:
-                continue
-            used.add(i)
-            if nb in seen:
-                continue  # a loop crease, checked below
-            seen.add(nb)
-            hinges[nb] = _hinge_for(pattern, i, cur, nb)
-            order.append(nb)
-            queue.append(nb)
+
+    def walk(root: str) -> None:
+        order.append(root)
+        seen.add(root)
+        queue = deque([root])
+        while queue:
+            cur = queue.popleft()
+            for i, nb in graph[cur]:
+                if i in used:
+                    continue
+                used.add(i)
+                if nb in seen:
+                    continue  # a loop crease, checked below
+                seen.add(nb)
+                hinges[nb] = _hinge_for(pattern, i, cur, nb)
+                order.append(nb)
+                queue.append(nb)
+
+    walk(base)
+    # Further pieces (a telescope box's lid): each folds from its own base
+    # panel, then moves to its place on the main piece in the last stage.
+    places: dict[str, Rigid] = {}
+    for piece, spec in (pattern.metadata.get("pieces") or {}).items():
+        root = spec.get("base")
+        if root not in known:
+            issues.append(f"piece {piece}: no base panel {root!r}")
+            continue
+        if root in seen:
+            continue  # the piece the folding starts from
+        walk(root)
+        places[root] = Rigid.from_matrix(spec.get("place") or IDENTITY.matrix())
     tree_edges = {h.edge for h in hinges.values()}
     loops = sorted({i for n in graph for i, _ in graph[n]} - tree_edges)
     unreached = [n for n in names if n not in seen]
     if unreached:
         issues.append(f"panels not joined to {base} by any crease: {unreached}")
-    tree = FoldTree(pattern, base, hinges, order, loops, issues)
+    tree = FoldTree(pattern, base, hinges, order, loops, issues, places)
     if loops:
         T = transforms(tree, 1.0, sequential=False)
         for i in loops:
@@ -333,19 +396,26 @@ def stage_fractions(tree: FoldTree, fraction: float, sequential: bool = True) ->
     """Fold fraction of each tree crease (by child panel) for a global fraction."""
     f = min(max(float(fraction), 0.0), 1.0)
     if not sequential:
-        return {c: f for c in tree.hinges}
+        return {c: f for c in [*tree.hinges, *tree.places]}
     stages = tree.stages
     n = len(stages) or 1
     idx = {s: k for k, s in enumerate(stages)}
-    return {c: min(max(f * n - idx[h.stage], 0.0), 1.0) for c, h in tree.hinges.items()}
+    out = {c: min(max(f * n - idx[h.stage], 0.0), 1.0) for c, h in tree.hinges.items()}
+    for root in tree.places:  # pieces move into place in their own stage
+        out[root] = min(max(f * n - idx["assemble"], 0.0), 1.0)
+    return out
 
 
 def transforms(tree: FoldTree, fraction: float, sequential: bool = True) -> dict[str, Rigid]:
     """World transform of every panel (flat blank coordinates in, 3D out)."""
     fr = stage_fractions(tree, fraction, sequential)
     out = {n: IDENTITY for n in (p.name for p in tree.pattern.panels)}
-    for name in tree.order[1:]:
-        h = tree.hinges[name]
+    for root, place in tree.places.items():
+        out[root] = place.scaled(fr[root])
+    for name in tree.order:
+        h = tree.hinges.get(name)
+        if h is None:
+            continue  # a root
         out[name] = out[h.parent] @ Rigid.rotation(h.point, h.axis, fr[name] * h.angle)
     return out
 
@@ -805,7 +875,10 @@ def expected_pairs(folded: Folded, joints: list[dict] | None = None) -> dict[fro
 
     An inside glue tab lies against the inner face of the panel it is glued
     to, so it sits right where that panel's own flaps fold over: the flap's
-    root crosses the tab's end. Real board crushes there (the tab is often
+    root crosses the tab's end. At the joint corner it also lies under the
+    edge of the flaps of the panel carrying it, when those fold inside
+    (FEFCO 0201 with the tab on a width panel, whose inner flaps meet the
+    tab there). Real board crushes there (the tab is often
     skived or the flap crease takes the extra caliper), so the overlap is a
     known property of the construction, not a layout error. FEFCO 0201
     with an inside tab shows it at full board thickness, an ECMA glue flap
@@ -819,12 +892,20 @@ def expected_pairs(folded: Folded, joints: list[dict] | None = None) -> dict[fro
     for j in joints:
         if j.get("target") is None or j.get("side") != "inside":
             continue
+        carrier = folded[j["tab"]].panel.metadata.get("attached_to")
         for fp in folded.panels.values():
             md = fp.panel.metadata
-            if fp.panel.kind is PanelKind.FLAP and md.get("parent") == j["target"]:
+            if fp.panel.kind is not PanelKind.FLAP:
+                continue
+            if md.get("parent") == j["target"]:
                 out[frozenset((j["tab"], fp.name))] = (
                     f"inside glue tab under the flap crease of {j['target']}, "
                     "the panel it is glued to; board crushes at the joint")
+            elif carrier and md.get("parent") == carrier:
+                out[frozenset((j["tab"], fp.name))] = (
+                    f"inside glue tab at the joint corner, under the edge of a "
+                    f"flap of {carrier}, the panel carrying it; board crushes "
+                    "at the joint")
     for a, b, why in folded.pattern.metadata.get("expected_overlaps", []):
         out[frozenset((a, b))] = str(why)
     return out

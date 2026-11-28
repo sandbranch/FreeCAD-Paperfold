@@ -109,3 +109,10 @@ def test_rejects_bad_input():
         get_style("0427")(L, B, H, T, tuck_length=H + T)
     with pytest.raises(ValueError):
         get_style("0427")(L, B, H, T, lock_tabs="maybe")
+
+
+def test_blank_area_takes_the_slots_off(mailer):
+    slots = 2 * (min(0.3 * (B + T), 40) + T) * 3 * T
+    assert mailer.blank_area() == approx(abs(mailer.outline_area()) - slots)
+    # the panels tile the blank (arcs sampled in the tuck polygon)
+    assert sum(p.area for p in mailer.panels) == approx(mailer.blank_area(), rel=1e-4)

@@ -342,3 +342,40 @@ comparatively mechanical once the math is right.
   refused by the session's permission classifier, so it was not run.
   143 pytest, PAPERFOLD-CFF2-ASPOSE-OK, PAPERFOLD-TASKPANEL-OK (exports
   .cf2 through the dialog filter).
+- 2026-11-28: five more styles (piece 3 of the agent's task list).
+  FEFCO code PDF: fefco.org FEFCO_Codes_of_Designs.pdf (11th ed., 2007;
+  copy `.refs/fefco/`, gitignored; pages rendered and looked at: 0200 and
+  0201 p. 26, 0203 p. 27, 0310/0320 pp. 35 to 36, 0427 p. 44). ECMA
+  A20.20.01.01 confirmed on p. 24 (both tucks on panel 1, dust flap slants
+  towards panel 3; former code A2320 from the conversion table). 0320
+  chosen over 0310 (clearest: two 0200 blanks).
+  Code: `styles/_slotted.py` (0201 body/outline factored out; 0201
+  `to_dict()` identical to a snapshot for five cases), `fefco_0200.py`
+  (height allowance T), `fefco_0203.py` (second outer flap fold_layer 1.5 /
+  stage major_over; inner flaps stack when 2F > Lp - T), `fefco_0320.py`
+  (two blanks, lid prefixed `lid_`, `metadata["pieces"]` with a placement
+  matrix; lid inside = body outside + `lid_clearance`, lid tab outside by
+  default), `fefco_0427.py` (end wall layer stack outer/ear/inner/lid flap
+  = 0/-1/-2/-3 T, 2T rim, slots as interior cut loops touching the crease,
+  which is split in two; allowances 5T/T/T), `ecma_a20_20_01_01.py`
+  (`ecma_a20_20_03_01._build(straight=True)`).
+  Fold core: multi-piece trees (`places`, stage `assemble`,
+  `Rigid.from_matrix/scaled`), per-pattern stage order
+  (`metadata["stages"]`), stages minor_under/major_over, inside size uses
+  a lid on the far side and the walls' edge for an open end,
+  `inside_measure: False` (0427 rims), expected overlap also for an inside
+  tab under its own panel's inner flaps (found: 0201 with
+  `joint_panel="width"`, 102 mm^3 x2, was unexpected before).
+  `FlatPattern.blank_area()` (all blanks, slots off); FreeCAD
+  `blank_face()` nests loops and makes a compound for several blanks.
+  Verified: 207 pytest (+ negative controls: wrong layers in 0427, inside
+  lid tab without clearance in 0320); `tests/freecad_styles_check.py`
+  PAPERFOLD-STYLES-OK (all 7: Box face = blank_area, edges in sketches,
+  solids valid at 0/0.5/1, OCCT = core pair by pair, CheckOK, a Box
+  switched through every style); `tests/freecad_gui_styles.py`
+  PAPERFOLD-GUISTYLES-OK, images `renders/styles/fold_*` looked at, SVGs
+  looked at against the FEFCO/ECMA drawings.
+  Open: 0427 tuck drawn by FEFCO with a near semicircular end, ours is a
+  rounded rectangle (radius parameter); 0203 inner flap stacking reduces
+  inside height (could instead shorten inner flaps); no ECMA tray yet
+  (B40.20.00.00 glued four corner tray is on ECMA p. 41).

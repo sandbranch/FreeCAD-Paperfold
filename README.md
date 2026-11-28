@@ -3,9 +3,11 @@
 A FreeCAD workbench (in progress) for parametric structural packaging
 dielines from the FEFCO (corrugated) and ECMA (folding carton) style codes.
 
-Status: milestones 1 to 6 of the plan in `CLAUDE.md`. The pure-Python
-geometry core has two styles, FEFCO 0201 (regular slotted container) and
-ECMA A20.20.03.01 (reverse tuck end carton). In FreeCAD, the PaperFold
+Status: milestones 1 to 6 of the plan in `CLAUDE.md`, milestone 7
+prepared but not submitted. The pure-Python geometry core has seven
+styles: FEFCO 0200, 0201, 0203 (slotted cases), 0320 (full telescope,
+body and lid), 0427 (die-cut mailer) and ECMA A20.20.01.01 and
+A20.20.03.01 (straight and reverse tuck end cartons). In FreeCAD, the PaperFold
 workbench makes a parametric Box from a task panel with live preview,
 folds it into 3D with a slider and checks the closed box (interference,
 gaps, inside dimensions), and exports its flat pattern as layered DXF or
@@ -203,6 +205,10 @@ on the preview; `InterferenceVolume` counts only unexpected volume,
   ends (a strip T thick, from the joint gap to where the tab's 10 mm end
   taper clears one caliper). Kept as is (decided 2026-11-28): expected.
   An outside tab (`joint_side="outside"`) has no overlap at all.
+* With the tab inside on a width panel (`joint_panel="width"`) it also
+  lies under the edge of its own panel's inner flaps at the joint corner
+  (102 mm^3 each at 300 x 200 x 150, T 4); classified expected for the
+  same reason.
 * ECMA: with T tuck clearance on both sides the bottom tuck, landing on
   panel 1 next to the glue seam, ran its side edge (T from panel 4's
   mid-plane) into the glue flap lying inside panel 4 (T/2 to 3T/2),
@@ -375,6 +381,59 @@ Both current styles bend every crease inward, including an outside joint
 tab, so 0201 has only `CI` and the ECMA blank (drawn from outside) only
 mountains.
 `Edge.fefco_code()` returns `CL`, `SC`, `CI`, `CO` or `PL`.
+
+## Styles
+
+| Code | Name | Checked against | Fold check (defaults) |
+|---|---|---|---|
+| FEFCO 0200 | Half slotted container | FEFCO code 11th ed. p. 26 | inside exact (H to the open edge), no unexpected interference |
+| FEFCO 0201 | Regular slotted container | p. 26 and converter tables (below) | inside exact |
+| FEFCO 0203 | Full overlap container | p. 27 | inside exact for L >= 2B; shorter cases stack the inner flaps |
+| FEFCO 0320 | Full telescope half slotted box | p. 36 | lid lands over the body, inside exact |
+| FEFCO 0427 | Folder with double end walls (mailer) | p. 44 | inside exact, no interference at all |
+| ECMA A20.20.01.01 | Straight tuck end | ECMA code p. 24, coding p. 17 | both tucks land in panel 3 |
+| ECMA A20.20.03.01 | Reverse tuck end | ECMA code pp. 6 to 8, 17, 25 | tucks land in panels 3 and 1 |
+
+The FEFCO code PDF is FEFCO's own: "International Fibreboard Case Code",
+11th edition (2007), fefco.org/sites/default/files/documents/FEFCO_Codes_of_Designs.pdf
+(a copy is kept in `.refs/fefco/`, gitignored). FEFCO's drawings are
+generic: they give the topology (which panel carries what, the labels L,
+B, H, 1/2 B) and the line types, not proportions, so every other number is
+first-principles geometry or an unconfirmed parameter, as listed below
+and in each style module's docstring. Fold previews at 0, 50 and 100 %:
+`renders/styles/fold_<code>_<pct>.png` (from
+`tests/freecad_gui_styles.py`; README images in `docs/images`).
+
+**0200**: 0201 without top flaps; flaps 1/2 B on one end (`open_end`).
+Height allowance T (one closure stacks, the other end is a plain edge).
+
+**0203**: all flaps B long, as drawn. The second outer flap is folded last
+and lies one caliper further out (`fold_layer` 1.5); when 2 x flap length
+exceeds L + allowance - T the inner flaps overlap too and the second one
+lies one caliper further in, which the check shows as T less inside
+height at each end. `flap_length`, `inner_flap_length` override.
+
+**0320**: two 0200 blanks in one pattern, the lid drawn above the body
+with its flaps on top. Lid inside = body outside + `lid_clearance`
+(**unconfirmed**, default T total); `lid_height` is FEFCO's h (default
+H, full telescope as drawn); the lid's glue tab goes outside by default
+(inside, it would sit between lid and body; the check shows it running
+into the body wall with no clearance). The fold preview folds both blanks
+and then moves the lid onto the body (stage `assemble`).
+
+**0427**: front wall, base, rear wall, lid and rounded tuck across;
+double end walls (outer panel, 2T rim, inner panel with a locking tab in
+a slot at the base crease); ears on the front and rear walls; tapered lid
+side flaps. Layers in each end wall from outside: outer panel, ear (T in),
+inner panel (2T), lid side flap (3T), so the allowances are L 5T, B T,
+H T, the outer end panel is H - T (the lid rests on the rim) and the inner
+panel H - 1.5T plus a T long tab; slot 3T deep and T wider than the tab.
+Unconfirmed: ear length (B/2 - T), lid flap length (0.5 H) and taper,
+tuck length (H - 2T, FEFCO draws it nearly full depth) and corner radius,
+locking tab width (min(0.3 B, 40)). `lock_tabs="no"` drops tabs and slots.
+
+**A20.20.01.01**: the reverse tuck generator with the bottom closure on
+panel 1 (former code A2320); same clearances and unconfirmed parameters.
 
 ## FEFCO 0201 numbers and where they come from
 

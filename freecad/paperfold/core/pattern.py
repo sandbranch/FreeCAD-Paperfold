@@ -243,6 +243,29 @@ class FlatPattern:
         loops = self.cut_loop_edges()
         return max((loop_area(lp) for lp in loops), key=abs, default=0.0)
 
+    def blank_area(self) -> float:
+        """Board area of the blank(s): every outer cut loop minus the loops
+        nested in it (slots, cut-outs), arcs exact. Unlike
+        :meth:`outline_area` this counts every blank of a multi-piece style
+        and takes interior cut-outs off."""
+        loops = [lp for lp in self.cut_loop_edges()
+                 if _close(lp[0].start, lp[-1].end)]
+        polys = []
+        for lp in loops:
+            pts = []
+            for e in lp:
+                pts.extend(arc_points(e.center, e.start, e.end, e.clockwise, 8)
+                           if e.center else [e.end])
+            polys.append(pts)
+        total = 0.0
+        for i, lp in enumerate(loops):
+            probe = lp[0].start
+            depth = sum(1 for j, poly in enumerate(polys)
+                        if j != i and _inside(probe, poly)
+                        and abs(loop_area(loops[j])) > abs(loop_area(lp)))
+            total += abs(loop_area(lp)) * (1 if depth % 2 == 0 else -1)
+        return total
+
     def cut_loop_edges(self) -> list[list["Edge"]]:
         """Like :meth:`cut_loops` but returns oriented edges, arcs kept.
 
@@ -402,6 +425,21 @@ def simplify_ring(points: list[tuple[Point, Any]]) -> list[tuple[Point, Any]]:
                 changed = True
                 break
     return ring
+
+
+def _inside(p: Point, poly: list[Point]) -> bool:
+    """Even-odd point in polygon (points on the boundary may go either way;
+    callers probe loops that do not touch)."""
+    x, y = p
+    inside = False
+    n = len(poly)
+    for i in range(n):
+        (x0, y0), (x1, y1) = poly[i], poly[(i + 1) % n]
+        if (y0 > y) != (y1 > y):
+            xc = x0 + (y - y0) * (x1 - x0) / (y1 - y0)
+            if xc > x:
+                inside = not inside
+    return inside
 
 
 def _collinear(a: Point, b: Point, c: Point) -> bool:

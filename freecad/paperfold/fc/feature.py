@@ -204,7 +204,9 @@ def box_inputs(obj) -> tuple[str, tuple[float, float, float, float], dict]:
 
 
 def blank_face(pattern: FlatPattern):
-    """The blank as a planar face: largest cut loop minus the others."""
+    """The blank as a planar face: each outer cut loop minus the loops
+    inside it (slots, cut-outs). A style with several blanks (FEFCO 0320)
+    gives a compound of faces."""
     wires = []
     for loop in pattern.cut_loop_edges():
         edges = [_sk.to_geometry(e)[0].toShape() for e in loop]
@@ -214,10 +216,16 @@ def blank_face(pattern: FlatPattern):
     if not wires:
         return Part.Shape()
     faces = sorted((Part.Face(w) for w in wires), key=lambda f: -f.Area)
-    face = faces[0]
-    for hole in faces[1:]:
-        face = face.cut(hole)
-    return face
+    outers: list = []
+    for f in faces:
+        p = f.Vertexes[0].Point
+        for i, o in enumerate(outers):
+            if o.isInside(p, 1e-6, True):
+                outers[i] = o.cut(f)
+                break
+        else:
+            outers.append(f)
+    return outers[0] if len(outers) == 1 else Part.makeCompound(outers)
 
 
 # Proxies --------------------------------------------------------------------
