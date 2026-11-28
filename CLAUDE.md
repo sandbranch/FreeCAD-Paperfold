@@ -143,3 +143,42 @@ comparatively mechanical once the math is right.
   slot width, glue flap width and tab taper are unconfirmed parameters
   (see README). Quick SVG preview in `core/svg.py`. 29 pytest tests pass.
   Next: milestone 2 (FreeCAD Sketch output).
+- 2026-11-28: milestones 2 and 3 done.
+  M3: `core/styles/ecma_a20_20_03_01.py`, ECMA A20.20.03.01 reverse tuck
+  end (former code A2120), verified against the official ECMA Code PDF
+  (rev. Sept 2009, "ECMA Codes EN 2022" on ecma.org; local copy in
+  `.refs/`, gitignored, ECMA asserts copyright so it is not committed).
+  Confirmed there: A x B x H crease centre to crease centre (p. 6), A
+  parallel to the lid hinge, H between the side flap creases (p. 7), drawn
+  printed side up, i.e. outside (p. 8), panels numbered from the glue seam,
+  3rd/4th digit pairs = panel carrying the bottom/top tuck (p. 17), layout
+  topology (p. 25). So this pattern has `viewed_from="outside"` and all
+  inward folds are MOUNTAIN. Clearances (T), lid depth (B - T) and lid
+  crease offset (T) are first-principles geometry; tuck length, corner
+  radius, dust flap length/taper, glue flap width/taper and joint gap are
+  unconfirmed parameters (README table). `FlatPattern` extended
+  additively: `Edge.center`/`clockwise` make an edge a circular arc,
+  `Edge.ecma_code()` (CL/FL/PL), `FlatPattern.outline_area()` (exact, with
+  arcs), `cut_loop_edges()`; panel polygons sample arcs. SVG preview draws
+  arcs. 0201 untouched, its 29 tests unchanged.
+  M2: `freecad/paperfold/fc/` (App level, runs in FreeCADCmd; the task
+  panel will go in `gui/`). `make_box(style, L, W, H, T, **kw)` builds one
+  `App::Part` with one Sketch per line class (Cut, CreaseInward,
+  CreaseOutward, Perforation) because Sketcher has no per-edge line type;
+  each sketch keeps `EdgeIndex` back to the pattern, the Part keeps
+  `PatternJSON`. Bare macro `macros/PaperFold_MakeBox.FCMacro` appends the
+  checkout to `freecad.__path__` (FreeCAD's `freecad` is a regular package
+  whose `__path__` FreeCAD extends for installed Mods). Verified:
+  `tests/freecad_headless_check.py` (geometry counts per class match the
+  pattern, sketches solve, cut sketch is one closed wire whose face area
+  equals `outline_area()`, save + reopen) and
+  `tests/freecad_gui_screenshot.py` (runs the macro in the GUI, checks
+  DrawStyle/colour, saves PNGs). 61 pytest tests pass.
+  Gotchas: Qt offscreen has no GL context in the flatpak ("No valid GL
+  context found!", saveImage hangs); use `xvfb-run -a` with
+  `--env=QT_QPA_PLATFORM=xcb` instead. `SendMsgToActiveView("ViewFit")`
+  is unknown in 1.1.4, use `view.fitAll()`, after a few `updateGui()`
+  calls (one run saved a blank image without them).
+  Next: milestone 4 (task panel). Open: slit lock / tongue features for
+  the tuck, grain direction (ECMA shows MD/CD), whether crease sketches
+  should also split by fold angle once non-90 degree styles exist.

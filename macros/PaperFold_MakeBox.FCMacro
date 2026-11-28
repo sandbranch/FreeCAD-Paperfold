@@ -1,0 +1,47 @@
+# PaperFold: make a dieline from a FEFCO/ECMA style code.
+#
+# Bare macro for milestone 2: edit the values below and run it (Macro >
+# Macros... > Execute). It builds one App::Part with a sketch per line class
+# (Cut, CreaseInward, CreaseOutward, Perforation) in the active document.
+#
+# From the Python console the same thing is:
+#     from freecad.paperfold.fc import make_box
+#     make_box("0201", 300, 200, 150, 4)
+
+STYLE = "0201"          # "0201" (FEFCO RSC) or "A20.20.03.01" (ECMA reverse tuck end)
+LENGTH = 300.0          # FEFCO: inside L; ECMA: A, crease to crease
+WIDTH = 200.0           # FEFCO: inside B; ECMA: B
+HEIGHT = 150.0          # FEFCO: inside H; ECMA: H between the side flap creases
+BOARD_THICKNESS = 4.0   # caliper, mm
+OPTIONS = {}            # extra generator keywords, e.g. {"joint_gap": 5}
+
+import os
+import sys
+
+import freecad
+import FreeCAD as App
+
+
+def _add_checkout_to_path():
+    """Let the macro run from a git checkout, not only an installed addon."""
+    try:
+        here = os.path.dirname(os.path.abspath(__file__))
+    except NameError:  # some FreeCAD versions run macros without __file__
+        return
+    pkg = os.path.join(os.path.dirname(here), "freecad")
+    if os.path.isdir(os.path.join(pkg, "paperfold")) and pkg not in freecad.__path__:
+        freecad.__path__.append(pkg)
+
+
+_add_checkout_to_path()
+from freecad.paperfold.fc import make_box  # noqa: E402
+
+doc = App.ActiveDocument or App.newDocument("PaperFold")
+part = make_box(STYLE, LENGTH, WIDTH, HEIGHT, BOARD_THICKNESS, doc=doc, **OPTIONS)
+App.Console.PrintMessage(f"PaperFold: built {part.Label} ({part.Style})\n")
+if App.GuiUp:
+    import FreeCADGui as Gui
+
+    view = Gui.ActiveDocument.ActiveView
+    view.viewTop()
+    view.fitAll()
