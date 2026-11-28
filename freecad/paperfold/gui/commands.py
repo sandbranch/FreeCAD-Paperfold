@@ -143,7 +143,7 @@ class FoldPreview:
 
     def Activated(self):
         global last_panel
-        from ..fc.feature import line_sketches
+        from ..fc.feature import child_sketches
         from ..fc.preview import make_fold_preview, previews_of
         from .fold_panel import FoldTaskPanel
 
@@ -159,7 +159,7 @@ class FoldPreview:
         preview = make_fold_preview(box, 1.0)
         # the flat blank would sit inside the folded box; hide it while the
         # preview is shown (Cancel shows it again)
-        hidden = [o for o in [box, *line_sketches(box)] if o.ViewObject.Visibility]
+        hidden = [o for o in [box, *child_sketches(box)] if o.ViewObject.Visibility]
         for o in hidden:
             o.ViewObject.Visibility = False
         last_panel = FoldTaskPanel(preview, new=True, hidden=hidden)

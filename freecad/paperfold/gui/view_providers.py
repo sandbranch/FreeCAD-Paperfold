@@ -48,9 +48,9 @@ class ViewProviderBox:
         return icon("PaperFold_Box")
 
     def claimChildren(self):
-        from ..fc.feature import line_sketches
+        from ..fc.feature import child_sketches
 
-        return line_sketches(self.Object)
+        return child_sketches(self.Object)
 
     def setEdit(self, vobj, mode=0):
         if mode != 0:
@@ -77,13 +77,13 @@ class ViewProviderBox:
         action.triggered.connect(lambda: edit_box(vobj.Object))
 
     def onDelete(self, vobj, subelements):
-        from ..fc.feature import line_sketches
+        from ..fc.feature import child_sketches
         from ..fc.preview import previews_of
 
         doc = vobj.Object.Document
         for pv in previews_of(vobj.Object):
             doc.removeObject(pv.Name)
-        for sk in line_sketches(vobj.Object):
+        for sk in child_sketches(vobj.Object):
             doc.removeObject(sk.Name)
         return True
 

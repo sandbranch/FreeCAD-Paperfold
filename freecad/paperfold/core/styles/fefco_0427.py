@@ -46,6 +46,8 @@ Unconfirmed defaults (explicit parameters)
 
 from __future__ import annotations
 
+from .. import grain as _grain
+
 from ..params import Dimension, Param, StyleSchema
 from ..pattern import (
     Edge,
@@ -379,3 +381,7 @@ SCHEMA = StyleSchema(
                       "exact arcs)"),
     ),
 )
+
+
+generate = _grain.with_flute(generate)
+SCHEMA = _grain.with_flute_param(SCHEMA)

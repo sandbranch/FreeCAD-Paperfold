@@ -43,6 +43,8 @@ Unconfirmed defaults (explicit parameters; override them per converter)
 
 from __future__ import annotations
 
+from .. import grain as _grain
+
 from ..params import Dimension, Param, StyleSchema
 from ..pattern import FlatPattern
 from . import _slotted
@@ -184,3 +186,7 @@ SCHEMA = StyleSchema(
               tooltip="Whether the glue tab sits inside or outside the case"),
     ),
 )
+
+
+generate = _grain.with_flute(generate)
+SCHEMA = _grain.with_flute_param(SCHEMA)

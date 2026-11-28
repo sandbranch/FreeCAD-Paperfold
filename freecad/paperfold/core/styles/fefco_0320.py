@@ -27,6 +27,8 @@ Unconfirmed defaults
 
 from __future__ import annotations
 
+from .. import grain as _grain
+
 from dataclasses import replace
 
 from ..params import Param
@@ -178,3 +180,7 @@ def _params():
 
 
 SCHEMA = replace(fefco_0200.SCHEMA, code=STYLE, name=NAME, params=_params())
+
+
+generate = _grain.with_flute(generate)
+SCHEMA = _grain.with_flute_param(SCHEMA)

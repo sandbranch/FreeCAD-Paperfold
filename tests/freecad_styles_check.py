@@ -84,6 +84,28 @@ try:
         assert not bad, (code, bad)
         assert abs(box.Shape.Area - pattern_of(box).blank_area()) < 1e-3 * box.Shape.Area
     print("style switch through", len(STYLES), "styles: all valid")
+    # grain / flute direction sketch
+    from freecad.paperfold.fc import make_box  # noqa: E402
+    from freecad.paperfold.fc.feature import child_sketches, grain_sketch  # noqa: E402
+
+    gbox = make_parametric_box("0201", 300, 200, 150, 4, doc=doc, flute_direction="vertical")
+    doc.recompute()
+    g = grain_sketch(gbox)
+    assert g is not None and len(g.Geometry) == 5 and g.GrainKind == "FD", g
+    assert g.GrainAxis == "y" and g.Shape.isValid()
+    assert len(child_sketches(gbox)) == 5 and g not in line_sketches(gbox)
+    gbox.FluteDirection = "unspecified"
+    doc.recompute()
+    assert len(g.Geometry) == 0 and g.GrainKind == ""
+    set_style(gbox, "A20.20.03.01")
+    gbox.Grain = "horizontal"
+    gbox.BoardThickness = 0.5
+    doc.recompute()
+    assert len(g.Geometry) == 5 and g.GrainKind == "MD" and g.GrainAxis == "x"
+    part = make_box("0410", 300, 200, 150, 4, doc=doc, flute_direction="horizontal")
+    assert any(o.Label.endswith("Grain") and len(o.Geometry) == 5 for o in part.Group)
+    print("grain sketch: FD vertical 5 lines, cleared when unspecified, MD after a "
+          "style switch, static make_box too")
     print("PAPERFOLD-STYLES-OK")
 except Exception:  # noqa: BLE001
     traceback.print_exc()

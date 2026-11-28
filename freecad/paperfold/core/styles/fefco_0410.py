@@ -15,6 +15,8 @@ front flap length).
 
 from __future__ import annotations
 
+from .. import grain as _grain
+
 from ..params import Dimension, StyleSchema
 from ..pattern import FlatPattern
 from . import _wrap
@@ -58,3 +60,7 @@ SCHEMA = StyleSchema(
     height=Dimension("Height H (inside)", "Inside height, base to lid"),
     params=_wrap.PARAMS,
 )
+
+
+generate = _grain.with_flute(generate)
+SCHEMA = _grain.with_flute_param(SCHEMA)

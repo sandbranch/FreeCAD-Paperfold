@@ -473,3 +473,20 @@ comparatively mechanical once the math is right.
   negative controls), 280 pytest, PAPERFOLD-STYLES-OK (12 styles), GUI
   renders looked at. Priority note: 0421/0426/0215/0216 not done yet;
   pieces 3 to 6 of the task list come first.
+- 2026-11-28: piece 3 (grain / flute direction). FEFCO p. 5 has the FD
+  symbol, p. 6 only says sheet sizes are quoted along the glue lines
+  first; no style rule, so `flute_direction` defaults to "unspecified"
+  like ECMA `grain`. `core/grain.py`: `grain_meta`, `with_flute` (wraps a
+  FEFCO generator, adds the keyword to its `__signature__`, so
+  `check_schema` sees it) and `with_flute_param` (idempotent; 0200/0711
+  copy 0201's params). Applied to all eight FEFCO modules. FreeCAD:
+  `sketch.GRAIN`, `fill_grain_sketch`; the Box gets a fifth child
+  (LineSketch with LineClass "Grain"), `line_sketches()` still returns the
+  four die classes (tests count edges with it), new `grain_sketch()` and
+  `child_sketches()` used by the view provider (claims 5), onDelete,
+  remove_box and the fold command's hide list. Old documents: no grain
+  sketch, nothing breaks. Checks: 291 pytest; styles check extended (FD
+  vertical 5 lines, cleared when unspecified, MD after switching to the
+  ECMA style, static make_box); all 5 headless and 4 GUI markers OK
+  (taskpanel test now expects 6 new objects and 5 claimed children);
+  GUI image of a 0201 with the grey FD arrow looked at.

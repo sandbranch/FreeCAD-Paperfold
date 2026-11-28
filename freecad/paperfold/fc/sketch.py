@@ -59,7 +59,12 @@ STYLES = {
     "CreaseInward": ((0.12, 0.37, 0.75), 1.5, "Dashed"),
     "CreaseOutward": ((0.75, 0.22, 0.17), 1.5, "Dashdot"),
     "Perforation": ((0.18, 0.55, 0.34), 1.5, "Dotted"),
+    "Grain": ((0.5, 0.5, 0.5), 1.0, "Solid"),
 }
+
+# Not a line class of the die: the board's grain (ECMA MD) or flute (FEFCO
+# FD) direction, drawn as a double-headed arrow in a sketch of its own.
+GRAIN = "Grain"
 
 
 def edge_class(edge: Edge, viewed_from: str) -> str:
@@ -144,6 +149,12 @@ def build(pattern: FlatPattern, doc=None, name: str | None = None):
         part.addObject(sk)
         fill_sketch(sk, pattern, cls, idx)
         sketches[cls] = sk
+    if pattern.metadata.get("grain"):
+        sk = doc.addObject("Sketcher::SketchObject", f"{label}_{GRAIN}")
+        sk.Label = f"{label} {GRAIN}"
+        part.addObject(sk)
+        fill_grain_sketch(sk, pattern)
+        sketches[GRAIN] = sk
     doc.recompute()
     if App.GuiUp:
         style_sketches(sketches)
@@ -195,6 +206,26 @@ def fill_sketch(sk, pattern: FlatPattern, cls: str, idx: list[int]) -> None:
         ("EcmaCode", "App::PropertyString", "PaperFold", "ECMA line code", ecma),
         ("EdgeIndex", "App::PropertyIntegerList", "PaperFold",
          "Pattern edge index of each geometry index", list(idx)),
+    ])
+
+
+def fill_grain_sketch(sk, pattern: FlatPattern) -> None:
+    """Replace the sketch's geometry with the pattern's grain arrow (none
+    when the grain is unspecified) and set its PaperFold properties."""
+    from ..core.export import grain_arrow
+
+    sk.deleteAllGeometry()
+    segs = grain_arrow(pattern)
+    if segs:
+        sk.addGeometry([Part.LineSegment(_vec(a), _vec(b)) for a, b in segs], False)
+    g = pattern.metadata.get("grain") or {}
+    _add_props(sk, [
+        ("LineClass", "App::PropertyString", "PaperFold", "Line class", GRAIN),
+        ("GrainKind", "App::PropertyString", "PaperFold",
+         "MD (ECMA fibre direction) or FD (FEFCO flute direction); empty if "
+         "unspecified", str(g.get("kind", ""))),
+        ("GrainAxis", "App::PropertyString", "PaperFold",
+         "x or y on the drawing; empty if unspecified", str(g.get("axis", ""))),
     ])
 
 

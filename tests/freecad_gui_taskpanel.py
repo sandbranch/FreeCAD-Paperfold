@@ -178,7 +178,7 @@ try:
     names = sorted(o.Name for o in doc.Objects)
     Gui.runCommand("PaperFold_NewBox")
     pump(1.0)
-    assert len(doc.Objects) == len(names) + 5
+    assert len(doc.Objects) == len(names) + 6  # Box, 4 line sketches, grain sketch
     assert commands.last_panel.reject()
     pump(0.5)
     assert sorted(o.Name for o in doc.Objects) == names, [o.Name for o in doc.Objects]
@@ -186,7 +186,7 @@ try:
 
     # 9. tree: Box claims its sketches
     claimed = [o.Name for o in box.ViewObject.claimChildren()]
-    assert len(claimed) == 4, claimed
+    assert len(claimed) == 5, claimed  # 4 line sketches and the grain sketch
     say("tree children of", box.Name, claimed)
 
     # 10. export command, file dialog stubbed

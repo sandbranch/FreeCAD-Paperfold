@@ -390,22 +390,33 @@ control (the same file with every arc direction flipped is rejected).
 Prints `PAPERFOLD-CFF2-ASPOSE-OK` for FEFCO 0201 and the ECMA carton,
 both faces, both layouts.
 
-## Grain direction
+## Grain and flute direction
 
 ECMA marks the board's fibre direction with an MD / CD symbol (ECMA code
-p. 6) but gives no rule for which way it should run, so the ECMA cartons
-take `grain="vertical"` (along H on the drawing), `"horizontal"` or
-`"unspecified"` (the default; nothing is drawn). When set, the pattern
-carries `metadata["grain"]` and every exporter shows it as a
-double-headed arrow on panel 1 (an axis, not a sense): DXF layer `GRAIN`
-(grey, never a tool layer) plus the header comment, SVG layer `GRAIN`
-with `data-grain` / `data-axis`, CFF2 one line of type 46 (dimensions),
-auxiliary type 3 (arrow heads at both ends, per the spec's predefined
-dimension arrows) plus an order block line. Aspose.CAD reads that CFF2
-line back field by field (it leaves dimension lines out of its own DXF
-rendering). Not drawn in the FreeCAD sketches yet. FEFCO's equivalent is
-the flute direction indicator (FD); the exporters accept
-`{"axis": ..., "kind": "FD"}` but no FEFCO style sets it yet.
+p. 6), FEFCO the flute direction with its FD indicator (FEFCO code p. 5);
+neither says which way it should run for a style (FEFCO only fixes that
+sheet sizes are quoted "1st dimension = along the glue lines", p. 6). So
+every style takes it as an input: the ECMA styles `grain=...`, the FEFCO
+styles `flute_direction=...`, each `"vertical"` (along y on the drawing),
+`"horizontal"` or `"unspecified"` (the default; nothing is drawn). The
+FEFCO keyword is added to every FEFCO generator by
+`core/grain.with_flute` (and the schema field by `with_flute_param`), so a
+new FEFCO style gets it with two lines.
+
+When set, the pattern carries `metadata["grain"]` (`axis`, `kind` MD or
+FD) and every exporter shows it as a double-headed arrow on the first wall
+(an axis, not a sense): DXF layer `GRAIN` (grey, never a tool layer) plus
+the header comment ("grain (FD) vertical on this drawing"), SVG layer
+`GRAIN` with `data-grain` / `data-axis`, CFF2 one line of type 46
+(dimensions), auxiliary type 3 (arrow heads at both ends, per the spec's
+predefined dimension arrows) plus an order block line. Aspose.CAD reads
+that CFF2 line back field by field (it leaves dimension lines out of its
+own DXF rendering). In FreeCAD, each Box owns a fifth sketch, `Grain`
+(grey, `GrainKind`, `GrainAxis`), next to the four line sketches; it is
+empty while the direction is unspecified, follows style switches, and the
+static `make_box` adds one when the pattern has a grain. Boxes saved
+before it existed simply have none. The arrow, not FEFCO's hatched
+triangle, is used for FD too.
 
 ## The data model
 

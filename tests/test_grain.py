@@ -63,3 +63,33 @@ def test_mirroring_keeps_the_axis():
 def test_rejects_unknown_grain():
     with pytest.raises(ValueError):
         rte(grain="diagonal")
+
+
+FEFCO = ["0200", "0201", "0203", "0320", "0409", "0410", "0427", "0711"]
+
+
+@pytest.mark.parametrize("code", FEFCO)
+def test_fefco_flute_direction(code):
+    p = get_style(code)(300, 200, 150, 4)
+    assert p.metadata["grain"] is None
+    assert p.metadata["params"]["flute_direction"] == "unspecified"
+    p = get_style(code)(300, 200, 150, 4, flute_direction="vertical")
+    assert p.metadata["grain"] == {"axis": "y", "kind": "FD", "label": "flute direction"}
+    assert len(grain_arrow(p)) == 5
+    with pytest.raises(ValueError):
+        get_style(code)(300, 200, 150, 4, flute_direction="sideways")
+
+
+def test_fefco_exports_say_fd():
+    p = get_style("0201")(300, 200, 150, 4, flute_direction="horizontal")
+    assert "grain (FD) horizontal on this drawing" in to_dxf(p)
+    assert 'data-grain="FD"' in to_svg(p)
+    cff = to_cff2(p)
+    assert "Grain : FD horizontal" in cff
+    assert len([r for r in read_cff2(cff)["lines"] if r["line_type"] == 46]) == 1
+
+
+@pytest.mark.parametrize("code", ["B40.20.00.00", "A60.20.00.03"])
+def test_new_ecma_styles_take_grain(code):
+    p = get_style(code)(60, 30, 120, 0.5, grain="vertical")
+    assert p.metadata["grain"]["kind"] == "MD"

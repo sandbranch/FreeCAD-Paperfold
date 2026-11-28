@@ -330,6 +330,9 @@ class LineSketch:
             obj.deleteAllGeometry()
             return False
         pattern = FlatPattern.from_dict(json.loads(box.PatternJSON))
+        if obj.LineClass == _sk.GRAIN:
+            _sk.fill_grain_sketch(obj, pattern)
+            return False
         idx = _sk.class_groups(pattern)[obj.LineClass]
         _sk.fill_sketch(obj, pattern, obj.LineClass, idx)
         # False: let Sketcher's own execute solve and build the Shape
@@ -349,15 +352,33 @@ def is_box(obj) -> bool:
     return getattr(getattr(obj, "Proxy", None), "Type", None) == BoxFeature.TYPE
 
 
-def line_sketches(box) -> list:
-    """The Box's line sketches, in class order."""
-    order = list(_sk.CLASSES)
+def _children(box) -> list:
     # InList lists an object once per reference (the link and the
     # Placement expression), so dedupe by name
-    kids = {o.Name: o for o in box.InList
-            if getattr(getattr(o, "Proxy", None), "Type", None) == LineSketch.TYPE
-            and o.Box == box}.values()
+    return list({o.Name: o for o in box.InList
+                 if getattr(getattr(o, "Proxy", None), "Type", None) == LineSketch.TYPE
+                 and o.Box == box}.values())
+
+
+def line_sketches(box) -> list:
+    """The Box's four line class sketches (cut, creases, perforation), in
+    class order. The grain sketch is not one of them, see
+    :func:`child_sketches`."""
+    order = list(_sk.CLASSES)
+    kids = [o for o in _children(box) if o.LineClass in order]
     return sorted(kids, key=lambda o: order.index(o.LineClass))
+
+
+def grain_sketch(box):
+    """The Box's grain direction sketch, or None (Boxes made before it
+    existed have none)."""
+    return next((o for o in _children(box) if o.LineClass == _sk.GRAIN), None)
+
+
+def child_sketches(box) -> list:
+    """Every sketch the Box owns: the line sketches, then the grain sketch."""
+    g = grain_sketch(box)
+    return line_sketches(box) + ([g] if g is not None else [])
 
 
 def pattern_of(obj) -> FlatPattern:
@@ -379,7 +400,8 @@ def make_parametric_box(style: str = "0201", length: float = 300.0,
                         width: float = 200.0, height: float = 150.0,
                         board_thickness: float = 4.0, doc=None,
                         name: str | None = None, recompute: bool = True, **kwargs):
-    """Create a parametric Box and its four line sketches. Returns the Box.
+    """Create a parametric Box, its four line sketches and its grain sketch.
+    Returns the Box.
 
         from freecad.paperfold.fc import make_parametric_box
         box = make_parametric_box("0201", 300, 200, 150, 4, joint_gap=5)
@@ -396,7 +418,7 @@ def make_parametric_box(style: str = "0201", length: float = 300.0,
     box.BoardThickness = board_thickness
     write_kwargs(box, get_schema(key), kwargs)
     sketches = {}
-    for cls in _sk.CLASSES:
+    for cls in [*_sk.CLASSES, _sk.GRAIN]:
         sk = doc.addObject("Sketcher::SketchObjectPython", f"{box.Name}_{cls}")
         LineSketch(sk, box, cls)
         sk.Label = f"{label} {cls}"
@@ -419,6 +441,6 @@ def remove_box(box) -> None:
     doc = box.Document
     for pv in previews_of(box):
         doc.removeObject(pv.Name)
-    for sk in line_sketches(box):
+    for sk in child_sketches(box):
         doc.removeObject(sk.Name)
     doc.removeObject(box.Name)
