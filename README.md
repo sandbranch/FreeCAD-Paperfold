@@ -41,6 +41,7 @@ freecad/                       namespace package (no __init__.py)
       styles/ecma_a20_20_03_01.py, ecma_a20_20_01_01.py   same interface
       styles/ecma_b40_20_00_00.py   glued four-corner tray
       styles/fefco_0711.py, ecma_a60_20_00_03.py, _crashlock.py   crash-lock bottoms
+      styles/fefco_0409.py, fefco_0410.py, _wrap.py   wrap-around blanks
       params.py                declared parameter schema (labels, tooltips, defaults)
       export.py                production DXF (R12), SVG and CFF2 export
       fold.py                  fold kinematics and the structural check
@@ -427,6 +428,8 @@ mountains.
 | FEFCO 0201 | Regular slotted container | p. 26 and converter tables (below) | inside exact |
 | FEFCO 0203 | Full overlap container | p. 27 | inside exact for L >= 2B; shorter cases stack the inner flaps |
 | FEFCO 0320 | Full telescope half slotted box | p. 36 | lid lands over the body, inside exact |
+| FEFCO 0409 | Wrap-around blank with front panel end flaps | p. 41 | inside exact, front flap glued outside, no interference |
+| FEFCO 0410 | Wrap-around blank | p. 41 | inside exact, front flap glued outside, no interference |
 | FEFCO 0427 | Folder with double end walls (mailer) | p. 44 | inside exact, no interference at all |
 | FEFCO 0711 | Crash-lock bottom case | p. 61 | inside exact; the L flaps' interlock is an expected overlap |
 | ECMA A20.20.01.01 | Straight tuck end | ECMA code p. 24, coding p. 17 | both tucks land in panel 3 |
@@ -460,6 +463,19 @@ H, full telescope as drawn); the lid's glue tab goes outside by default
 (inside, it would sit between lid and body; the check shows it running
 into the body wall with no clearance). The fold preview folds both blanks
 and then moves the lid onto the body (stage `assemble`).
+
+**0409 / 0410** (wrap-around, shared `styles/_wrap.py`): front panel,
+base, rear wall, lid and the lid's front flap across, end flaps on each
+along L (0409 also on the front panel). The base's end flaps are the end
+walls; the 3D sketches show the rear wall's end flaps folded in before the
+end walls rise and the lid's end flaps outside, so the layers at each end
+are, inside to outside: inner end flaps (rear, and 0409's front) -1,
+end wall 0, front flap's end flaps +1, lid's end flaps +2; the front flap
+is a glue flap outside the front panel. Allowances L 3T, B T, H T; end
+walls and front panel H - T (under the lid); end flaps T short of the
+creases they would run into. Unconfirmed: the end flaps' reach (H as
+drawn, capped so they cannot meet: 0409's front and rear inner flaps
+share the end, (B - 2T)/2 each), the front flap length (H - 2T).
 
 **0427**: front wall, base, rear wall, lid and rounded tuck across;
 double end walls (outer panel, 2T rim, inner panel with a locking tab in

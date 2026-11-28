@@ -460,3 +460,16 @@ comparatively mechanical once the math is right.
   `renders/styles/fold_{0711,A60200003}_*.png` looked at, SVGs compared
   with the PDF pages. Not modelled: the notch chamfers and lead-in slant
   both drawings show (cosmetic), the knocked-down state.
+- 2026-11-28: FEFCO 0409 and 0410 wrap-arounds (p. 41, both looked at
+  zoomed; 0410 is the M/A one without front panel end flaps), shared
+  `styles/_wrap.py`. Layer stack from the 3D sketches (rear flap folded
+  in before the base's end flap rises; lid flaps outside) plus first
+  principles; front flap is a GLUE_TAB outside the front panel, so
+  `joint_report` gives its gap (T) and overlap. End walls are PANELs with
+  `inside_measure: False`, so the nominal inside length is between the
+  inner end flaps (allowance 3T). 0409's inner flaps are capped at
+  (B - 2T)/2 so front and rear ones cannot meet (FEFCO draws all flaps H
+  wide; with 2H > B they would). Tests `test_fefco_wrap.py` (4 sizes each,
+  negative controls), 280 pytest, PAPERFOLD-STYLES-OK (12 styles), GUI
+  renders looked at. Priority note: 0421/0426/0215/0216 not done yet;
+  pieces 3 to 6 of the task list come first.
