@@ -4,21 +4,24 @@ A FreeCAD workbench (in progress) for parametric structural packaging
 dielines from the FEFCO (corrugated) and ECMA (folding carton) style codes.
 
 Status: milestones 1 to 6 of the plan in `CLAUDE.md`, milestone 7
-prepared but not submitted. The pure-Python geometry core has seven
+prepared but not submitted. The pure-Python geometry core has twelve
 styles: FEFCO 0200, 0201, 0203 (slotted cases), 0320 (full telescope,
-body and lid), 0427 (die-cut mailer) and ECMA A20.20.01.01 and
-A20.20.03.01 (straight and reverse tuck end cartons). In FreeCAD, the PaperFold
+body and lid), 0409 and 0410 (wrap-arounds), 0427 (die-cut mailer), 0711
+(crash-lock bottom) and ECMA A20.20.01.01 and A20.20.03.01 (straight and
+reverse tuck end cartons), A60.20.00.03 (crash-lock bottom carton) and
+B40.20.00.00 (glued four-corner tray). In FreeCAD, the PaperFold
 workbench makes a parametric Box from a task panel with live preview,
 folds it into 3D with a slider and checks the closed box (interference,
-gaps, inside dimensions), and exports its flat pattern as layered DXF or
-SVG. The exporters and the fold kinematics are pure Python too, so they
-work without FreeCAD.
+gaps, inside dimensions), nests blanks on a sheet with the material
+yield, and exports flat patterns as layered DXF, SVG or CFF2. The
+exporters, the fold kinematics and the sheet layout are pure Python too,
+so they work without FreeCAD.
 
 ![Task panel with a FEFCO 0201 blank](docs/images/task_panel.png)
 
 ![Fold preview and structural check of a FEFCO 0201](docs/images/fold_preview.png)
 
-FEFCO 0427 mailer, blank and fold preview at 0, 50 and 100 %:
+FEFCO 0427 mailer (with the tuck ears FEFCO draws), blank and fold preview at 0, 50 and 100 %:
 
 ![FEFCO 0427 blank](docs/images/dieline_0427.png)
 
@@ -28,7 +31,51 @@ FEFCO 0320 telescope box, body and lid folded, then the lid placed:
 
 ![FEFCO 0320 folding](docs/images/fold_0320.png)
 
-## Layout
+## User guide
+
+1. **Install.** Link or copy this checkout into FreeCAD's `Mod` folder
+   (FreeCAD 1.1 flatpak: `~/.var/app/org.freecad.FreeCAD/data/FreeCAD/v1-1/Mod/PaperFold`),
+   restart FreeCAD and pick the **PaperFold** workbench. Five commands
+   appear: New box, Edit box, Fold preview, Sheet layout, Export dieline.
+2. **Make a box.** *New box* opens the task panel with a FEFCO 0201.
+   Choose the style from the dropdown, then enter the dimensions the way
+   that standard gives them: FEFCO styles take the *inside* length,
+   breadth and height (L x B x H) and the board caliper T; ECMA styles
+   take A x B x H *crease centre to crease centre* (switch "Dimensions
+   are" to inside if you measure the product). The blank redraws as you
+   type. The Advanced section holds every other parameter; an "auto" box
+   means the value is derived (its field shows the value used) and a `*`
+   marks a default no published source backs, so check it with your
+   converter. OK keeps the box; double click it later to edit.
+3. **Check it folds.** Select the box and run *Fold preview*: drag the
+   slider from flat to closed. At 100 % the panel shows the structural
+   check: inside dimensions, glue joint gaps and overlaps, flap gaps,
+   where tucks land, and any interference between panels ("expected
+   overlap" lines are constructions where real board crushes or
+   interlocks, such as an inside glue tab or a crash-lock bottom). The
+   last line says `check: OK` or `PROBLEMS`.
+4. **Board direction.** If the grain (ECMA, `Grain (MD)`) or the flutes
+   (FEFCO, `Flute direction (FD)`) must run a given way, set it in the
+   Advanced section; a grey double arrow appears on the blank and in every
+   export, and the sheet layout will not turn the blank by 90 degrees.
+5. **Lay out a sheet.** Select the box and run *Sheet layout...*: enter
+   the sheet size, gutter and margin, tick *Common line* to let
+   neighbouring blanks share cut lines, and watch the count and yield.
+   OK adds a Part with every copy and the sheet outline.
+6. **Export.** Select the box (or a sheet layout) and run *Export
+   dieline...*: DXF R12 with layers CUT, CREASE_VALLEY, CREASE_MOUNTAIN,
+   PERF (and GRAIN when set), layered SVG in mm, or CFF2 for die makers.
+   FEFCO blanks are drawn from the inside of the box, ECMA blanks printed
+   side up, as each code draws them.
+
+![Sheet layout task panel](docs/images/layout_panel.png)
+
+New styles folded (ECMA B40.20.00.00 tray, FEFCO 0711 and ECMA
+A60.20.00.03 crash-lock bottoms, FEFCO 0410 wrap-around):
+
+![New styles folded](docs/images/styles_new.png)
+
+## Repository layout
 
 ```
 freecad/                       namespace package (no __init__.py)
@@ -109,7 +156,7 @@ FreeCAD then adds the checkout's `freecad` folder to `freecad.__path__`
 and imports `freecad/paperfold/init_gui.py` at start. Checked with FreeCAD
 1.1.4 using a throwaway user data folder (`FREECAD_USER_DATA` pointing at
 a folder whose `Mod/PaperFold` links to the checkout): the workbench and
-its four commands are registered. Then pick the PaperFold workbench:
+its commands are registered. Then pick the PaperFold workbench:
 
 * **New box** creates a parametric Box (a 0201 at 300 x 200 x 150 x 4 to
   start) and opens the task panel: style dropdown, the four main
@@ -127,15 +174,18 @@ its four commands are registered. Then pick the PaperFold workbench:
   the panel.
 * **Fold preview** folds the selected Box into 3D (see below) and opens a
   panel with a Flat to Closed slider and the structural check report.
-* **Export dieline...** writes the selected Box (or a `make_box` Part, or
-  any of their sketches) as DXF, SVG or CFF2.
+* **Sheet layout...** nests copies of the selected Box's blank on a sheet
+  (see "Sheet layout" below).
+* **Export dieline...** writes the selected Box (or a `make_box` Part, a
+  sheet layout, or any of their sketches) as DXF, SVG or CFF2.
 
 The Box is parametric: its inputs are properties (Style, Length, Width,
 Height, BoardThickness, and the style's options in the Options group), so
 they can be edited in the property editor or bound to a spreadsheet with
 expressions, and it regenerates on recompute and after reopening. Its own
-shape is the blank's face (handy for area checks); its four child sketches
-(Cut, CreaseInward, CreaseOutward, Perforation) are regenerated from it.
+shape is the blank's face (handy for area checks); its child sketches
+(Cut, CreaseInward, CreaseOutward, Perforation, and Grain for the grain
+or flute arrow) are regenerated from it.
 Do not edit those sketches by hand: they are rewritten on recompute. From
 the console:
 
@@ -661,24 +711,26 @@ No dimensions or drawings were taken from pattern books.
 
 ## Continuous integration
 
-`.github/workflows/test.yml` (not yet run on GitHub; nothing pushed):
+`.github/workflows/test.yml`; first GitHub run green on 2026-11-28
+(https://github.com/sandbranch/FreeCAD-Paperfold/actions/runs/46196340703).
 
 * **pytest** on Python 3.11 (the AppImage's Python) with ezdxf.
 * **freecad**: the official FreeCAD 1.1.4 x86_64 AppImage, checksum
   verified, extracted with `--appimage-extract` (no FUSE), the extracted
   tree cached by version. Headless: `freecad_headless_check`,
   `freecad_feature_check`, `freecad_fold_check`, `freecad_styles_check`,
-  `freecad_package_check` with `freecadcmd`, each grepped for its
-  `PAPERFOLD-...-OK` marker (freecadcmd exits 0 even after an exception).
-  GUI on Xvfb (`QT_QPA_PLATFORM=xcb`; Qt offscreen has no GL context for
-  view images): `freecad_gui_screenshot`, `freecad_gui_taskpanel`,
-  `freecad_gui_fold`, `freecad_gui_styles`, each checked by the marker in
-  its own log. Renders are uploaded as an artifact.
+  `freecad_layout_check`, `freecad_package_check` with `freecadcmd`, each
+  grepped for its `PAPERFOLD-...-OK` marker (freecadcmd exits 0 even after
+  an exception). GUI on Xvfb (`QT_QPA_PLATFORM=xcb`; Qt offscreen has no
+  GL context for view images): `freecad_gui_screenshot`,
+  `freecad_gui_taskpanel`, `freecad_gui_fold`, `freecad_gui_styles`,
+  `freecad_gui_layout`, each checked by the marker in its own log. Renders
+  are uploaded as an artifact.
 
-Mirrored locally on 2026-11-28 with the same AppImage (SHA-256 checked)
-and the workflow's own step scripts run through bash: all nine markers
-printed, and pytest passes on Python 3.11 (215 tests). The CFF2 read-back
-with Aspose.CAD is not in CI (proprietary package, own venv).
+Mirrored locally on 2026-11-29 with the same AppImage and the workflow's
+own step scripts (extracted from the YAML) run through bash: all eleven
+markers printed, and pytest passes on Python 3.11 (313 tests). The CFF2
+read-back with Aspose.CAD is not in CI (proprietary package, own venv).
 
 ## Addon Manager packaging (prepared, not submitted)
 

@@ -527,3 +527,13 @@ comparatively mechanical once the math is right.
   area yield 73.7 -> 80.4 %. Not done: true free-form nesting (mixed
   rotations beyond the pair, irregular placement), gutter as a true
   Euclidean distance (scanline along x / y only).
+- 2026-11-29: piece 6, user guide. README: new intro (12 styles), "User
+  guide" (install, make a box, check the fold, board direction, sheet
+  layout, export), new images `docs/images/layout_panel.png`,
+  `styles_new.png`, regenerated `sheet_layout.png`, `dieline_0427.png`
+  and `fold_0427.png` (tuck ears), all README images re-quantised to 64
+  colours (about 900 KB down to about 230 KB). "## Layout" renamed
+  "Repository layout" (sheet layout is its own section). CI section:
+  first run link, layout scripts; local CI mirror redone with the
+  AppImage (`.refs/appimage`, workflow step scripts extracted with
+  PyYAML): 6 headless + 5 GUI markers OK; pytest 313 on Python 3.11.
