@@ -41,6 +41,12 @@ First-principles defaults (geometry, not quoted figures)
       fold preview showed puts the dust flap's root T/2 into the tuck; the
       dust flap hinge is now Bp - 3T long.)
     * ``tuck_side_clearance`` = T, by the same argument across A.
+    * ``tuck_seam_clearance`` = tuck_side_clearance + T on the tuck's side
+      next to panel 4 (the glue seam). The glue flap lies one caliper
+      inside panel 4, so that side of the tuck needs one caliper more, the
+      same argument as for the dust flaps. With T on both sides the fold
+      check found the bottom tuck running into the glue flap (1.2 mm^3 at
+      60 x 30 x 120, T 0.5); 2T was adopted as the default on 2026-11-28.
     * ``lid_depth`` = Bp - T: the lid hinges on panel 1's mid-plane and its
       tuck flap must lie one caliper inside panel 3.
     * ``lid_crease_offset`` = T: the lid closes on top of the dust flaps,
@@ -98,6 +104,7 @@ def generate(
     tuck_length: float | None = None,
     tuck_corner_radius: float | None = None,
     tuck_side_clearance: float | None = None,
+    tuck_seam_clearance: float | None = None,
     dust_flap_length: float | None = None,
     dust_flap_clearance: float | None = None,
     dust_flap_tuck_clearance: float | None = None,
@@ -125,9 +132,10 @@ def generate(
     lid_crease_offset, lid_depth
         How far the lid creases sit beyond the side flap creases, and the
         lid's depth from its hinge to the tuck flap crease.
-    tuck_length, tuck_corner_radius, tuck_side_clearance
+    tuck_length, tuck_corner_radius, tuck_side_clearance, tuck_seam_clearance
         Tuck flap depth, the radius of its two free corners, and how much
-        narrower than the lid it is on each side.
+        narrower than the lid it is on its plain side and on the side next
+        to the glue seam (panel 4).
     dust_flap_length, dust_flap_clearance, dust_flap_tuck_clearance, dust_flap_taper
         Dust (side) flap depth, the relief left at the plain end of its
         hinge and at the end facing the tuck flap, and how far its slanted
@@ -162,6 +170,7 @@ def generate(
     Tl = pick(tuck_length, min(max(0.5 * Bp, 10.0), 0.4 * Hp))
     r = pick(tuck_corner_radius, 0.4 * Tl)
     ct = pick(tuck_side_clearance, T)
+    cs = pick(tuck_seam_clearance, ct + T)
     c = pick(dust_flap_clearance, T)
     cu = pick(dust_flap_tuck_clearance, c + T)
     Dl = pick(dust_flap_length, min(0.5 * (Ap - T) - T, Bp))
@@ -173,8 +182,9 @@ def generate(
         ("lid_crease_offset", o >= 0),
         ("lid_depth", Ld > 0),
         ("tuck_length", 0 < Tl < Hp),
-        ("tuck_side_clearance", 0 <= ct and Ap - 2 * ct > 0),
-        ("tuck_corner_radius", 0 <= r <= Tl and 2 * r <= Ap - 2 * ct),
+        ("tuck_side_clearance", 0 <= ct and Ap - ct - cs > 0),
+        ("tuck_seam_clearance", 0 <= cs and Ap - ct - cs > 0),
+        ("tuck_corner_radius", 0 <= r <= Tl and 2 * r <= Ap - ct - cs),
         ("dust_flap_clearance", 0 <= c and Bp - 2 * c > 0),
         ("dust_flap_tuck_clearance", 0 <= cu and Bp - c - cu > 0),
         ("dust_flap_length", 0 < Dl and 2 * Dl <= Ap - T + 1e-9),
@@ -235,15 +245,16 @@ def generate(
         crease((x, 0.0), (x, Hp), EdgeRole.PANEL_CREASE, a, b)
 
     # Tuck closures: lid plus tuck flap -------------------------------------------
-    def tuck_closure(where, parent, xa, xb, y0, s):
-        """Lid hinged at y0 on [xa, xb], growing in direction s (+1 up, -1 down)."""
+    def tuck_closure(where, parent, xa, xb, y0, s, ca, cb):
+        """Lid hinged at y0 on [xa, xb], growing in direction s (+1 up, -1 down);
+        the tuck is ca narrower at xa and cb at xb."""
         lid, tuck = f"lid_{where}", f"tuck_{where}"
         yl = y0 + s * Ld
         ye = yl + s * Tl
         panels.append(Panel(lid, PanelKind.FLAP, _ccw(rect(xa, min(y0, yl), xb, max(y0, yl))),
                             {"closure": where, "role": "lid", "parent": parent}))
         crease((xa, y0), (xb, y0), EdgeRole.FLAP_CREASE, parent, lid)
-        ta, tb = xa + ct, xb - ct
+        ta, tb = xa + ca, xb - cb
         crease((ta, yl), (tb, yl), EdgeRole.FLAP_CREASE, lid, tuck)
         # tuck outline from (ta, yl) round to (tb, yl), as segments and arcs
         path = _tuck_path(ta, tb, yl, ye, r, s)
@@ -254,8 +265,10 @@ def generate(
                             {"closure": where, "role": "tuck", "parent": lid}))
         return path
 
-    top_path = tuck_closure("top", "panel_1", x0, x1, yt, +1)
-    bot_path = tuck_closure("bottom", "panel_3", x2, x3, yb, -1)
+    # The seam side: x0 on panel 1's lid (next to the glue flap crease), x3
+    # on panel 3's lid (next to panel 4, which the glue flap lies inside).
+    top_path = tuck_closure("top", "panel_1", x0, x1, yt, +1, cs, ct)
+    bot_path = tuck_closure("bottom", "panel_3", x2, x3, yb, -1, ct, cs)
 
     # Dust flaps -----------------------------------------------------------------
     def dust(where, parent, xa, xb, y0, s, taper_left):
@@ -294,7 +307,7 @@ def generate(
     go((x0, yb), (x1, yb), (x1, 0.0), (x1 + cu, 0.0), (x1 + cu + d, -Dl),
        (x2 - c, -Dl), (x2 - c, 0.0), (x2, 0.0), (x2, yb), (x2, yb - Ld))
     go_path((x2 + ct, yb - Ld), bot_path)
-    go((x3 - ct, yb - Ld), (x3, yb - Ld), (x3, yb), (x3, 0.0), (x3 + c, 0.0),
+    go((x3 - cs, yb - Ld), (x3, yb - Ld), (x3, yb), (x3, 0.0), (x3 + c, 0.0),
        (x3 + c, -Dl), (r4b - d, -Dl), (r4b, 0.0))
     if r4b < x4:
         go((x4, 0.0))
@@ -305,7 +318,7 @@ def generate(
        (x2, yt), (x2, Hp), (x2 - cu, Hp), (x2 - cu - d, Hp + Dl), (x1 + c, Hp + Dl),
        (x1 + c, Hp), (x1, Hp), (x1, yt + Ld))
     go_path((x1 - ct, yt + Ld), _reverse_path(top_path))
-    go((x0 + ct, yt + Ld), (x0, yt + Ld), (x0, Hp), (-G, Hp - tg), (-G, tg), (0.0, 0.0))
+    go((x0 + cs, yt + Ld), (x0, yt + Ld), (x0, Hp), (-G, Hp - tg), (-G, tg), (0.0, 0.0))
     ring = simplify_ring(ring)
     for k, (p, tag) in enumerate(ring):
         q = ring[(k + 1) % len(ring)][0]
@@ -329,7 +342,8 @@ def generate(
         "allowances": {"length": aA, "width": aB, "height": aH},
         "crease_to_crease": {"A": Ap, "B": Bp, "H": Hp},
         "lid": {"crease_offset": o, "depth": Ld},
-        "tuck": {"length": Tl, "corner_radius": r, "side_clearance": ct},
+        "tuck": {"length": Tl, "corner_radius": r, "side_clearance": ct,
+                 "seam_clearance": cs},
         "dust_flap": {"length": Dl, "clearance": c, "tuck_clearance": cu, "taper": d},
         "joint": {
             "type": "glued",
@@ -354,6 +368,7 @@ def generate(
             "tuck_length": Tl,
             "tuck_corner_radius": r,
             "tuck_side_clearance": ct,
+            "tuck_seam_clearance": cs,
             "dust_flap_length": Dl,
             "dust_flap_clearance": c,
             "dust_flap_tuck_clearance": cu,
@@ -433,8 +448,14 @@ SCHEMA = StyleSchema(
               tooltip="Radius of the tuck flap's two free corners",
               auto="0.4 x tuck length", unconfirmed=True),
         Param("tuck_side_clearance", "Tuck side clearance",
-              tooltip="How much narrower than the lid the tuck flap is, each side",
+              tooltip="How much narrower than the lid the tuck flap is on its "
+                      "plain side",
               auto="T"),
+        Param("tuck_seam_clearance", "Tuck seam side clearance",
+              tooltip="How much narrower than the lid the tuck flap is on the "
+                      "side next to the glue seam, where the glue flap lies one "
+                      "caliper inside panel 4",
+              auto="tuck side clearance + T"),
         Param("dust_flap_length", "Dust flap length",
               tooltip="Depth of the dust (side) flaps",
               auto="min((A - T)/2 - T, B)", unconfirmed=True),

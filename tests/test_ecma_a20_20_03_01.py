@@ -93,8 +93,23 @@ def test_lid_geometry(box):
     # the lid crease sits one caliper beyond the dust flap crease
     assert box.panel("panel_1").height == approx(H + 2 * T)
     tuck = box.panel("tuck_top")
-    assert tuck.width == approx(A - 2 * T)
+    # T clearance on the plain side, 2T on the glue seam side (decided
+    # 2026-11-28: the glue flap lies one caliper inside panel 4)
+    assert tuck.width == approx(A - 3 * T)
     assert tuck.height == approx(box.metadata["tuck"]["length"])
+    x0, _, x1, _ = lid.bbox
+    assert tuck.bbox[0] - x0 == approx(2 * T)  # top lid: seam side at x0
+    assert x1 - tuck.bbox[2] == approx(T)
+    bl, bt = box.panel("lid_bottom"), box.panel("tuck_bottom")
+    assert bt.bbox[0] - bl.bbox[0] == approx(T)
+    assert bl.bbox[2] - bt.bbox[2] == approx(2 * T)  # bottom lid: seam side at x3
+
+
+def test_tuck_seam_clearance_override(box):
+    p = get_style("A20.20.03.01")(A, B, H, T, tuck_seam_clearance=T)
+    assert p.panel("tuck_top").width == approx(A - 2 * T)
+    assert p.metadata["params"]["tuck_seam_clearance"] == T
+    assert box.metadata["params"]["tuck_seam_clearance"] == 2 * T
 
 
 def test_dust_flaps_fit_between_walls(box):

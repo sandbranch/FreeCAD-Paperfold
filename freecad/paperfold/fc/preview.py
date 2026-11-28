@@ -23,8 +23,11 @@ When Fraction is 1 and Check is on, execute() also runs the structural
 check: OCCT common volumes between every pair of panel solids not joined
 by a crease (crease-joined slabs always overlap a little at the hinge in
 this model), plus the gaps, inside dimensions and tuck positions measured
-by ``core.fold.check``. Results go to read-only properties (Report,
-InterferenceVolume, Interferences) and the report view.
+by ``core.fold.check``. Overlaps inherent to the construction (an inside
+glue tab under the flaps of the panel it is glued to) are classified as
+expected (``core.fold.expected_pairs``). Results go to read-only
+properties (Report, CheckOK, InterferenceVolume for the unexpected
+overlaps, ExpectedVolume, Interferences) and the report view.
 
 The preview is created by :func:`make_fold_preview` (a command, never a
 recompute), and creates nothing itself.
@@ -104,11 +107,29 @@ class FoldPreview:
         add("App::PropertyStringList", "Report", CHECK_GROUP,
             "Structural check of the closed box")
         add("App::PropertyFloat", "InterferenceVolume", CHECK_GROUP,
-            "Total OCCT common volume, mm^3, between panels not joined by a crease")
+            "Total OCCT common volume, mm^3, of unexpected overlaps between "
+            "panels not joined by a crease")
         add("App::PropertyStringList", "Interferences", CHECK_GROUP,
             "Pairs of panels that interfere, with their common volume")
-        for name in ("Report", "InterferenceVolume", "Interferences"):
+        self._add_new_props(obj)
+
+    def _add_new_props(self, obj):
+        """Properties added after milestone 6; also run on restore."""
+        add = obj.addProperty
+        if not hasattr(obj, "ExpectedVolume"):
+            add("App::PropertyFloat", "ExpectedVolume", CHECK_GROUP,
+                "OCCT common volume, mm^3, of overlaps inherent to the "
+                "construction (inside glue tab under its target's flaps)")
+        if not hasattr(obj, "CheckOK"):
+            add("App::PropertyBool", "CheckOK", CHECK_GROUP,
+                "True when the last check found no issue and no unexpected "
+                "interference")
+        for name in ("Report", "InterferenceVolume", "Interferences", "ExpectedVolume",
+                     "CheckOK"):
             obj.setEditorMode(name, 1)
+
+    def onDocumentRestored(self, obj):
+        self._add_new_props(obj)
 
     def execute(self, obj):
         box = obj.Box
@@ -125,6 +146,8 @@ class FoldPreview:
         else:
             obj.Report = ["Set Fraction to 1 to run the structural check"]
             obj.InterferenceVolume = 0.0
+            obj.ExpectedVolume = 0.0
+            obj.CheckOK = False
             obj.Interferences = []
 
     def _check(self, obj, pattern, base, solids):
@@ -132,13 +155,18 @@ class FoldPreview:
         folded = kin.fold(pattern, 1.0, base=base)
         occ = occt_interferences(folded, solids)
         rep["interferences"] = occ
+        unexpected, expected = kin.split_interferences(rep)
         lines = kin.format_report(rep)
         bad = [n for n, s in solids.items() if not s.isValid() or s.Volume <= 0]
         if bad:
             lines.append(f"invalid solids: {bad}")
         obj.Report = lines
-        obj.InterferenceVolume = float(sum(v for _, _, v in occ))
-        obj.Interferences = [f"{a} / {b}: {v:.4g} mm^3" for a, b, v in occ]
+        obj.InterferenceVolume = float(sum(v for _, _, v in unexpected))
+        obj.ExpectedVolume = float(sum(r[2] for r in expected))
+        obj.CheckOK = not bad and kin.is_ok(rep)
+        obj.Interferences = (
+            [f"{a} / {b}: {v:.4g} mm^3" for a, b, v in unexpected]
+            + [f"{a} / {b}: {v:.4g} mm^3 (expected)" for a, b, v, _ in expected])
         App.Console.PrintMessage(
             "PaperFold fold check, " + obj.Label + ":\n  " + "\n  ".join(lines) + "\n")
 

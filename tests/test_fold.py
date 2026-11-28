@@ -10,7 +10,8 @@ from freecad.paperfold.core import (
 )
 from freecad.paperfold.core.fold import (
     Rigid, build_tree, check, fold, format_report, inside_dimensions,
-    intersection_volume, interferences, stage_fractions, transforms,
+    intersection_volume, interferences, split_interferences, stage_fractions,
+    transforms,
 )
 from freecad.paperfold.core.pattern import rect
 
@@ -201,15 +202,46 @@ def test_rte_closes(dims):
     assert j["gap"] == approx(T)
 
 
-def test_rte_remaining_interference_is_at_the_glue_seam():
-    """Reported, not fixed: the bottom tuck's side edge (T from panel 4's
-    mid-plane) runs into the inside glue flap (T/2 to 3T/2 inside it)."""
-    rep = check(rte())
-    big = [(a, b) for a, b, v in rep["interferences"] if v > 0.01]
-    assert all("glue_flap" in (a, b) for a, b in big)
-    # wider tuck side clearance clears the glue flap
-    rep = check(rte(tuck_side_clearance=2 * 0.5 + 1e-6))
-    assert all("tuck" not in a + b for a, b, _ in rep["interferences"])
+def test_rte_seam_clearance_clears_the_glue_flap():
+    """The 2026-11-28 default (2T tuck clearance on the seam side) removes
+    the bottom tuck / glue flap overlap the first fold check found; what is
+    left is the glue flap's end under panel 4's top dust flap, classified
+    as expected (inside glue tab under the flaps of its target panel)."""
+    for dims in ((60, 30, 120, 0.5), (300, 200, 150, 4), (100, 40, 150, 0.6)):
+        rep = check(get_style("A20.20.03.01")(*dims))
+        assert rep["ok"]
+        bad, ok = split_interferences(rep)
+        assert bad == []
+        assert {frozenset(r[:2]) for r in ok} <= {frozenset(("glue_flap", "panel_4_dust_top"))}
+    # the old T clearance on both sides brings the overlap back, unexpected
+    rep = check(rte(tuck_seam_clearance=0.5))
+    bad, _ = split_interferences(rep)
+    assert [frozenset((a, b)) for a, b, _ in bad] == [frozenset(("glue_flap", "tuck_bottom"))]
+    assert bad[0][2] == approx(1.18, abs=0.01)
+    assert not rep["ok"]
+    assert "check: PROBLEMS" in format_report(rep)
+    assert any(s.startswith("INTERFERENCE glue_flap / tuck_bottom") for s in format_report(rep))
+
+
+def test_0201_inside_tab_overlap_is_expected():
+    rep = check(rsc())
+    assert rep["ok"]
+    bad, ok = split_interferences(rep)
+    assert bad == []
+    assert {frozenset(r[:2]) for r in ok} == {frozenset(("glue_tab", "width_2_top")),
+                                              frozenset(("glue_tab", "width_2_bottom"))}
+    assert all("glued to" in r[3] for r in ok)
+    lines = format_report(rep)
+    assert sum(s.startswith("expected overlap glue_tab") for s in lines) == 2
+    assert lines[-1] == "check: OK"
+
+
+def test_expected_overlaps_from_metadata():
+    pat = rte(tuck_seam_clearance=0.5)
+    pat.metadata["expected_overlaps"] = [["tuck_bottom", "glue_flap", "test reason"]]
+    rep = check(pat)
+    assert rep["ok"]
+    assert any(r[3] == "test reason" for r in split_interferences(rep)[1])
 
 
 def test_old_dust_clearance_hits_the_tuck():

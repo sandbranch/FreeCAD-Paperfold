@@ -61,6 +61,9 @@ interference volumes between slabs that are not crease-joined (exact for
 convex panels, by clipping one convex prism against the other; non-convex
 panels are triangulated first), inside dimensions, the gap and overlap at
 glued joints, gaps between flaps that meet, and where tuck flaps land.
+Overlaps inherent to a construction (an inside glue tab under the flaps of
+the panel it is glued to) are classified as expected rather than as
+errors, see :func:`expected_pairs`.
 """
 
 from __future__ import annotations
@@ -767,22 +770,88 @@ def tuck_report(folded: Folded) -> list[dict]:
     return out
 
 
+def expected_pairs(folded: Folded, joints: list[dict] | None = None) -> dict[frozenset, str]:
+    """Pairs of panels whose overlap in this model is expected, with why.
+
+    An inside glue tab lies against the inner face of the panel it is glued
+    to, so it sits right where that panel's own flaps fold over: the flap's
+    root crosses the tab's end. Real board crushes there (the tab is often
+    skived or the flap crease takes the extra caliper), so the overlap is a
+    known property of the construction, not a layout error. FEFCO 0201
+    with an inside tab shows it at full board thickness, an ECMA glue flap
+    at its tapered end. Any other overlap is unexpected.
+
+    Styles can add pairs of their own through
+    ``metadata["expected_overlaps"]``: a list of ``[panel, panel, reason]``.
+    """
+    joints = joint_report(folded) if joints is None else joints
+    out: dict[frozenset, str] = {}
+    for j in joints:
+        if j.get("target") is None or j.get("side") != "inside":
+            continue
+        for fp in folded.panels.values():
+            md = fp.panel.metadata
+            if fp.panel.kind is PanelKind.FLAP and md.get("parent") == j["target"]:
+                out[frozenset((j["tab"], fp.name))] = (
+                    f"inside glue tab under the flap crease of {j['target']}, "
+                    "the panel it is glued to; board crushes at the joint")
+    for a, b, why in folded.pattern.metadata.get("expected_overlaps", []):
+        out[frozenset((a, b))] = str(why)
+    return out
+
+
+def split_interferences(rep: dict) -> tuple[list[tuple[str, str, float]],
+                                            list[tuple[str, str, float, str]]]:
+    """(unexpected, expected) interferences of a :func:`check` result.
+
+    Expected entries carry their reason as a fourth item. Works on whatever
+    is in ``rep["interferences"]``, so a caller may swap in volumes from
+    another kernel (the FreeCAD preview puts OCCT's there).
+    """
+    exp = {frozenset((a, b)): why for a, b, why in rep.get("expected_pairs", [])}
+    bad, ok = [], []
+    for a, b, v in rep["interferences"]:
+        why = exp.get(frozenset((a, b)))
+        if why is None:
+            bad.append((a, b, v))
+        else:
+            ok.append((a, b, v, why))
+    return bad, ok
+
+
 def check(pattern: FlatPattern, thickness: float | None = None, base: str | None = None,
           min_volume: float = 1e-3) -> dict:
-    """Fold fully and measure: the structural sanity check as a dict."""
+    """Fold fully and measure: the structural sanity check as a dict.
+
+    ``interferences`` lists every overlap; ``expected_pairs`` names the
+    pairs whose overlap is inherent to the construction (see
+    :func:`expected_pairs`), and :func:`split_interferences` sorts one from
+    the other. ``ok`` is true when there are no issues and no unexpected
+    interference.
+    """
     folded = fold(pattern, 1.0, thickness, base)
-    return {
+    joints = joint_report(folded)
+    exp = expected_pairs(folded, joints)
+    rep = {
         "style": pattern.style,
         "base": folded.tree.base,
         "issues": list(folded.tree.issues),
         "thickness": folded.thickness,
         "inside": inside_dimensions(folded),
         "clear": inside_dimensions(folded, set(PanelKind)),
-        "joints": joint_report(folded),
+        "joints": joints,
         "flap_gaps": flap_gaps(folded),
         "tucks": tuck_report(folded),
         "interferences": interferences(folded, min_volume),
+        "expected_pairs": sorted([*sorted(k), why] for k, why in exp.items()),
     }
+    rep["ok"] = is_ok(rep)
+    return rep
+
+
+def is_ok(rep: dict) -> bool:
+    """No tree issues and no unexpected interference."""
+    return not rep["issues"] and not split_interferences(rep)[0]
 
 
 def format_report(rep: dict) -> list[str]:
@@ -810,9 +879,12 @@ def format_report(rep: dict) -> list[str]:
         dust = ", ".join(f"{k} {f(v)}" for k, v in t["dust"].items())
         lines.append(f"{t['tuck']} lands {t['side']} {t['wall']}, clearance "
                      f"{f(t['wall_clearance'])}; dust flap clearance: {dust}")
-    if rep["interferences"]:
-        for a, b, v in rep["interferences"]:
-            lines.append(f"interference {a} / {b}: {v:.3g} mm^3")
-    else:
-        lines.append("no interference between panels not joined by a crease")
+    bad, ok = split_interferences(rep)
+    for a, b, v in bad:
+        lines.append(f"INTERFERENCE {a} / {b}: {v:.3g} mm^3")
+    for a, b, v, why in ok:
+        lines.append(f"expected overlap {a} / {b}: {v:.3g} mm^3 ({why})")
+    if not bad:
+        lines.append("no unexpected interference between panels not joined by a crease")
+    lines.append("check: " + ("OK" if not rep["issues"] and not bad else "PROBLEMS"))
     return lines

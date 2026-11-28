@@ -180,21 +180,34 @@ Measured (defaults):
 | Manufacturer's joint | gap 3.00, glued overlap 29.00 | gap 0.50, glued overlap 14.50 |
 | Flaps meeting | outer flaps gap 0.00 (= flap gap) | dust flaps 1.50 apart |
 | Tucks | | inside panels 3 (top) and 1 (bottom), against the wall; dust flaps clear the tucks by 0.25 |
-| Interference | joint tab / free panel's inner flaps, 60.0 mm^3 each | glue flap / bottom tuck 1.2 mm^3, glue flap / panel 4 top dust flap 0.008 mm^3 |
+| Unexpected interference | none | none |
+| Expected overlap | joint tab / free panel's inner flaps, 60.0 mm^3 each | glue flap / panel 4 top dust flap 0.008 mm^3 |
 
 With ECMA crease dimensions (the default) the inside is one caliper less
 than A x B x H, as it should be for mid-plane to mid-plane dimensions.
 
-The remaining interferences are real, not modelling noise:
+The check sorts overlaps into **expected** and **unexpected**. An inside
+glue tab lies against the inner face of the panel it is glued to, right
+where that panel's own flaps fold over, so the flap roots cross the tab's
+ends: that is inherent to the construction (board crushes there, or the
+tab is skived), so it is reported as an expected overlap with its reason
+and does not fail the check. Everything else is unexpected, shown as
+`INTERFERENCE` and makes the last line `check: PROBLEMS` (`CheckOK` false
+on the preview; `InterferenceVolume` counts only unexpected volume,
+`ExpectedVolume` the rest). A style can declare more expected pairs in
+`metadata["expected_overlaps"]`.
 
 * 0201 with the tab inside on a length panel: the tab runs the full depth
   between the flap creases, and the free panel's inner flaps fold over its
   ends (a strip T thick, from the joint gap to where the tab's 10 mm end
-  taper clears one caliper). Board crushes there in practice; an outside
-  tab (`joint_side="outside"`) has no interference at all.
-* ECMA: the bottom tuck lands on panel 1, next to the glue seam, and its
-  side edge (T from panel 4's mid-plane) runs into the glue flap lying
-  inside panel 4 (T/2 to 3T/2). A tuck side clearance of 2T clears it.
+  taper clears one caliper). Kept as is (decided 2026-11-28): expected.
+  An outside tab (`joint_side="outside"`) has no overlap at all.
+* ECMA: with T tuck clearance on both sides the bottom tuck, landing on
+  panel 1 next to the glue seam, ran its side edge (T from panel 4's
+  mid-plane) into the glue flap lying inside panel 4 (T/2 to 3T/2),
+  1.2 mm^3 at the size above. Since 2026-11-28 the tuck is 2T narrower on
+  the seam side (`tuck_seam_clearance`), which clears it. The glue flap's
+  tapered end under panel 4's top dust flap remains, expected.
 
 Found and fixed with the check: an outside 0201 joint tab was drawn as a
 mountain crease, which folds it away from the case (an outside tab still
@@ -360,7 +373,8 @@ ecma.org). Page numbers are that PDF's.
 | `dimensions="inside"` adds one caliper per panel | T | geometry (wall mid-plane) |
 | Dust flap hinge relief, plain end | T | geometry: clears the wall's inner face by T/2 |
 | Dust flap hinge relief, tuck end | 2T | geometry: the tuck lies one caliper inside that wall; clears it by T/2 (checked with the fold preview) |
-| Tuck flap narrower than lid, each side | T | geometry, same argument |
+| Tuck flap narrower than lid, plain side | T | geometry, same argument |
+| Tuck flap narrower than lid, glue seam side | 2T | geometry: the glue flap lies one caliper inside panel 4 (default since 2026-11-28, found by the fold check) |
 | Lid depth | B - T | geometry: tuck flap lies one caliper inside panel 3 |
 | Lid crease beyond the side flap crease | T | geometry: lid closes over the dust flaps |
 | Tuck flap length | min(max(B/2, 10), 0.4 H) | **unconfirmed** |

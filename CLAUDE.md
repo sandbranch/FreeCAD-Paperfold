@@ -302,3 +302,22 @@ comparatively mechanical once the math is right.
   as it does in real life with flex); crease allowances are modelled only
   through the mid-plane hinge and layer offsets, not board crush/bulge.
   Next: milestone 7 (Addon Manager packaging).
+- 2026-11-28: decisions (taken by the agent on David's request for
+  suggestions, so recorded as the agent's, not David's): (1) export face
+  default stays each standard's own convention (FEFCO inside, ECMA
+  printed side), with the `face` option to mirror; (2) add CFF2 export;
+  (3) ECMA tuck clearance on the glue seam side becomes 2T by default
+  (removes the glue flap / tuck overlap the fold check found); (4) the
+  FEFCO 0201 inside glue tab stays as is (overlap inherent, board
+  crushes), and the fold check classifies it as expected, not an error.
+  Done for (3) and (4): `tuck_seam_clearance` (auto tuck side clearance +
+  T, seam side = x0 on the top lid, x3 on the bottom lid);
+  `fold.expected_pairs()` (inside glue tab vs flaps whose parent is the
+  joint's target panel, plus `metadata["expected_overlaps"]`),
+  `split_interferences()`, `rep["ok"]`, report lines `INTERFERENCE` /
+  `expected overlap` / `check: OK|PROBLEMS`. FoldPreview: new
+  `ExpectedVolume`, `CheckOK` (added on restore for old documents),
+  `InterferenceVolume` now unexpected only. Measured: ECMA 60x30x120 T0.5,
+  300x200x150 T4, 100x40x150 T0.6: no unexpected interference; only the
+  glue flap end under panel 4's top dust flap (expected). 0201 inside tab
+  60 mm^3 x2 expected. 136 pytest, PAPERFOLD-FOLD-OK, -FEATURE-OK, -FC-OK.

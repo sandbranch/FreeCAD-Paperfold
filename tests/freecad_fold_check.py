@@ -74,7 +74,16 @@ def check_box(doc, style, dims, kw, label):
         assert abs(py[k] - occ[k]) <= max(1e-3, 1e-3 * py[k]), (k, py[k], occ[k])
     print(f"[{label}] OCCT interference matches the core check: "
           f"{ {tuple(sorted(k)): round(v, 4) for k, v in occ.items()} }")
-    assert abs(pv.InterferenceVolume - sum(occ.values())) < 1e-2  # printed to 4 digits
+    # classification: the unexpected ones sum into InterferenceVolume
+    rep = kin.check(pat)
+    bad, ok = kin.split_interferences(rep)
+    bad_v = sum(occ[frozenset(r[:2])] for r in bad)
+    ok_v = sum(occ[frozenset(r[:2])] for r in ok)
+    assert abs(pv.InterferenceVolume - bad_v) < 1e-2  # printed to 4 digits
+    assert abs(pv.ExpectedVolume - ok_v) < 1e-2
+    assert pv.CheckOK == rep["ok"], (pv.CheckOK, rep["ok"])
+    print(f"[{label}] unexpected {pv.InterferenceVolume:.4g} mm^3, expected "
+          f"{pv.ExpectedVolume:.4g} mm^3, CheckOK {pv.CheckOK}")
 
     # fractions: valid solids all along, flat at 0 matches the blank
     for f in (0.0, 0.25, 0.5, 0.75, 1.0):
@@ -98,6 +107,7 @@ try:
     doc = App.newDocument("FoldCheck")
 
     box1, pv1 = check_box(doc, "0201", (300, 200, 150, 4), {}, "0201")
+    assert pv1.CheckOK and pv1.InterferenceVolume == 0.0 and pv1.ExpectedVolume > 100
     rep = pv1.Report
     assert any("inside (walls/closures) x 300.00 y 150.00 z 200.00" in s for s in rep), rep
     assert any("gap 3.00" in s for s in rep)
@@ -106,11 +116,17 @@ try:
                           {"dimensions": "inside"}, "ECMA")
     assert any("inside (walls/closures) x 60.00 y 120.00 z 30.00" in s for s in pv2.Report)
     assert any("tuck_top lands inside panel_3" in s for s in pv2.Report)
+    assert pv2.CheckOK and pv2.InterferenceVolume == 0.0
+    # the old T seam clearance: the tuck hits the glue flap, unexpected
+    box2b, pv2b = check_box(doc, "A20.20.03.01", (60, 30, 120, 0.5),
+                            {"dimensions": "inside", "tuck_seam_clearance": 0.5},
+                            "ECMA old seam clearance")
+    assert not pv2b.CheckOK and pv2b.InterferenceVolume > 1.0
 
     # outside joint: clean, no interference at all
     box3, pv3 = check_box(doc, "0201", (300, 200, 150, 4), {"joint_side": "outside"},
                           "0201 outside joint")
-    assert pv3.InterferenceVolume == 0.0 and pv3.Interferences == []
+    assert pv3.InterferenceVolume == 0.0 and pv3.Interferences == [] and pv3.CheckOK
 
     # editing the Box refolds the preview
     box1.Height = 180
@@ -148,7 +164,7 @@ try:
     doc = App.openDocument(path)
     pvs = [o for o in doc.Objects if getattr(getattr(o, "Proxy", None), "Type", "")
            == "PaperFold::FoldPreview"]
-    assert len(pvs) == 3, pvs
+    assert len(pvs) == 4, pvs
     pv = next(o for o in pvs if o.Box.Name == name1)
     assert pv.Fraction == 1.0 and pv.Sequential
     pv.Fraction = 0.3
@@ -158,7 +174,7 @@ try:
     doc.recompute()
     assert pv.Report[0].startswith("FEFCO 0201")
     untouched(doc)
-    print("reopened: 3 previews restored, Fraction edit works")
+    print("reopened: 4 previews restored, Fraction edit works")
 
     # removing a Box removes its preview too
     b, pv_name = pv.Box, pv.Name
