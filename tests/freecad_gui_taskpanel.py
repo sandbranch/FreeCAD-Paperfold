@@ -207,6 +207,18 @@ try:
     text = open(target).read()
     assert "CREASE_MOUNTAIN" in text and "\nARC\n" in text
     say("export command wrote", target, len(text), "bytes")
+    # CFF2 through the dialog's filter, no extension typed
+    target2 = os.path.join(out, "panel_export")
+    QtWidgets.QFileDialog.getSaveFileName = staticmethod(
+        lambda *a, **k: (target2, "CFF2 die file (*.cf2)"))
+    if os.path.exists(target2 + ".cf2"):
+        os.remove(target2 + ".cf2")
+    Gui.runCommand("PaperFold_ExportDieline")
+    pump(0.3)
+    text2 = open(target2 + ".cf2").read()
+    assert text2.startswith("$BOF\nV2\n") and text2.rstrip().endswith("$EOF")
+    assert "\nA,2,1,0," in text2 and "\nL,2,2,0," in text2
+    say("export command wrote", target2 + ".cf2", len(text2), "bytes")
 
     shot("final")
     say("PAPERFOLD-TASKPANEL-OK")

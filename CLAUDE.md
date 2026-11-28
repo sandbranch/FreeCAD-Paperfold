@@ -320,4 +320,25 @@ comparatively mechanical once the math is right.
   `InterferenceVolume` now unexpected only. Measured: ECMA 60x30x120 T0.5,
   300x200x150 T4, 100x40x150 T0.6: no unexpected interference; only the
   glue flap end under panel 4's top dust flap (expected). 0201 inside tab
-  60 mm^3 x2 expected. 136 pytest, PAPERFOLD-FOLD-OK, -FEATURE-OK, -FC-OK.
+  60 mm^3 x2 expected. 134 pytest, PAPERFOLD-FOLD-OK, -FEATURE-OK, -FC-OK.
+- 2026-11-28: CFF2 export (decision 2). `export.to_cff2()` /
+  `read_cff2()` (test reader, translation-only calls), `.cf2`/`.cff2` in
+  `export()`, CLI and the Export dieline command (filter "CFF2 die file").
+  Spec: "Common File Format Revision 2. (cff2)" PDF (1998) from
+  github.com/bikinon/CF2DXF (GPL converter; copy in `.refs/cff2/`,
+  gitignored). Arc dir sign (1 ccw, -1 cw) is only "+/-1" in the spec;
+  confirmed by Esko's ArtiosCAD GNC driver guide (CFF2 example), CF2DXF's
+  reader source and Aspose.CAD's renderer. Creases are all type 2 (no fold
+  direction in CFF2), aux 0, pointage 2, no bridges, geometry in MAIN
+  (option `subroutine=True`). Independent read-back:
+  `tests/cff2_readback_aspose.py` with aspose-cad 26.11 in `.venv-cff2`
+  (uv, Python 3.13; aspose-cad has no 3.14 wheel; needs
+  `DOTNET_SYSTEM_GLOBALIZATION_INVARIANT=1` or .NET aborts on missing ICU).
+  Aspose's CF2Image exposes CF2Line fields but arcs only via an
+  obfuscated class, so arcs are checked through its DXF export (polylines,
+  colour by line type: cut 24, crease 253, watermark 7) after fitting the
+  page scale; negative control with flipped arc dirs fails as it should.
+  Compiling and running the CF2DXF Java converter as a second reader was
+  refused by the session's permission classifier, so it was not run.
+  143 pytest, PAPERFOLD-CFF2-ASPOSE-OK, PAPERFOLD-TASKPANEL-OK (exports
+  .cf2 through the dialog filter).

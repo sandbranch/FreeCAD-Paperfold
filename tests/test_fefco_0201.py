@@ -246,7 +246,8 @@ def test_core_never_imports_freecad():
 def test_no_dashes_in_sources():
     root = pathlib.Path(__file__).parents[1]
     files = [p for p in root.rglob("*") if p.suffix in (".py", ".FCMacro", ".svg", ".ui")
-             and not ({".venv", ".git", ".refs", "renders"} & set(p.parts))]
+             and not ({".git", ".refs", "renders"} & set(p.parts))
+             and not any(part.startswith(".venv") for part in p.parts)]
     for src in files + list(root.glob("*.md")):
         if "CLAUDE.md" in src.name:
             continue  # the original plan predates this rule

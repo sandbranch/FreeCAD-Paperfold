@@ -79,7 +79,9 @@ class ExportDieline:
             "Pixmap": icon("PaperFold_Export"),
             "MenuText": "Export dieline...",
             "ToolTip": "Export the selected box's flat pattern as DXF (layers "
-                       "CUT, CREASE_VALLEY, CREASE_MOUNTAIN, PERF) or layered SVG",
+                       "CUT, CREASE_VALLEY, CREASE_MOUNTAIN, PERF), layered SVG "
+                       "or CFF2 (die makers' Common File Format: 1 cut, 2 crease, "
+                       "3 perforation)",
         }
 
     def IsActive(self):
@@ -101,11 +103,12 @@ class ExportDieline:
                             obj.Label.replace(" ", "_") + ".dxf")
         path, flt = QtWidgets.QFileDialog.getSaveFileName(
             Gui.getMainWindow(), "Export dieline", base,
-            "DXF R12 (*.dxf);;SVG, layered, mm (*.svg)")
+            "DXF R12 (*.dxf);;SVG, layered, mm (*.svg);;CFF2 die file (*.cf2)")
         if not path:
             return
         if not os.path.splitext(path)[1]:
-            path += ".svg" if "svg" in flt.lower() else ".dxf"
+            low = flt.lower()
+            path += ".svg" if "svg" in low else ".cf2" if "cf2" in low else ".dxf"
         export(pattern, path)
         App.Console.PrintMessage(f"PaperFold: exported {obj.Label} to {path}\n")
 

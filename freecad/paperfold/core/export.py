@@ -1,7 +1,8 @@
-"""Production DXF and SVG export of a FlatPattern. Pure Python.
+"""Production DXF, SVG and CFF2 export of a FlatPattern. Pure Python.
 
     python3 -m freecad.paperfold.core.export 0201 300 200 150 4 rsc.dxf
     python3 -m freecad.paperfold.core.export A20.20.03.01 60 30 120 0.5 rte.svg
+    python3 -m freecad.paperfold.core.export 0201 300 200 150 4 rsc.cf2
 
 Layers
 ------
@@ -357,22 +358,215 @@ def to_svg(pattern: FlatPattern, layers: str | Mapping[str, str] | None = None,
     return "\n".join(out) + "\n"
 
 
+# CFF2 -----------------------------------------------------------------------
+#
+# Common File Format revision 2, the plain text exchange format between
+# packaging CAD systems and die makers. Written from "Common File Format
+# Revision 2. (cff2)" (the specification text, PDF dated 1998, as kept in
+# the GPL CF2DXF converter's repository, github.com/bikinon/CF2DXF), with
+# the arc direction sign confirmed by two independent sources (see
+# ``to_cff2``).
+
+CFF2_LINE_TYPES: dict[str, tuple[int, int]] = {
+    # key -> (common file line type, auxiliary line type)
+    "cut": (1, 0),  # 1 Cut
+    "crease_valley": (2, 0),  # 2 Crease
+    "crease_mountain": (2, 0),  # CFF2 has no fold direction for creases
+    "perforation": (3, 0),  # 3 Perforation; aux type = rule size, shop specific
+}
+
+# Points (1/72 in). 2 pt rule is the usual carton cutting and creasing rule;
+# corrugated shops often use 3 pt. Override per shop.
+CFF2_POINTAGE = 2.0
+
+# The spec allows only these characters in a file (plus space in text).
+_CFF2_CHARS = set("ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789_-$:%,. ")
+
+
+def _cff2_text(s: str) -> str:
+    """Text reduced to the characters the CFF2 spec allows."""
+    s = s.replace("/", "-").replace("(", "").replace(")", "")
+    return "".join(c if c in _CFF2_CHARS else "_" for c in s).strip()
+
+
+def _cff2_name(s: str) -> str:
+    name = "".join(c for c in s.upper() if c.isalnum() or c == "_")
+    return name or "PAPERFOLD"
+
+
+def to_cff2(pattern: FlatPattern, face: str = "drawn", origin: str = "blank",
+            line_types: Mapping[str, tuple[int, int]] | None = None,
+            pointage: float | Mapping[str, float] = CFF2_POINTAGE,
+            name: str | None = None, subroutine: bool = False) -> str:
+    """CFF2 (Common File Format revision 2) text of the pattern.
+
+    Layout, per the specification::
+
+        $BOF
+        V2
+        ORDER                      order block: free text lines up to END
+        ...
+        END
+        MAIN,<name>
+        UM                         units metric (mm)
+        LL,<x>,<y>                 drawing limits, lower left
+        UR,<x>,<y>                 upper right
+        SCALE,1,1
+        L,p,t,at,sx,sy,ex,ey,nbridges,wbridge
+        A,p,t,at,sx,sy,ex,ey,cx,cy,dir,nbridges,wbridge
+        END
+        $EOF
+
+    ``p`` is the pointage (rule thickness in points), ``t`` the common file
+    line type (1 cut, 2 crease, 3 perforation, 4 score/half cut, ...),
+    ``at`` the auxiliary line type (the rule size, shop specific; 0 here).
+    Arc direction ``dir`` is 1 for counter-clockwise from start to end and
+    -1 for clockwise. The spec only writes "+/-1"; the sense is confirmed
+    by ArtiosCAD's GNC driver guide (its CFF2 example closes a left-turning
+    quarter arc with 1) and by the CF2DXF converter (it reads -1 by
+    swapping start and end of a counter-clockwise DXF arc). No bridges
+    (nicks) are written: 0, 0.
+
+    CFF2 has no fold direction, so valley and mountain creases are both
+    type 2 by default; ``line_types`` maps any of :data:`LINE_KEYS` to
+    another ``(type, aux)``. ``pointage`` is one value or a map by key.
+    ``face`` and ``origin`` work as for :func:`to_dxf`; the order block
+    states the face. With ``subroutine=True`` the geometry goes in a
+    ``SUB`` called once from ``MAIN`` at 0, 0 (some systems write files
+    that way); by default it sits directly in ``MAIN``, as in the spec's
+    own example.
+    """
+    pattern = as_viewed_from(pattern, face)
+    types = dict(CFF2_LINE_TYPES)
+    if line_types:
+        unknown = set(line_types) - set(LINE_KEYS)
+        if unknown:
+            raise KeyError(f"unknown line keys {sorted(unknown)}; use {LINE_KEYS}")
+        types.update({k: (int(v[0]), int(v[1])) for k, v in line_types.items()})
+    if isinstance(pointage, Mapping):
+        unknown = set(pointage) - set(LINE_KEYS)
+        if unknown:
+            raise KeyError(f"unknown line keys {sorted(unknown)}; use {LINE_KEYS}")
+        points = {k: float(pointage.get(k, CFF2_POINTAGE)) for k in LINE_KEYS}
+    else:
+        points = {k: float(pointage) for k in LINE_KEYS}
+    dx, dy = _offset(pattern, origin)
+    x0, y0, x1, y1 = pattern.bbox
+    main = _cff2_name(name or pattern.style)[:32]
+    face_now = pattern.metadata.get("viewed_from", "inside")
+
+    out = ["$BOF", "V2", "ORDER",
+           _cff2_text(f"Style : {pattern.style}"),
+           _cff2_text(f"Drawn from : {face_now} of the box"),
+           "Units : mm",
+           "Creases : type 2, no fold direction in CFF2",
+           "Generator : PaperFold",
+           "END",
+           f"MAIN,{main}", "UM",
+           f"LL,{_num(x0 + dx)},{_num(y0 + dy)}",
+           f"UR,{_num(x1 + dx)},{_num(y1 + dy)}",
+           "SCALE,1,1"]
+    body: list[str] = []
+    for e in pattern.edges:
+        k = line_key(e)
+        t, at = types[k]
+        head = f"{_num(points[k])},{t},{at}"
+        sx, sy = _num(e.start[0] + dx), _num(e.start[1] + dy)
+        ex, ey = _num(e.end[0] + dx), _num(e.end[1] + dy)
+        if e.is_arc:
+            cx, cy = _num(e.center[0] + dx), _num(e.center[1] + dy)
+            d = -1 if e.clockwise else 1
+            body.append(f"A,{head},{sx},{sy},{ex},{ey},{cx},{cy},{d},0,0")
+        else:
+            body.append(f"L,{head},{sx},{sy},{ex},{ey},0,0")
+    sub = main[:8]
+    if subroutine:
+        out += [f"C,{sub},0,0,0,1,1", "END", f"SUB,{sub}", *body, "END"]
+    else:
+        out += [*body, "END"]
+    out.append("$EOF")
+    return "\n".join(out) + "\n"
+
+
+def read_cff2(text: str) -> dict:
+    """Tiny reader for what :func:`to_cff2` writes (round trip tests).
+
+    Returns ``{"units", "ll", "ur", "calls", "lines", "arcs"}``; each line or arc is
+    a dict of its fields, subroutine calls applied (translation only)."""
+    subs: dict[str, list[dict]] = {}
+    calls: list[tuple[str, float, float]] = []
+    main: list[dict] = []
+    res = {"units": None, "ll": None, "ur": None}
+    cur = None
+    section = None
+    for raw in text.splitlines():
+        line = raw.strip()
+        if not line:
+            continue
+        f = [v.strip() for v in line.split(",")]
+        tag = f[0]
+        if section == "order":
+            if tag == "END":
+                section = None
+            continue
+        if tag == "ORDER":
+            section = "order"
+        elif tag == "MAIN":
+            cur = main
+        elif tag == "SUB":
+            cur = subs.setdefault(f[1], [])
+        elif tag == "END":
+            cur = None
+        elif tag in ("UM", "UI"):
+            res["units"] = tag
+        elif tag in ("LL", "UR"):
+            res[tag.lower()] = (float(f[1]), float(f[2]))
+        elif tag == "C":
+            calls.append((f[1], float(f[2]), float(f[3])))
+        elif tag in ("L", "A") and cur is not None:
+            nums = [float(v) for v in f[1:] if v != ""]
+            rec = {"type": tag, "pointage": nums[0], "line_type": int(nums[1]),
+                   "aux": int(nums[2]), "start": (nums[3], nums[4]),
+                   "end": (nums[5], nums[6])}
+            if tag == "A":
+                rec.update(center=(nums[7], nums[8]), dir=int(nums[9]),
+                           bridges=int(nums[10]), bridge_width=nums[11])
+            else:
+                rec.update(bridges=int(nums[7]), bridge_width=nums[8])
+            cur.append(rec)
+    items = list(main)
+    for name, ox, oy in calls:
+        for r in subs.get(name, []):
+            q = dict(r)
+            for key in ("start", "end", "center"):
+                if key in q:
+                    q[key] = (q[key][0] + ox, q[key][1] + oy)
+            items.append(q)
+    res["calls"] = calls
+    res["lines"] = [r for r in items if r["type"] == "L"]
+    res["arcs"] = [r for r in items if r["type"] == "A"]
+    return res
+
+
 # Files ----------------------------------------------------------------------
 
 
 def export(pattern: FlatPattern, path: str, **kwargs) -> str:
-    """Write ``pattern`` to ``path`` as DXF or SVG, chosen by extension.
-    Keyword arguments go to :func:`to_dxf` or :func:`to_svg`. Returns the
-    path."""
+    """Write ``pattern`` to ``path`` as DXF, SVG or CFF2 (``.cf2`` or
+    ``.cff2``), chosen by extension. Keyword arguments go to
+    :func:`to_dxf`, :func:`to_svg` or :func:`to_cff2`. Returns the path."""
     ext = os.path.splitext(path)[1].lower()
     if ext == ".dxf":
         text = to_dxf(pattern, **kwargs)
     elif ext == ".svg":
         text = to_svg(pattern, **kwargs)
+    elif ext in (".cf2", ".cff2"):
+        text = to_cff2(pattern, **kwargs)
     else:
-        raise ValueError(f"unsupported extension {ext!r}; use .dxf or .svg")
-    # DXF R12 is ASCII; layer names and the note are ASCII by construction
-    with open(path, "w", encoding="ascii" if ext == ".dxf" else "utf-8",
+        raise ValueError(f"unsupported extension {ext!r}; use .dxf, .svg or .cf2")
+    # DXF R12 and CFF2 are ASCII; names and notes are ASCII by construction
+    ascii_ = ext in (".dxf", ".cf2", ".cff2")
+    with open(path, "w", encoding="ascii" if ascii_ else "utf-8",
               newline="\n") as f:
         f.write(text)
     return path
@@ -385,7 +579,7 @@ def main(argv: list[str]) -> int:
     opts = dict(a[2:].split("=", 1) for a in argv if a.startswith("--") and "=" in a)
     if len(args) != 6:
         print(__doc__.strip().splitlines()[0], file=sys.stderr)
-        print("usage: python3 -m freecad.paperfold.core.export CODE L W H T OUT.{dxf,svg}"
+        print("usage: python3 -m freecad.paperfold.core.export CODE L W H T OUT.{dxf,svg,cf2}"
               " [--face=inside|outside] [--layers=simple]", file=sys.stderr)
         return 2
     code, L, W, H, T, path = args

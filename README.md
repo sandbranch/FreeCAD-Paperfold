@@ -53,11 +53,12 @@ Preview a blank:
 python3 -m freecad.paperfold.core.svg 0201 300 200 150 4 rsc.svg
 ```
 
-Export a production dieline (DXF R12 or layered SVG, true mm):
+Export a production dieline (DXF R12, layered SVG or CFF2, true mm):
 
 ```
 python3 -m freecad.paperfold.core.export 0201 300 200 150 4 rsc.dxf
 python3 -m freecad.paperfold.core.export A20.20.03.01 60 30 120 0.5 rte.svg --face=inside
+python3 -m freecad.paperfold.core.export 0201 300 200 150 4 rsc.cf2
 ```
 
 ```python
@@ -101,7 +102,7 @@ its four commands are registered. Then pick the PaperFold workbench:
 * **Fold preview** folds the selected Box into 3D (see below) and opens a
   panel with a Flat to Closed slider and the structural check report.
 * **Export dieline...** writes the selected Box (or a `make_box` Part, or
-  any of their sketches) as DXF or SVG.
+  any of their sketches) as DXF, SVG or CFF2.
 
 The Box is parametric: its inputs are properties (Style, Length, Width,
 Height, BoardThickness, and the style's options in the Options group), so
@@ -316,6 +317,51 @@ DXF import (renders the same blank).
 one Inkscape layer per DXF layer, the outline as one closed path per cut
 loop, arcs as SVG arcs, creases carrying `data-fold` and `data-angle`, no
 fills unless `fill_panels=True`.
+
+## CFF2 export
+
+CFF2 (Common File Format revision 2) is the plain text format packaging
+CAD systems and die makers exchange dielines in. `to_cff2(pattern)` (or
+any path ending in `.cf2` / `.cff2`) writes it.
+
+Source: the specification text "Common File Format Revision 2. (cff2)"
+(PDF dated 1998, kept in the GPL-3.0 CF2DXF converter's repository,
+github.com/bikinon/CF2DXF, `spec_cff2.pdf`). From it: the `$BOF`, `V2`,
+order block, `MAIN,<name>`, `UM` (metric), `LL` / `UR` limits,
+`SCALE,1,1`, then records
+`L,pointage,type,aux,sx,sy,ex,ey,nbridges,wbridge` and
+`A,pointage,type,aux,sx,sy,ex,ey,cx,cy,dir,nbridges,wbridge`, `END`,
+`$EOF`; standard line types 1 cut, 2 crease, 3 perforation, 4 score/half
+cut, 40 to 46 and 99 for special rules; pointage in points (1/72 in);
+the allowed character set; trailing zeros dropped. The spec writes the
+arc direction only as "+/-1". Its sense (1 counter-clockwise from start to
+end, -1 clockwise) is confirmed three ways: ArtiosCAD's General Numeric
+Controller driver guide (Esko, 2018: its CFF2 example closes a
+left-turning quarter arc with 1), the CF2DXF converter's source (it reads
+-1 by swapping start and end of a counter-clockwise DXF arc), and
+Aspose.CAD's CF2 reader, which draws -1 arcs clockwise (see below).
+
+What PaperFold writes: cut edges type 1, creases type 2 (CFF2 has no fold
+direction, so valley and mountain are both 2; `line_types=` maps any key
+to another `(type, aux)`), perforations type 3, auxiliary type 0 (rule
+sizes are shop specific), pointage 2 (`pointage=` one value or a map; 3 pt
+is common for corrugated), no bridges (nicks). Geometry sits directly in
+`MAIN`, as in the spec's example; `subroutine=True` puts it in a `SUB`
+called once at 0, 0, the way ArtiosCAD-made files do. The order block
+names the style and the face the blank is drawn from (`face=` mirrors, as
+for DXF).
+
+Verified: `tests/test_export_cff2.py` (grammar, character set, round trip
+against the pattern, arc senses, maps, subroutine form) and
+`tests/cff2_readback_aspose.py`, which reads the files with Aspose.CAD for
+Python (26.11, proprietary, evaluation mode; its CF2 loader is an
+independent implementation) in a separate gitignored `.venv-cff2` on
+Python 3.13: MAIN limits, every line field by field (pointage, type,
+aux, ends, bridges), element counts, line types kept apart in its
+rendering, and each arc's sense through its DXF rendering, with a negative
+control (the same file with every arc direction flipped is rejected).
+Prints `PAPERFOLD-CFF2-ASPOSE-OK` for FEFCO 0201 and the ECMA carton,
+both faces, both layouts.
 
 ## The data model
 
