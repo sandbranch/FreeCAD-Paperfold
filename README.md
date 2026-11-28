@@ -4,9 +4,10 @@ A FreeCAD workbench (in progress) for parametric structural packaging
 dielines from the FEFCO (corrugated) and ECMA (folding carton) style codes.
 
 Status: milestones 1 to 6 of the plan in `CLAUDE.md`, milestone 7
-prepared but not submitted. The pure-Python geometry core has twelve
+prepared but not submitted. The pure-Python geometry core has thirteen
 styles: FEFCO 0200, 0201, 0203 (slotted cases), 0320 (full telescope,
-body and lid), 0409 and 0410 (wrap-arounds), 0427 (die-cut mailer), 0711
+body and lid), 0409 and 0410 (wrap-arounds), 0426 and 0427 (die-cut
+folders with a tuck-in lid), 0711
 (crash-lock bottom) and ECMA A20.20.01.01 and A20.20.03.01 (straight and
 reverse tuck end cartons), A60.20.00.03 (crash-lock bottom carton) and
 B40.20.00.00 (glued four-corner tray). In FreeCAD, the PaperFold
@@ -83,7 +84,7 @@ freecad/                       namespace package (no __init__.py)
     core/                      pure Python, never imports FreeCAD
       pattern.py               FlatPattern, Panel, Edge, LineType, Fold
       styles/fefco_0201.py     generate(length, width, height, board_thickness, **kwargs)
-      styles/fefco_0200.py, fefco_0203.py, fefco_0320.py, fefco_0427.py
+      styles/fefco_0200.py, fefco_0203.py, fefco_0320.py, fefco_0426.py, fefco_0427.py
       styles/_slotted.py       shared builder for the FEFCO 02 slotted cases
       styles/ecma_a20_20_03_01.py, ecma_a20_20_01_01.py   same interface
       styles/ecma_b40_20_00_00.py   glued four-corner tray
@@ -538,6 +539,7 @@ mountains.
 | FEFCO 0320 | Full telescope half slotted box | p. 36 | lid lands over the body, inside exact |
 | FEFCO 0409 | Wrap-around blank with front panel end flaps | p. 41 | inside exact, front flap glued outside, no interference |
 | FEFCO 0410 | Wrap-around blank | p. 41 | inside exact, front flap glued outside, no interference |
+| FEFCO 0426 | Folder with double front wall, eared end walls, tuck-in lid | p. 44 | inside exact, front ears between the front panels, no interference at all |
 | FEFCO 0427 | Folder with double end walls (mailer) | p. 44 | inside exact, tuck ears inside the lid flaps, no interference at all |
 | FEFCO 0711 | Crash-lock bottom case | p. 61 | inside exact; the L flaps' interlock is an expected overlap |
 | ECMA A20.20.01.01 | Straight tuck end | ECMA code p. 24, coding p. 17 | both tucks land in panel 3 |
@@ -607,6 +609,44 @@ inside the lid side flaps (`fold_layer` -1, layer -4 from the outer end
 panel), so the clear length near the front top is L - 4T; the negative
 control (ear on the lid flaps' layer) shows the interference.
 `tuck_ears="no"` gives the plain rounded tuck (`tuck_corner_radius`).
+
+**0426**: the 0427 construction turned through 90 degrees, read from
+p. 44 at 500 dpi. Across: inner front panel with two lock tabs on its
+free edge, 2T rim, outer front panel, base, rear wall, lid, tuck with
+rounded corners; along L at each end of the base an end wall as wide as
+the base, with an ear on each side crease; the lid's side flaps are
+rounded, the corner on the tuck side with the larger radius. Layers in
+the front wall from outside: outer panel, front ear (T in), inner panel
+(2T), so the inner panel and its lock tabs hold the ears; the rear ears
+lie T inside the single rear wall. Allowances L T, B 3T, H T; front
+column, rear wall and lid T short of the base's end creases (so the lid's
+side flaps hinge T inside the end walls and lie right against them); end
+wall and outer front panel H - T, inner front panel H - 1.5T plus a T
+long tab into a 3T slot at the front crease; lid depth B - 3T (the tuck
+lies against the inner front panel). Where the model departs from the
+drawing: ears T short of the end wall's top (the front ears pass T/2
+under the rim; FEFCO draws them flush), tuck 2T short of each lid end
+(FEFCO draws it as wide as the lid; full width it would hit the side
+flaps), slots from the crease into the base (FEFCO draws them straddling
+the crease). Unconfirmed: ear reach (front L/2 - T; rear the same but at
+most H + T, since on the blank the rear ears must stop short of the lid
+flaps, which is also why FEFCO draws them shorter), lid flap length
+(H - 2T) and corner radii (0.4 and 0.6 x flap length), tuck length
+(H - 2T) and corner radius (0.45 x tuck length), lock tab width
+(min(0.12 L, 40)) and position (centre 0.16 L from each end). The check
+reports the side flaps' "dust flap clearance" as -T/2: they run to the
+tuck crease beside the tuck, not behind it, and nothing overlaps.
+
+**0421** (not implemented): p. 43 read at 1200 dpi. Same family as 0427
+(double end walls with lock tabs, ears on the front and rear walls, plain
+lid with a small tuck). The outer end panel is wider at its base hinge,
+reaching about 1.5T to 2T past each side crease for roughly the lower half
+of its height, then steps back (a straight slant on the front side, a curve
+on the rear side) to about T to 2T inside the creases up to the rim; the
+ears' top edges slant to match. Read literally the wide part sits inside
+the front and rear walls' ends (walls and ears hinge on the end crease
+line), and the end crease is drawn running on across it, so the drawing
+does not settle how the corner is made; left open rather than guessed.
 
 **A20.20.01.01**: the reverse tuck generator with the bottom closure on
 panel 1 (former code A2320); same clearances and unconfirmed parameters.

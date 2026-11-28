@@ -55,7 +55,7 @@ try:
         doc = App.newDocument("Styles" + tag)
         pump(0.5)
         dims = (60, 30, 120, 0.5) if code.startswith("ECMA") else (300, 200, 150, 4)
-        if code.endswith("0427"):
+        if code.endswith(("0426", "0427")):
             dims = (300, 200, 100, 3)
         if code.startswith("ECMA B"):  # trays
             dims = (200, 150, 50, 0.5)

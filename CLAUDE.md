@@ -549,3 +549,24 @@ comparatively mechanical once the math is right.
   slab model would need expected overlaps; 0215 also needs a tuck top on
   a slotted body). Crash lock: notch chamfers and lead-in slant not drawn.
   Layout: no free-form nesting, gutter not Euclidean.
+- 2026-11-29: CI for the push of 09c1d16 green (runs 46200678362 and
+  46200711181). FEFCO 0426 (`styles/fefco_0426.py`), read from p. 44 at
+  500 dpi (crop `.refs/fefco/z0426-44.png`): double front wall (outer, 2T
+  rim, inner with two lock tabs into slots at the front crease), single
+  rear wall with the lid, end walls as wide as the base carrying an ear on
+  each side crease, rounded lid side flaps (larger radius on the tuck
+  side), rounded tuck. Front ears sandwiched (layer -1 between outer 0 and
+  inner -2), rear ears -1 inside the rear wall; allowances L T, B 3T, H T;
+  front column, rear wall and lid T short of the end creases, so the side
+  flaps (layer 0) lie against the end walls; lid depth B - 3T; side flaps
+  from 2T past the rear crease (clears the rear ears; at T the check finds
+  the overlap). Deviations from the drawing: ears T short of the top
+  (rim), tuck 2T short of the lid ends, slots not straddling the crease.
+  Tests `test_fefco_0426.py` (4 sizes, sandwich, tabs through slots,
+  negative controls: ear layers 0, lid flap +1, tuck +1, no slots).
+  334 pytest, PAPERFOLD-STYLES-OK (13 styles), GUI render looked at.
+  0421 (p. 43 at 1200 dpi, `z0421_lug-43.png`): the "lugs" are the outer
+  end panel widened near its hinge (about 1.5 to 2T past the side creases
+  for the lower half, then stepping back to inside the creases); taken
+  literally it sits inside the walls' ends and the end crease runs on
+  across it, so not settled; not built (README says what was read).
