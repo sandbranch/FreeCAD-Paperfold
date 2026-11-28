@@ -397,3 +397,17 @@ comparatively mechanical once the math is right.
   `docs/images/` (task panel, fold preview, 0427 blank and folding, 0320
   folding), regenerated from current code (gui fold test rerun:
   PAPERFOLD-GUIFOLD-OK).
+- 2026-11-28: CI (`.github/workflows/test.yml`, not pushed, never run on
+  GitHub). Jobs: pytest (setup-python 3.11, the AppImage's Python) and
+  freecad (FreeCAD_1.1.4-Linux-x86_64-py311.AppImage, sha256 -c against
+  the release's SHA256 file, `--appimage-extract`, squashfs-root cached by
+  version with actions/cache@v6; headless scripts grepped for markers; GUI
+  scripts on xvfb-run with QT_QPA_PLATFORM=xcb, markers from their logs;
+  renders uploaded). Action versions per the coordinator's note: checkout
+  v7, setup-python v7, cache v6 (v4/v5 run on deprecated Node 20);
+  upload-artifact v7 (node24, checked in its action.yml). Mirrored
+  locally: AppImage extracted under `.refs/appimage/` (gitignored), the
+  workflow's two step scripts extracted from the YAML and run with bash
+  against a `squashfs-root` symlink: 5 headless + 4 GUI markers OK; pytest
+  215 passed on a uv Python 3.11 venv. `.gitignore` now `.venv*/` and
+  `squashfs-root`.

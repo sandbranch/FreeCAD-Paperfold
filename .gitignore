@@ -5,5 +5,5 @@ __pycache__/
 *.FCBak
 .refs/
 renders/
-.venv/
-.venv-cff2/
+.venv*/
+squashfs-root

@@ -514,6 +514,27 @@ comes from them.
 
 No dimensions or drawings were taken from pattern books.
 
+## Continuous integration
+
+`.github/workflows/test.yml` (not yet run on GitHub; nothing pushed):
+
+* **pytest** on Python 3.11 (the AppImage's Python) with ezdxf.
+* **freecad**: the official FreeCAD 1.1.4 x86_64 AppImage, checksum
+  verified, extracted with `--appimage-extract` (no FUSE), the extracted
+  tree cached by version. Headless: `freecad_headless_check`,
+  `freecad_feature_check`, `freecad_fold_check`, `freecad_styles_check`,
+  `freecad_package_check` with `freecadcmd`, each grepped for its
+  `PAPERFOLD-...-OK` marker (freecadcmd exits 0 even after an exception).
+  GUI on Xvfb (`QT_QPA_PLATFORM=xcb`; Qt offscreen has no GL context for
+  view images): `freecad_gui_screenshot`, `freecad_gui_taskpanel`,
+  `freecad_gui_fold`, `freecad_gui_styles`, each checked by the marker in
+  its own log. Renders are uploaded as an artifact.
+
+Mirrored locally on 2026-11-28 with the same AppImage (SHA-256 checked)
+and the workflow's own step scripts run through bash: all nine markers
+printed, and pytest passes on Python 3.11 (215 tests). The CFF2 read-back
+with Aspose.CAD is not in CI (proprietary package, own venv).
+
 ## Addon Manager packaging (prepared, not submitted)
 
 `package.xml` follows the manifest rules of the FreeCAD Addon Academy

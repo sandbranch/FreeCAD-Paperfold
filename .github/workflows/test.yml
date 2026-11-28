@@ -1,0 +1,107 @@
+name: Test
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  pytest:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
+        with:
+          # the FreeCAD 1.1.4 AppImage ships Python 3.11
+          python-version: "3.11"
+      - name: Install test dependencies
+        run: python -m pip install pytest ezdxf
+      - name: Run pytest
+        run: python -m pytest -q
+
+  freecad:
+    runs-on: ubuntu-latest
+    env:
+      # Pin explicitly and bump deliberately: the official AppImage, as in
+      # FreeCAD-PushPull's CI.
+      FREECAD_VERSION: "1.1.4"
+    steps:
+      - uses: actions/checkout@v7
+
+      - name: Cache the extracted FreeCAD AppImage
+        id: cache-freecad
+        uses: actions/cache@v6
+        with:
+          path: squashfs-root
+          key: freecad-appimage-${{ env.FREECAD_VERSION }}-x86_64-py311
+
+      - name: Download, verify and extract the FreeCAD AppImage
+        if: steps.cache-freecad.outputs.cache-hit != 'true'
+        run: |
+          base="https://github.com/FreeCAD/FreeCAD/releases/download/${FREECAD_VERSION}"
+          name="FreeCAD_${FREECAD_VERSION}-Linux-x86_64-py311.AppImage"
+          curl -sfL -o "$name" "$base/$name"
+          curl -sfL -o "$name-SHA256.txt" "$base/$name-SHA256.txt"
+          sha256sum -c "$name-SHA256.txt"
+          chmod +x "$name"
+          # --appimage-extract needs no FUSE (GitHub runners have none set up)
+          ./"$name" --appimage-extract > /dev/null
+          rm "$name"
+
+      - name: Headless FreeCAD checks
+        run: |
+          # freecadcmd exits 0 even when the script raised, so each script
+          # prints its own marker and we grep for it.
+          status=0
+          for pair in \
+              freecad_headless_check:PAPERFOLD-FC-OK \
+              freecad_feature_check:PAPERFOLD-FEATURE-OK \
+              freecad_fold_check:PAPERFOLD-FOLD-OK \
+              freecad_styles_check:PAPERFOLD-STYLES-OK \
+              freecad_package_check:PAPERFOLD-PACKAGE-OK; do
+            script="${pair%%:*}"; marker="${pair##*:}"
+            echo "::group::$script"
+            out=$(./squashfs-root/usr/bin/freecadcmd "tests/$script.py" 2>&1 | tr '\r' '\n')
+            echo "$out"
+            echo "::endgroup::"
+            if ! grep -q "$marker" <<< "$out"; then
+              echo "::error::$script did not print $marker"
+              status=1
+            fi
+          done
+          exit $status
+
+      - name: GUI checks (Xvfb)
+        run: |
+          # Qt's offscreen platform has no GL context for view images, so
+          # the GUI scripts run on a virtual X server. They write their own
+          # logs (print goes to the Report view in GUI mode) and end with a
+          # marker; the process exit code means nothing.
+          command -v xvfb-run || { sudo apt-get update && sudo apt-get install -y xvfb; }
+          status=0
+          for pair in \
+              freecad_gui_screenshot:gui_screenshot:PAPERFOLD-GUI-OK \
+              freecad_gui_taskpanel:gui_taskpanel:PAPERFOLD-TASKPANEL-OK \
+              freecad_gui_fold:gui_fold:PAPERFOLD-GUIFOLD-OK \
+              freecad_gui_styles:gui_styles:PAPERFOLD-GUISTYLES-OK; do
+            script="${pair%%:*}"; rest="${pair#*:}"; logname="${rest%%:*}"; marker="${rest##*:}"
+            rm -f "renders/$logname.log"
+            QT_QPA_PLATFORM=xcb timeout 600 xvfb-run -a -s "-screen 0 1600x1200x24" \
+              ./squashfs-root/usr/bin/freecad "tests/$script.py" > /dev/null 2>&1 || true
+            echo "::group::$script"
+            cat "renders/$logname.log" 2>/dev/null || echo "(no log written)"
+            echo "::endgroup::"
+            if ! grep -q "$marker" "renders/$logname.log" 2>/dev/null; then
+              echo "::error::$script did not log $marker"
+              status=1
+            fi
+          done
+          exit $status
+
+      - name: Upload renders
+        if: always()
+        uses: actions/upload-artifact@v7
+        with:
+          name: renders
+          path: renders/
+          if-no-files-found: ignore
