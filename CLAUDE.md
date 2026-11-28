@@ -131,3 +131,15 @@ comparatively mechanical once the math is right.
   conventions.
 - Whether crease lines need to carry a mountain/valley direction
   attribute now or can be inferred later from fold-preview logic.
+
+## Status
+
+- 2026-11-28: milestone 1 done. `freecad/paperfold/core/` (pure Python):
+  `FlatPattern` data model (panels, cut/crease/perforation edges, creases
+  carry valley/mountain + angle + joined panels, edge roles map to FEFCO
+  CL/SC/CI/CO/PL, drawn viewed from inside as FEFCO does) and
+  `styles/fefco_0201.py`. Defaults: allowances T/T/2T (two converter
+  tables agree), joint gap 3 mm and flap gap rules from PMMI B155-TR2.1;
+  slot width, glue flap width and tab taper are unconfirmed parameters
+  (see README). Quick SVG preview in `core/svg.py`. 29 pytest tests pass.
+  Next: milestone 2 (FreeCAD Sketch output).

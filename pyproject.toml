@@ -1,0 +1,9 @@
+[project]
+name = "freecad.paperfold"
+version = "0.1.0.dev0"
+description = "Parametric FEFCO/ECMA packaging dielines for FreeCAD"
+requires-python = ">=3.10"
+
+[tool.pytest.ini_options]
+pythonpath = ["."]
+testpaths = ["tests"]
