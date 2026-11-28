@@ -376,3 +376,7 @@ topology (which panel carries which flap, which way the dust flap slants)
 comes from them.
 
 No dimensions or drawings were taken from pattern books.
+
+## Licence
+
+LGPL-2.1-or-later, matching FreeCAD. See `LICENSE`.
