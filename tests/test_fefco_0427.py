@@ -47,13 +47,15 @@ def test_double_end_walls(mailer):
 def test_all_creases_inward(mailer):
     creases = mailer.edges_of(LineType.CREASE)
     assert all(e.fold.value == "valley" and e.angle == 90 for e in creases)
-    assert mailer.counts() == {"cut": 58, "crease": 18, "perforation": 0}
+    assert mailer.counts() == {"cut": 60, "crease": 20, "perforation": 0}
+    plain = get_style("0427")(L, B, H, T, tuck_ears="no")
+    assert plain.counts() == {"cut": 58, "crease": 18, "perforation": 0}
 
 
 def test_without_lock_tabs():
     p = get_style("0427")(L, B, H, T, lock_tabs="no")
     assert len(p.cut_loops()) == 1
-    assert p.counts() == {"cut": 42, "crease": 16, "perforation": 0}
+    assert p.counts() == {"cut": 44, "crease": 18, "perforation": 0}
     assert check(p)["ok"]
 
 
@@ -70,8 +72,9 @@ def test_closes_to_inside_dimensions(dims):
     Li, Bi, Hi, t = dims
     # base on the blank: x across B, y along L, z up
     assert rep["inside"] == approx({"x": Bi, "y": Li, "z": Hi})
-    # lid side flaps sit one caliper inside each inner end panel
-    assert rep["clear"]["y"] == approx(Li - 2 * t)
+    # lid side flaps sit one caliper inside each inner end panel, the tuck
+    # ears one more
+    assert rep["clear"]["y"] == approx(Li - 4 * t)
     assert rep["interferences"] == []
     (tk,) = rep["tucks"]
     assert tk["wall"] == "front" and tk["side"] == "inside"
@@ -114,5 +117,38 @@ def test_rejects_bad_input():
 def test_blank_area_takes_the_slots_off(mailer):
     slots = 2 * (min(0.3 * (B + T), 40) + T) * 3 * T
     assert mailer.blank_area() == approx(abs(mailer.outline_area()) - slots)
-    # the panels tile the blank (arcs sampled in the tuck polygon)
+    # the panels tile the blank (arcs sampled in the tuck ear polygons)
     assert sum(p.area for p in mailer.panels) == approx(mailer.blank_area(), rel=1e-4)
+
+
+def test_tuck_ears_follow_the_drawing(mailer):
+    """FEFCO p. 44: the tuck column runs past the end creases with rounded
+    ears, so tuck and ears read as one near semicircular end."""
+    tuck = mailer.panel("tuck")
+    e1, e2 = mailer.panel("tuck_ear_end_1"), mailer.panel("tuck_ear_end_2")
+    depth = (H + T - 2 * T) - T  # tuck length less the clearance under the lid
+    for e in (e1, e2):
+        assert e.width == approx(depth) and e.height == approx(depth)
+        # a quarter circle of radius = depth (arc sampled)
+        assert e.area == approx(3.14159265 * depth ** 2 / 4, rel=2e-3)
+        assert e.metadata["parent"] == "tuck" and e.metadata["fold_layer"] == -1.0
+    assert e1.bbox[3] == approx(tuck.bbox[1]) and e2.bbox[1] == approx(tuck.bbox[3])
+    arcs = [e for e in mailer.edges if e.is_arc]
+    assert len(arcs) == 2 and all(e.radius == approx(depth) for e in arcs)
+
+
+def test_tuck_ears_fold_inside_the_lid_flaps():
+    rep = check(get_style("0427")(L, B, H, T))
+    assert rep["ok"] and rep["interferences"] == []
+    p = get_style("0427")(L, B, H, T)
+    p.panel("tuck_ear_end_1").metadata["fold_layer"] = 0.0  # into the lid flap
+    bad, _ = split_interferences(check(p))
+    assert frozenset(("tuck_ear_end_1", "lid_flap_end_1")) in {frozenset(r[:2]) for r in bad}
+
+
+@pytest.mark.parametrize("kw", [{"tuck_ear_radius": 0.0}, {"tuck_ear_length": 50.0},
+                                {"tuck_ear_radius": 30.0}])
+def test_tuck_ear_options(kw):
+    p = get_style("0427")(L, B, H, T, **kw)
+    assert check(p)["ok"]
+    assert sum(q.area for q in p.panels) == approx(p.blank_area(), rel=1e-3)

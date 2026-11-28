@@ -84,6 +84,9 @@ def generate(
     lid_flap_taper: float | None = None,
     tuck_length: float | None = None,
     tuck_corner_radius: float | None = None,
+    tuck_ears: str = "yes",
+    tuck_ear_length: float | None = None,
+    tuck_ear_radius: float | None = None,
     lock_tabs: str = "yes",
     lock_tab_width: float | None = None,
     arc_segments: int = 16,
@@ -106,7 +109,15 @@ def generate(
         Depth of the lid's side flaps and how far each side is cut back at
         the tip.
     tuck_length, tuck_corner_radius
-        Depth of the lid's front tuck flap and the radius of its corners.
+        Depth of the lid's front tuck flap and the radius of its corners
+        (the corner radius is used only without tuck ears).
+    tuck_ears, tuck_ear_length, tuck_ear_radius
+        ``"yes"`` (as FEFCO draws it): the tuck has an ear at each end,
+        hinged on the end crease line, which folds in along the end wall;
+        how far it reaches along B and the radius of its far lower corner
+        (equal to the reach and the ear's depth, the default, it is a
+        quarter circle, so tuck and ears together read as the near
+        semicircular end of the drawing).
     lock_tabs
         ``"yes"``: inner end panels end in a locking tab that goes into a
         slot in the base; ``"no"``: plain inner panels, no slots.
@@ -119,6 +130,8 @@ def generate(
     _slotted.check_dims(length=L, width=W, height=H, board_thickness=T)
     if lock_tabs not in ("yes", "no"):
         raise ValueError("lock_tabs must be 'yes' or 'no'")
+    if tuck_ears not in ("yes", "no"):
+        raise ValueError("tuck_ears must be 'yes' or 'no'")
 
     def pick(v, default):
         return default if v is None else float(v)
@@ -132,6 +145,11 @@ def generate(
     d = pick(lid_flap_taper, 0.35 * Fl)
     Tl = pick(tuck_length, Hp - 2 * T)
     r = pick(tuck_corner_radius, 0.6 * Tl)
+    ears = tuck_ears == "yes"
+    g = T  # tuck ear clearance under the lid
+    Ed = Tl - g  # ear depth along the hinge
+    Er = pick(tuck_ear_length, min(Ed, Bp - 3 * T))
+    Rr = pick(tuck_ear_radius, min(Er, Ed))
     wt = pick(lock_tab_width, min(0.3 * Bp, 40.0))
     tabs = lock_tabs == "yes"
 
@@ -159,6 +177,8 @@ def generate(
         ("lid_flap_taper", 0 <= d < (fb - fa) / 2),
         ("tuck_length", 0 < Tl < Hp - T / 2),
         ("tuck_corner_radius", 0 <= r <= Tl and 2 * r <= ty1 - ty0),
+        ("tuck_ear_length", not ears or 0 < Er <= Bp - 2 * T),
+        ("tuck_ear_radius", not ears or (Ed > 0 and 0 <= Rr <= min(Er, Ed) + 1e-9)),
         ("lock_tab_width", not tabs or 0 < wt and sx1 - sx0 < Bp - 2 * c),
         ("length", ty1 - ty0 > 0 and Lp > 2 * Ds + T),
         ("arc_segments", arc_segments >= 1),
@@ -195,7 +215,19 @@ def generate(
                          "fold_stage": "lid"}))
     crease((xR1, 0.0), (xR1, Lp), EdgeRole.FLAP_CREASE, "rear", "lid")
     tuck_path = []  # (start, end, centre) from (xL1, ty0) round to (xL1, ty1)
-    if r > 0:
+    if ears:
+        xe, R = xL1 + g, Rr
+        lo, hi = ty0 - Er, ty1 + Er
+        tuck_path = [((xL1, ty0), (xe, ty0), None), ((xe, ty0), (xe, lo), None),
+                     ((xe, lo), (xT1 - R, lo), None),
+                     ((xT1 - R, lo), (xT1, lo + R), (xT1 - R, lo + R)),
+                     ((xT1, lo + R), (xT1, hi - R), None),
+                     ((xT1, hi - R), (xT1 - R, hi), (xT1 - R, hi - R)),
+                     ((xT1 - R, hi), (xe, hi), None), ((xe, hi), (xe, ty1), None),
+                     ((xe, ty1), (xL1, ty1), None)]
+        tuck_path = [seg for seg in tuck_path if abs(seg[0][0] - seg[1][0]) > 1e-9
+                     or abs(seg[0][1] - seg[1][1]) > 1e-9]
+    elif r > 0:
         tuck_path = [((xL1, ty0), (xT1 - r, ty0), None),
                      ((xT1 - r, ty0), (xT1, ty0 + r), (xT1 - r, ty0 + r)),
                      ((xT1, ty0 + r), (xT1, ty1 - r), None),
@@ -204,15 +236,43 @@ def generate(
     else:
         tuck_path = [((xL1, ty0), (xT1, ty0), None), ((xT1, ty0), (xT1, ty1), None),
                      ((xT1, ty1), (xL1, ty1), None)]
-    tuck_poly = [(xL1, ty0)]
-    for p, q, cen in tuck_path:
-        tuck_poly.extend(arc_points(cen, p, q, False, arc_segments) if cen else [q])
-    tuck_poly.pop()  # last point is (xL1, ty1), keep it once
-    tuck_poly.append((xL1, ty1))
+    if ears:
+        tuck_poly = rect(xL1, ty0, xT1, ty1)
+    else:
+        tuck_poly = [(xL1, ty0)]
+        for p, q, cen in tuck_path:
+            tuck_poly.extend(arc_points(cen, p, q, False, arc_segments) if cen else [q])
+        tuck_poly.pop()  # last point is (xL1, ty1), keep it once
+        tuck_poly.append((xL1, ty1))
     panels.append(Panel("tuck", PanelKind.FLAP, tuck_poly,
                         {"role": "tuck", "closure": "lid", "parent": "lid",
                          "fold_stage": "lid_flaps"}))
     crease((xL1, ty1), (xL1, ty0), EdgeRole.FLAP_CREASE, "lid", "tuck")
+    if ears:
+        # each ear, counter-clockwise; the arcs as in the tuck path
+        for end, yc in (("end_1", ty0), ("end_2", ty1)):
+            if end == "end_1":
+                pts = [(xe, lo), (xT1 - R, lo)]
+                pts += arc_points((xT1 - R, lo + R), (xT1 - R, lo), (xT1, lo + R), False,
+                                  arc_segments) if R > 0 else []
+                pts += [(xT1, yc), (xe, yc)]
+            else:
+                pts = [(xe, yc), (xT1, yc), (xT1, hi - R)]
+                pts += arc_points((xT1 - R, hi - R), (xT1, hi - R), (xT1 - R, hi), False,
+                                  arc_segments) if R > 0 else []
+                pts += [(xe, hi)]
+            poly = []
+            for pt in pts:
+                if not poly or abs(pt[0] - poly[-1][0]) > 1e-9 or abs(pt[1] - poly[-1][1]) > 1e-9:
+                    poly.append(pt)
+            if abs(poly[0][0] - poly[-1][0]) < 1e-9 and abs(poly[0][1] - poly[-1][1]) < 1e-9:
+                poly.pop()
+            nm = f"tuck_ear_{end}"
+            panels.append(Panel(nm, PanelKind.FLAP, poly,
+                                {"role": "tuck_ear", "closure": "lid", "parent": "tuck",
+                                 "fold_layer": -1.0, "fold_stage": "lid_flaps"}))
+            a, b = ((xe, yc), (xT1, yc)) if end == "end_2" else ((xT1, yc), (xe, yc))
+            crease(a, b, EdgeRole.FLAP_CREASE, "tuck", nm)
 
     # Per end: ears, double end wall, lid side flap ------------------------------
     for end, y0, s in (("end_1", 0.0, -1.0), ("end_2", Lp, 1.0)):
@@ -319,7 +379,9 @@ def generate(
         "end_wall": {"outer": He, "rim": 2 * T, "inner": Hi, "slot_depth": Ds,
                      "lock_tab_length": Tt},
         "lid": {"depth": Ld, "flap_length": Fl, "flap_taper": d,
-                "tuck_length": Tl, "tuck_corner_radius": r},
+                "tuck_length": Tl, "tuck_corner_radius": r,
+                "tuck_ears": ears, "tuck_ear_length": Er if ears else 0.0,
+                "tuck_ear_radius": Rr if ears else 0.0},
         "unconfirmed": ["ear_length", "lid_flap_length", "lid_flap_taper",
                         "tuck_length", "tuck_corner_radius", "lock_tab_width"],
         "params": {
@@ -331,6 +393,9 @@ def generate(
             "lid_flap_taper": d,
             "tuck_length": Tl,
             "tuck_corner_radius": r,
+            "tuck_ears": tuck_ears,
+            "tuck_ear_length": Er,
+            "tuck_ear_radius": Rr,
             "lock_tabs": lock_tabs,
             "lock_tab_width": wt,
             "arc_segments": int(arc_segments),
@@ -370,6 +435,18 @@ SCHEMA = StyleSchema(
         Param("tuck_corner_radius", "Tuck corner radius",
               tooltip="Radius of the tuck flap's two corners",
               auto="0.6 x tuck length", unconfirmed=True),
+        Param("tuck_ears", "Tuck ears", kind="choice", default="yes",
+              choices=("yes", "no"),
+              tooltip="The tuck has an ear at each end that folds in along the "
+                      "end wall, as FEFCO draws it (no: a plain tuck with "
+                      "rounded corners)"),
+        Param("tuck_ear_length", "Tuck ear reach",
+              tooltip="How far each tuck ear reaches along B from the front",
+              auto="tuck length - T, at most B - 2T", unconfirmed=True),
+        Param("tuck_ear_radius", "Tuck ear radius",
+              tooltip="Radius of the tuck ear's far lower corner; equal to the "
+                      "reach and the ear depth it is a quarter circle",
+              auto="min(reach, tuck length - T)", unconfirmed=True),
         Param("lock_tabs", "Locking tabs", kind="choice", default="yes",
               choices=("yes", "no"),
               tooltip="Inner end panels lock into slots in the base"),

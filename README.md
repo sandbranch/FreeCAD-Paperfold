@@ -441,7 +441,7 @@ mountains.
 | FEFCO 0320 | Full telescope half slotted box | p. 36 | lid lands over the body, inside exact |
 | FEFCO 0409 | Wrap-around blank with front panel end flaps | p. 41 | inside exact, front flap glued outside, no interference |
 | FEFCO 0410 | Wrap-around blank | p. 41 | inside exact, front flap glued outside, no interference |
-| FEFCO 0427 | Folder with double end walls (mailer) | p. 44 | inside exact, no interference at all |
+| FEFCO 0427 | Folder with double end walls (mailer) | p. 44 | inside exact, tuck ears inside the lid flaps, no interference at all |
 | FEFCO 0711 | Crash-lock bottom case | p. 61 | inside exact; the L flaps' interlock is an expected overlap |
 | ECMA A20.20.01.01 | Straight tuck end | ECMA code p. 24, coding p. 17 | both tucks land in panel 3 |
 | ECMA A20.20.03.01 | Reverse tuck end | ECMA code pp. 6 to 8, 17, 25 | tucks land in panels 3 and 1 |
@@ -498,6 +498,18 @@ panel H - 1.5T plus a T long tab; slot 3T deep and T wider than the tab.
 Unconfirmed: ear length (B/2 - T), lid flap length (0.5 H) and taper,
 tuck length (H - 2T, FEFCO draws it nearly full depth) and corner radius,
 locking tab width (min(0.3 B, 40)). `lock_tabs="no"` drops tabs and slots.
+Tuck ears (`tuck_ears="yes"`, the default): on p. 44 the tuck column runs
+past the lid's end creases, which continue across it as creases, with a
+rounded part beyond each one; so the tuck carries an ear at each end that
+folds in along the end wall, and tuck plus ears read as the drawing's near
+semicircular end. Each ear starts T under the lid crease (clears the lid),
+reaches `tuck_ear_length` along B (default the ear's depth, at most
+B - 2T) and has its far lower corner rounded with `tuck_ear_radius`
+(default the reach: a quarter circle). Folded, the ears lie one caliper
+inside the lid side flaps (`fold_layer` -1, layer -4 from the outer end
+panel), so the clear length near the front top is L - 4T; the negative
+control (ear on the lid flaps' layer) shows the interference.
+`tuck_ears="no"` gives the plain rounded tuck (`tuck_corner_radius`).
 
 **A20.20.01.01**: the reverse tuck generator with the bottom closure on
 panel 1 (former code A2320); same clearances and unconfirmed parameters.

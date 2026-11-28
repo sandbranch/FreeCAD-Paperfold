@@ -490,3 +490,15 @@ comparatively mechanical once the math is right.
   ECMA style, static make_box); all 5 headless and 4 GUI markers OK
   (taskpanel test now expects 6 new objects and 5 claimed children);
   GUI image of a 0201 with the grey FD arrow looked at.
+- 2026-11-28: piece 4 (0427 tuck). Rereading p. 44 zoomed: the lid's end
+  creases continue across the tuck column as dashed lines, and the column
+  runs past them with a rounded outline; that is a tuck with an ear at
+  each end (hinged on the end crease), not a tuck with semicircular
+  corners. Implemented `tuck_ears` (default "yes"), `tuck_ear_length`
+  (default ear depth = tuck length - T, capped B - 2T), `tuck_ear_radius`
+  (default the reach: quarter circle, exact arcs in the outline); ears
+  start T below the lid crease; `fold_layer` -1 relative to their hinge,
+  i.e. inside the lid side flaps. `tuck_ears="no"` keeps the old rounded
+  tuck (counts 58/18 unchanged). Tests: 296 pytest (ear geometry, quarter
+  circle area, negative control, options), PAPERFOLD-STYLES-OK, GUI render
+  of the 0427 folding looked at.
