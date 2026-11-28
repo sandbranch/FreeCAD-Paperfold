@@ -38,6 +38,17 @@ def pattern(i):
     return get_style(code)(*dims, **kw)
 
 
+def mixed():
+    """A 0201 blank with its joint crease flipped to mountain, so it has
+    both valley and mountain creases (no real style does yet)."""
+    import dataclasses
+
+    pat = pattern(0)
+    edges = [dataclasses.replace(e, fold=Fold.MOUNTAIN)
+             if e.panels and e.panels[0] == "glue_tab" else e for e in pat.edges]
+    return dataclasses.replace(pat, edges=edges)
+
+
 def expected_counts(pat, layers=DEFAULT_LAYERS):
     return Counter((("ARC" if e.is_arc else "LINE"), layers[line_key(e)]) for e in pat.edges)
 
@@ -93,7 +104,7 @@ def test_dxf_origin_blank_starts_at_zero():
 
 
 def test_layer_presets_and_overrides():
-    pat = pattern(1)  # has valley and mountain creases
+    pat = mixed()  # has valley and mountain creases
     simple = Counter(e["layer"] for e in read_dxf_entities(to_dxf(pat, layers="simple")))
     assert set(simple) == {"CUT", "CREASE"}
     own = to_dxf(pat, layers={"cut": "KNIFE"})
@@ -108,7 +119,7 @@ def test_layer_presets_and_overrides():
 
 
 def test_mirroring_to_the_other_face():
-    pat = pattern(1)
+    pat = mixed()
     out = as_viewed_from(pat, "outside")
     assert out.metadata["viewed_from"] == "outside"
     assert as_viewed_from(pat, "inside") is pat

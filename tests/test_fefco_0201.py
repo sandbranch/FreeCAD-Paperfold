@@ -100,11 +100,15 @@ def test_glue_tab(rsc):
     assert crease.length == approx(H + 2 * T)
 
 
-def test_outside_joint_is_mountain():
+def test_outside_joint_still_folds_inward():
+    # An outside tab turns round the outer corner of the case, the same
+    # way as the walls; a mountain crease would fold it away from the case
+    # (found with the fold preview, milestone 6).
     p = fefco_0201.generate(L, W, H, T, joint_side="outside")
     (crease,) = [e for e in p.edges if e.role is EdgeRole.JOINT_CREASE]
-    assert crease.fold is Fold.MOUNTAIN
-    assert crease.fefco_code() == "CO"
+    assert crease.fold is Fold.VALLEY
+    assert crease.fefco_code() == "CI"
+    assert p.panel("glue_tab").metadata["side"] == "outside"
 
 
 # Outline ----------------------------------------------------------------------

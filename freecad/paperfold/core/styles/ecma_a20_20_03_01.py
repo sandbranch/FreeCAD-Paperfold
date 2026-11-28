@@ -31,9 +31,15 @@ First-principles defaults (geometry, not quoted figures)
       because ECMA dimensions are already crease-centre values. With
       ``dimensions="inside"`` one caliper T is added to each (a wall's mid
       plane sits T/2 outside its inner face, on both sides).
-    * ``dust_flap_clearance`` = T: a dust flap folded between panels 1 and
-      3 spans their mid-planes less one caliper (Bp - T), and must leave T
-      for the tuck flap lying inside panel 3, so its hinge is Bp - 2T long.
+    * ``dust_flap_clearance`` = T: relief at the dust flap hinge's plain
+      end. Hinges sit on the walls' mid-planes, so a dust flap starting T
+      from the corner crease clears the wall's inner face by T/2.
+    * ``dust_flap_tuck_clearance`` = dust_flap_clearance + T: relief at the
+      end facing the panel the tuck slides down. The tuck lies one caliper
+      inside that panel, so this end needs one caliper more to clear the
+      tuck by the same T/2. (Until milestone 6 both ends had T, which the
+      fold preview showed puts the dust flap's root T/2 into the tuck; the
+      dust flap hinge is now Bp - 3T long.)
     * ``tuck_side_clearance`` = T, by the same argument across A.
     * ``lid_depth`` = Bp - T: the lid hinges on panel 1's mid-plane and its
       tuck flap must lie one caliper inside panel 3.
@@ -94,6 +100,7 @@ def generate(
     tuck_side_clearance: float | None = None,
     dust_flap_length: float | None = None,
     dust_flap_clearance: float | None = None,
+    dust_flap_tuck_clearance: float | None = None,
     dust_flap_taper: float | None = None,
     glue_flap_width: float | None = None,
     glue_flap_taper: float | None = None,
@@ -121,9 +128,10 @@ def generate(
     tuck_length, tuck_corner_radius, tuck_side_clearance
         Tuck flap depth, the radius of its two free corners, and how much
         narrower than the lid it is on each side.
-    dust_flap_length, dust_flap_clearance, dust_flap_taper
-        Dust (side) flap depth, the relief left at each end of its hinge,
-        and how far its slanted edge is set back at the tip.
+    dust_flap_length, dust_flap_clearance, dust_flap_tuck_clearance, dust_flap_taper
+        Dust (side) flap depth, the relief left at the plain end of its
+        hinge and at the end facing the tuck flap, and how far its slanted
+        (tuck side) edge is set back at the tip.
     glue_flap_width, glue_flap_taper
         Glue flap width, and how far each end of its free edge is cut back.
     joint_gap
@@ -155,6 +163,7 @@ def generate(
     r = pick(tuck_corner_radius, 0.4 * Tl)
     ct = pick(tuck_side_clearance, T)
     c = pick(dust_flap_clearance, T)
+    cu = pick(dust_flap_tuck_clearance, c + T)
     Dl = pick(dust_flap_length, min(0.5 * (Ap - T) - T, Bp))
     G = pick(glue_flap_width, min(15.0, 0.5 * Bp))
     tg = pick(glue_flap_taper, 0.3 * G)
@@ -167,6 +176,7 @@ def generate(
         ("tuck_side_clearance", 0 <= ct and Ap - 2 * ct > 0),
         ("tuck_corner_radius", 0 <= r <= Tl and 2 * r <= Ap - 2 * ct),
         ("dust_flap_clearance", 0 <= c and Bp - 2 * c > 0),
+        ("dust_flap_tuck_clearance", 0 <= cu and Bp - c - cu > 0),
         ("dust_flap_length", 0 < Dl and 2 * Dl <= Ap - T + 1e-9),
         ("glue_flap_width", G > 0),
         ("glue_flap_taper", 0 <= tg < Hp / 2),
@@ -179,10 +189,19 @@ def generate(
 
     x0, x1, x2, x3 = 0.0, Ap, Ap + Bp, 2 * Ap + Bp
     x4 = 2 * Ap + 2 * Bp - jg
-    # right end of panel 4's dust flap hinges: flush with the free edge
-    # unless the clearance asks for more than the joint gap gives
-    r4 = x4 if jg - c >= -1e-9 else x4 + jg - c
-    dust_w = {2: (x2 - c) - (x1 + c), 4: r4 - (x3 + c)}
+    # Right end of panel 4's dust flap hinges: flush with the free edge
+    # unless the clearance asks for more than the joint gap gives. The tuck
+    # lands on panel 3 at the top and on panel 1 at the bottom, so the
+    # tuck side relief cu is at x2 / x3 on top and at x1 / the seam below.
+    def free_end(clear):
+        return x4 if jg - clear >= -1e-9 else x4 + jg - clear
+
+    r4t, r4b = free_end(c), free_end(cu)
+    spans = {
+        "panel_2_top": (x1 + c, x2 - cu), "panel_4_top": (x3 + cu, r4t),
+        "panel_2_bottom": (x1 + cu, x2 - c), "panel_4_bottom": (x3 + c, r4b),
+    }
+    dust_w = {k: b - a for k, (a, b) in spans.items()}
     if min(dust_w.values()) <= 0:
         raise ValueError("dust flap clearance leaves no dust flap")
     d = pick(dust_flap_taper, 0.25 * min(dust_w.values()))
@@ -252,10 +271,10 @@ def generate(
 
     # The slanted edge faces the panel the tuck flap slides down: panel 3 at
     # the top, panel 1 at the bottom.
-    dust("top", "panel_2", x1 + c, x2 - c, Hp, +1, taper_left=False)
-    dust("top", "panel_4", x3 + c, r4, Hp, +1, taper_left=True)
-    dust("bottom", "panel_2", x1 + c, x2 - c, 0.0, -1, taper_left=True)
-    dust("bottom", "panel_4", x3 + c, r4, 0.0, -1, taper_left=False)
+    dust("top", "panel_2", *spans["panel_2_top"], Hp, +1, taper_left=False)
+    dust("top", "panel_4", *spans["panel_4_top"], Hp, +1, taper_left=True)
+    dust("bottom", "panel_2", *spans["panel_2_bottom"], 0.0, -1, taper_left=True)
+    dust("bottom", "panel_4", *spans["panel_4_bottom"], 0.0, -1, taper_left=False)
 
     # Outline, counter-clockwise from panel 1's bottom left corner. Each entry
     # is (point, tag) where tag describes the segment leaving the point:
@@ -272,17 +291,18 @@ def generate(
         for p, q, cen in path[1:]:
             ring.append((p, (cen, False) if cen else None))
 
-    go((x0, yb), (x1, yb), (x1, 0.0), (x1 + c, 0.0), (x1 + c + d, -Dl),
+    go((x0, yb), (x1, yb), (x1, 0.0), (x1 + cu, 0.0), (x1 + cu + d, -Dl),
        (x2 - c, -Dl), (x2 - c, 0.0), (x2, 0.0), (x2, yb), (x2, yb - Ld))
     go_path((x2 + ct, yb - Ld), bot_path)
     go((x3 - ct, yb - Ld), (x3, yb - Ld), (x3, yb), (x3, 0.0), (x3 + c, 0.0),
-       (x3 + c, -Dl), (r4 - d, -Dl), (r4, 0.0))
-    if r4 < x4:
-        go((x4, 0.0), (x4, Hp), (r4, Hp))
-    else:
-        go((x4, Hp))
-    go((r4, Hp + Dl), (x3 + c + d, Hp + Dl), (x3 + c, Hp), (x3, Hp), (x3, yt),
-       (x2, yt), (x2, Hp), (x2 - c, Hp), (x2 - c - d, Hp + Dl), (x1 + c, Hp + Dl),
+       (x3 + c, -Dl), (r4b - d, -Dl), (r4b, 0.0))
+    if r4b < x4:
+        go((x4, 0.0))
+    go((x4, Hp))
+    if r4t < x4:
+        go((r4t, Hp))
+    go((r4t, Hp + Dl), (x3 + cu + d, Hp + Dl), (x3 + cu, Hp), (x3, Hp), (x3, yt),
+       (x2, yt), (x2, Hp), (x2 - cu, Hp), (x2 - cu - d, Hp + Dl), (x1 + c, Hp + Dl),
        (x1 + c, Hp), (x1, Hp), (x1, yt + Ld))
     go_path((x1 - ct, yt + Ld), _reverse_path(top_path))
     go((x0 + ct, yt + Ld), (x0, yt + Ld), (x0, Hp), (-G, Hp - tg), (-G, tg), (0.0, 0.0))
@@ -310,7 +330,7 @@ def generate(
         "crease_to_crease": {"A": Ap, "B": Bp, "H": Hp},
         "lid": {"crease_offset": o, "depth": Ld},
         "tuck": {"length": Tl, "corner_radius": r, "side_clearance": ct},
-        "dust_flap": {"length": Dl, "clearance": c, "taper": d},
+        "dust_flap": {"length": Dl, "clearance": c, "tuck_clearance": cu, "taper": d},
         "joint": {
             "type": "glued",
             "panel": "panel_1",
@@ -336,6 +356,7 @@ def generate(
             "tuck_side_clearance": ct,
             "dust_flap_length": Dl,
             "dust_flap_clearance": c,
+            "dust_flap_tuck_clearance": cu,
             "dust_flap_taper": d,
             "glue_flap_width": G,
             "glue_flap_taper": tg,
@@ -418,7 +439,11 @@ SCHEMA = StyleSchema(
               tooltip="Depth of the dust (side) flaps",
               auto="min((A - T)/2 - T, B)", unconfirmed=True),
         Param("dust_flap_clearance", "Dust flap clearance",
-              tooltip="Relief at each end of the dust flap hinge", auto="T"),
+              tooltip="Relief at the plain end of the dust flap hinge", auto="T"),
+        Param("dust_flap_tuck_clearance", "Dust flap tuck clearance",
+              tooltip="Relief at the end of the dust flap hinge facing the "
+                      "tuck flap, which lies one caliper inside that wall",
+              auto="dust flap clearance + T"),
         Param("dust_flap_taper", "Dust flap taper",
               tooltip="How far the dust flap's slanted edge is set back at the tip",
               auto="0.25 x hinge length", unconfirmed=True),

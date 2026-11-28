@@ -98,15 +98,23 @@ def test_lid_geometry(box):
 
 
 def test_dust_flaps_fit_between_walls(box):
-    for name in ("panel_2_dust_top", "panel_2_dust_bottom"):
+    # T relief at the plain end, 2T at the end facing the tuck (which lies
+    # one caliper inside that wall), so the hinge is B - 3T
+    x1 = box.panel("panel_2").bbox[0]
+    for name, left in (("panel_2_dust_top", T), ("panel_2_dust_bottom", 2 * T)):
         f = box.panel(name)
-        assert f.width == approx(B - 2 * T)
+        assert f.width == approx(B - 3 * T)
+        assert f.bbox[0] - x1 == approx(left)
         # two dust flaps from opposite walls must not meet across A
         assert 2 * f.height <= A - T + 1e-9
+    free = box.panel("panel_4").bbox[2]
     f4 = box.panel("panel_4_dust_top")
     x0, _, x1, _ = f4.bbox
-    assert x1 == approx(box.panel("panel_4").bbox[2])  # flush with free edge
-    assert x1 - x0 == approx(B - 2 * T)  # same span once the joint gap closes
+    assert x1 == approx(free)  # flush with free edge: plain end, joint gap T
+    assert x1 - x0 == approx(B - 3 * T)  # same span once the joint gap closes
+    b4 = box.panel("panel_4_dust_bottom")
+    assert b4.bbox[2] == approx(free - T)  # tuck end: 2T from panel 1's crease
+    assert b4.width == approx(B - 3 * T)
 
 
 def test_dust_taper_faces_tuck_panel(box):
@@ -193,7 +201,9 @@ def test_creases_fold_inward_viewed_from_outside(box):
 
 def test_counts(box):
     c = box.counts()
-    assert c == {"cut": 45, "crease": 12, "perforation": 0}
+    # 46: panel 4's bottom dust flap stops short of the free edge (its tuck
+    # side relief 2T exceeds the joint gap T), adding one step
+    assert c == {"cut": 46, "crease": 12, "perforation": 0}
     assert {e.ecma_code() for e in box.edges_of(LineType.CUT)} == {"CL"}
 
 

@@ -405,8 +405,12 @@ def make_parametric_box(style: str = "0201", length: float = 300.0,
 
 
 def remove_box(box) -> None:
-    """Delete a Box and its line sketches."""
+    """Delete a Box, its line sketches and any fold previews of it."""
+    from .preview import previews_of
+
     doc = box.Document
+    for pv in previews_of(box):
+        doc.removeObject(pv.Name)
     for sk in line_sketches(box):
         doc.removeObject(sk.Name)
     doc.removeObject(box.Name)

@@ -110,10 +110,68 @@ class ExportDieline:
         App.Console.PrintMessage(f"PaperFold: exported {obj.Label} to {path}\n")
 
 
+def _selected_box():
+    """The Box behind the selection (a Box, one of its sketches or a fold
+    preview), and the preview if one was selected."""
+    from ..fc.feature import is_box
+    from ..fc.preview import is_preview
+
+    for obj in Gui.Selection.getSelection():
+        if is_preview(obj):
+            return obj.Box, obj
+        if is_box(obj):
+            return obj, None
+        if is_box(getattr(obj, "Box", None)):
+            return obj.Box, None
+    return None, None
+
+
+class FoldPreview:
+    def GetResources(self):
+        return {
+            "Pixmap": icon("PaperFold_Fold"),
+            "MenuText": "Fold preview",
+            "ToolTip": "Fold the selected box into 3D with a slider, and check "
+                       "the closed box for interference and gaps",
+        }
+
+    def IsActive(self):
+        return not Gui.Control.activeDialog() and _selected_box()[0] is not None
+
+    def Activated(self):
+        global last_panel
+        from ..fc.feature import line_sketches
+        from ..fc.preview import make_fold_preview, previews_of
+        from .fold_panel import FoldTaskPanel
+
+        box, preview = _selected_box()
+        if box is None:
+            return
+        preview = preview or next(iter(previews_of(box)), None)
+        if preview is not None:
+            Gui.ActiveDocument.setEdit(preview.Name, 0)
+            return
+        doc = box.Document
+        doc.openTransaction("New fold preview")
+        preview = make_fold_preview(box, 1.0)
+        # the flat blank would sit inside the folded box; hide it while the
+        # preview is shown (Cancel shows it again)
+        hidden = [o for o in [box, *line_sketches(box)] if o.ViewObject.Visibility]
+        for o in hidden:
+            o.ViewObject.Visibility = False
+        last_panel = FoldTaskPanel(preview, new=True, hidden=hidden)
+        Gui.Control.showDialog(last_panel)
+        view = Gui.ActiveDocument.ActiveView
+        view.viewIsometric()
+        view.fitAll()
+
+
 def register() -> None:
     Gui.addCommand("PaperFold_NewBox", NewBox())
     Gui.addCommand("PaperFold_EditBox", EditBox())
     Gui.addCommand("PaperFold_ExportDieline", ExportDieline())
+    Gui.addCommand("PaperFold_FoldPreview", FoldPreview())
 
 
-COMMANDS = ["PaperFold_NewBox", "PaperFold_EditBox", "PaperFold_ExportDieline"]
+COMMANDS = ["PaperFold_NewBox", "PaperFold_EditBox", "PaperFold_FoldPreview",
+            "PaperFold_ExportDieline"]

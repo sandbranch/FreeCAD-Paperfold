@@ -108,8 +108,13 @@ def generate(
         ``"length"`` or ``"width"``: which panel type carries the glue tab
         (FEFCO allows either).
     joint_side
-        ``"inside"`` or ``"outside"``: whether the tab folds to the inside
-        of the case (valley, viewed from inside) or the outside (mountain).
+        ``"inside"`` or ``"outside"``: whether the tab lies against the
+        inside or the outside face of the panel it is glued to. Either way
+        its crease bends the same way as the wall creases, inward (a valley
+        viewed from inside): an outside tab turns round the outer corner,
+        an inside one round the inner corner, both by +90 degrees. (Until
+        milestone 6 an outside tab was drawn as a mountain crease; the fold
+        preview showed that folds the tab away from the case.)
     """
     L, W, H, T = (float(v) for v in (length, width, height, board_thickness))
     for name, v in (("length", L), ("width", W), ("height", H), ("board_thickness", T)):
@@ -171,7 +176,7 @@ def generate(
     panels: list[Panel] = []
     edges: list[Edge] = []
 
-    tab_fold = Fold.VALLEY if joint_side == "inside" else Fold.MOUNTAIN
+    tab_fold = Fold.VALLEY  # inward for both sides, see joint_side above
     panels.append(
         Panel(
             "glue_tab",

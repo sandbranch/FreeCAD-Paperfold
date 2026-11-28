@@ -240,3 +240,65 @@ comparatively mechanical once the math is right.
   panel; the properties themselves take expressions).
   Next: milestone 6 (3D fold preview); the Box's face and the creases'
   `panels`/`angle` are the inputs.
+- 2026-11-28: milestone 6 done (3D fold preview, structural check).
+  Core `core/fold.py` (pure Python): crease graph -> BFS spanning tree
+  from a base panel (first wall); loop creases are checked for agreement
+  once folded (`conflicts` issue), unknown/unreached panels reported. Each
+  crease turns its child by fraction x angle about the crease line; valley
+  lifts towards the drawn face, mountain away, so FEFCO (inside, valleys)
+  and ECMA (outside, mountains) both fold inward. `Rigid` transforms,
+  composed down the tree. Thickness: creases hinge the mid-planes (what
+  both dimension conventions assume); slabs offset by `layer x T` towards
+  the outside at the folded state (FEFCO inner flaps -1/2, outer +1/2 from
+  the 2T depth allowance; joint tab -1 inside / +1 outside; rest 0;
+  `metadata["fold_layer"]` overrides). Stages: body, joint, minor, tuck,
+  major, equal shares of the fraction (`fold_stage` overrides,
+  `sequential=False` folds all at once). `check()` at fraction 1:
+  interference between slabs not joined by a crease (convex prism
+  clipping, non-convex panels ear-clipped; agrees with OCCT), inside
+  dimensions, joint gap/overlap, facing flap gaps, tuck landing and dust
+  flap clearance; `format_report()`.
+  FreeCAD: `fc/preview.py` FoldPreview (`Part::FeaturePython`, Box link,
+  Fraction 0..1 constraint, Sequential, BasePanel, Check; Report,
+  InterferenceVolume, Interferences read only). Compound of one solid per
+  panel, transforms baked (`transformShape(m, True)` on a copy, and
+  `baked()`), Placement bound by expression to the Box. OCCT `common`
+  check runs in execute only at Fraction 1. Created by
+  `make_fold_preview()` / the "Fold preview" command, never in recompute.
+  `gui/fold_panel.py` slider (0..100, 30 ms debounce), Sequential box,
+  report; Cancel restores (or removes a new preview and re-shows the
+  Box and sketches the command hid). View provider colours faces by panel
+  kind (ShapeAppearance per face). `remove_box` and Box onDelete remove
+  previews.
+  Measured: 0201 300x200x150 T4: inside 300 x 150 x 200 exact, joint gap
+  3.00 / overlap 29.00, outer flaps meet (gap = flap_gap), interference
+  only joint tab vs width_2 inner flaps, 60.0 mm^3 each (hand-checked
+  integral in test; outside tab: none). ECMA 60x30x120 inside T0.5:
+  inside 60 x 120 x 30 exact (crease mode: one caliper less, correct for
+  mid-plane dims), tucks land inside panels 3/1 against the wall, dust
+  flaps 0.25 inside the tucks, joint gap 0.5; interference glue flap vs
+  bottom tuck 1.2 mm^3 (4.7 at 300x200x150), glue flap vs panel 4 top
+  dust flap 0.008 mm^3.
+  Generator bugs found and fixed (with tests): (1) 0201
+  `joint_side="outside"` made the joint crease a MOUNTAIN, which folds
+  the tab away from the case; an outside tab still turns inward (valley,
+  CI). `test_export` now builds its mixed valley/mountain pattern by hand.
+  (2) ECMA dust flaps had relief T at both hinge ends, leaving T/2 where
+  the docstring's own rationale needs T for the tuck; new
+  `dust_flap_tuck_clearance` (auto clearance + T) on the tuck side (top:
+  towards panel 3, bottom: towards panel 1 / the seam), hinge now B - 3T,
+  cut count 45 -> 46 (panel 4 bottom dust flap steps back from the seam).
+  Tests: 128 pytest (+1 skipped without ezdxf), `freecad_fold_check.py`
+  (PAPERFOLD-FOLD-OK), `freecad_gui_fold.py` (PAPERFOLD-GUIFOLD-OK,
+  `renders/fold_{0201,ecma}_{000,050,100}.png`, looked at), older FreeCAD
+  checks still pass.
+  Open: the ECMA glue flap/bottom tuck overlap (fix would be a tuck side
+  clearance of 2T on the seam side, or a glue flap cut back at its ends;
+  not done, it is a design choice); 0201 inside tab vs inner flaps is
+  inherent to a full-depth inside tab (real board crushes); panel solids
+  use the sampled arc polygons, not true arcs; the closed box lies on its
+  base wall (no "upright" option); intermediate fractions are not checked
+  for interference (the tuck sweeps through its wall as the lid closes,
+  as it does in real life with flex); crease allowances are modelled only
+  through the mid-plane hinge and layer offsets, not board crush/bulge.
+  Next: milestone 7 (Addon Manager packaging).

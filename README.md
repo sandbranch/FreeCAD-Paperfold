@@ -3,12 +3,14 @@
 A FreeCAD workbench (in progress) for parametric structural packaging
 dielines from the FEFCO (corrugated) and ECMA (folding carton) style codes.
 
-Status: milestones 1 to 5 of the plan in `CLAUDE.md`. The pure-Python
+Status: milestones 1 to 6 of the plan in `CLAUDE.md`. The pure-Python
 geometry core has two styles, FEFCO 0201 (regular slotted container) and
 ECMA A20.20.03.01 (reverse tuck end carton). In FreeCAD, the PaperFold
-workbench makes a parametric Box from a task panel with live preview, and
-exports its flat pattern as layered DXF or SVG. The exporters are pure
-Python too, so they work without FreeCAD.
+workbench makes a parametric Box from a task panel with live preview,
+folds it into 3D with a slider and checks the closed box (interference,
+gaps, inside dimensions), and exports its flat pattern as layered DXF or
+SVG. The exporters and the fold kinematics are pure Python too, so they
+work without FreeCAD.
 
 ## Layout
 
@@ -21,10 +23,12 @@ freecad/                       namespace package (no __init__.py)
       styles/ecma_a20_20_03_01.py   same interface
       params.py                declared parameter schema (labels, tooltips, defaults)
       export.py                production DXF (R12) and SVG export
+      fold.py                  fold kinematics and the structural check
       svg.py                   quick SVG preview
     fc/                        FreeCAD document layer (App only, works in FreeCADCmd)
       sketch.py                build(pattern), make_box(style, L, W, H, T, **kwargs)
       feature.py               parametric Box: make_parametric_box(...)
+      preview.py               3D fold preview: make_fold_preview(box)
     gui/                       workbench commands, task panel, view providers
     init_gui.py                registers the workbench (FreeCAD imports it)
     resources/icons/           SVG icons
@@ -78,7 +82,7 @@ FreeCAD then adds the checkout's `freecad` folder to `freecad.__path__`
 and imports `freecad/paperfold/init_gui.py` at start. Checked with FreeCAD
 1.1.4 using a throwaway user data folder (`FREECAD_USER_DATA` pointing at
 a folder whose `Mod/PaperFold` links to the checkout): the workbench and
-its three commands are registered. Then pick the PaperFold workbench:
+its four commands are registered. Then pick the PaperFold workbench:
 
 * **New box** creates a parametric Box (a 0201 at 300 x 200 x 150 x 4 to
   start) and opens the task panel: style dropdown, the four main
@@ -94,6 +98,8 @@ its three commands are registered. Then pick the PaperFold workbench:
   one).
 * **Edit box** (or double click the Box, or any of its sketches) reopens
   the panel.
+* **Fold preview** folds the selected Box into 3D (see below) and opens a
+  panel with a Flat to Closed slider and the structural check report.
 * **Export dieline...** writes the selected Box (or a `make_box` Part, or
   any of their sketches) as DXF or SVG.
 
@@ -112,6 +118,97 @@ box = make_parametric_box("0201", 300, 200, 150, 4, joint_gap=5)
 box.Height = 180
 box.Document.recompute()
 ```
+
+## 3D fold preview and structural check
+
+**Fold preview** (or `make_fold_preview(box)` from the console) adds a
+`BoxFold` object linked to the Box: one solid per panel, the board
+thickness thick, coloured by kind (walls paper, flaps darker, joint tab
+blue). Its `Fraction` property runs from 0 (the flat blank, lying on the
+Box) to 1 (erected and closed); the panel's slider drives it. It follows
+the Box: edit a dimension and the preview refolds. The panel the command
+starts from (the first wall) stays put, so the closed box lies on that wall.
+
+```python
+from freecad.paperfold.fc import make_parametric_box, make_fold_preview
+box = make_parametric_box("0201", 300, 200, 150, 4)
+fold = make_fold_preview(box, 1.0)
+print("\n".join(fold.Report))
+fold.Fraction = 0.5
+box.Document.recompute()
+```
+
+How it folds (`core/fold.py`, no FreeCAD needed):
+
+* The creases form a graph of panels. A breadth-first spanning tree from
+  the base panel carries the motion; each crease turns its child panel by
+  `fraction x angle` about the crease line, valley towards the drawn
+  face and mountain away from it, so FEFCO (drawn from inside, valleys)
+  and ECMA (drawn from outside, mountains) both fold inward. A crease
+  that closes a loop must agree with the tree once folded or it is
+  reported as conflicting; creases naming unknown panels and unreached
+  panels are reported too.
+* Creases are the hinges of the boards' mid-planes, which is what both
+  dimensioning conventions assume. Flaps that stack are offset through the
+  thickness: FEFCO's two caliper depth allowance puts each flap crease
+  between the inner and outer flaps, so inner flaps sit T/2 inside and
+  outer flaps T/2 outside; a glued joint tab sits one caliper inside or
+  outside its panel. A panel can override this with
+  `metadata["fold_layer"]`.
+* With `Sequential` on (the default) the creases fold in stages, each an
+  equal share of the slider: walls, glued joint, minor flaps (FEFCO inner,
+  ECMA dust), tucks, major flaps (FEFCO outer, ECMA lids). That is the
+  order a packer closes a case in, and it keeps outer flaps from passing
+  through inner ones halfway. Off folds everything at once.
+
+At `Fraction` 1 the preview runs the structural check and writes it to its
+`Report` property, the panel and the report view: OCCT common volume for
+every pair of panel solids not joined by a crease (crease-joined slabs
+always overlap a little at the hinge in a mid-plane model, so those pairs
+are skipped), the inside dimensions (between the walls' and closing
+flaps' inner faces), the gap and glued overlap at the manufacturer's
+joint, gaps between flaps that meet, and where tucks land.
+`core.fold.check(pattern)` gives the same numbers without FreeCAD; its
+interference volumes come from clipping convex prisms and agree with
+OCCT.
+
+Measured (defaults):
+
+| | FEFCO 0201, 300 x 200 x 150, T 4 | ECMA RTE, 60 x 30 x 120 inside, T 0.5 |
+|---|---|---|
+| Inside L (A) x H x B | 300.00 x 150.00 x 200.00 | 60.00 x 120.00 x 30.00 |
+| Manufacturer's joint | gap 3.00, glued overlap 29.00 | gap 0.50, glued overlap 14.50 |
+| Flaps meeting | outer flaps gap 0.00 (= flap gap) | dust flaps 1.50 apart |
+| Tucks | | inside panels 3 (top) and 1 (bottom), against the wall; dust flaps clear the tucks by 0.25 |
+| Interference | joint tab / free panel's inner flaps, 60.0 mm^3 each | glue flap / bottom tuck 1.2 mm^3, glue flap / panel 4 top dust flap 0.008 mm^3 |
+
+With ECMA crease dimensions (the default) the inside is one caliper less
+than A x B x H, as it should be for mid-plane to mid-plane dimensions.
+
+The remaining interferences are real, not modelling noise:
+
+* 0201 with the tab inside on a length panel: the tab runs the full depth
+  between the flap creases, and the free panel's inner flaps fold over its
+  ends (a strip T thick, from the joint gap to where the tab's 10 mm end
+  taper clears one caliper). Board crushes there in practice; an outside
+  tab (`joint_side="outside"`) has no interference at all.
+* ECMA: the bottom tuck lands on panel 1, next to the glue seam, and its
+  side edge (T from panel 4's mid-plane) runs into the glue flap lying
+  inside panel 4 (T/2 to 3T/2). A tuck side clearance of 2T clears it.
+
+Found and fixed with the check: an outside 0201 joint tab was drawn as a
+mountain crease, which folds it away from the case (an outside tab still
+turns inward, round the outer corner, so it is a valley like the walls);
+and the ECMA dust flaps had T relief at both hinge ends, which put their
+root T/2 into the tuck flap (now 2T on the tuck side, see the table
+below).
+
+Checks: `tests/test_fold.py` (pytest), `tests/freecad_fold_check.py`
+(headless, prints `PAPERFOLD-FOLD-OK`: valid solids at several fractions,
+OCCT matches the core check, Box edits, placement, save and reopen) and
+`tests/freecad_gui_fold.py` (GUI: the command, slider at 0, 50 and 100 %
+with view images `renders/fold_*.png`, colours, OK, edit and Cancel,
+cancelled new preview).
 
 ## Static sketches from the console
 
@@ -215,6 +312,9 @@ Creases carry a fold direction (valley or mountain), a target angle and the
 two panels they join, so the fold preview can use them directly. The blank
 is drawn viewed from the inside of the case, as FEFCO draws every layout,
 so a valley crease is FEFCO's `CI` (inward bend) and a mountain is `CO`.
+Both current styles bend every crease inward, including an outside joint
+tab, so 0201 has only `CI` and the ECMA blank (drawn from outside) only
+mountains.
 `Edge.fefco_code()` returns `CL`, `SC`, `CI`, `CO` or `PL`.
 
 ## FEFCO 0201 numbers and where they come from
@@ -258,7 +358,8 @@ ecma.org). Page numbers are that PDF's.
 | A parallel to the hinge of the flap that closes last (the lid), H between the side flap creases | | p. 7 |
 | Drawn printed side up (outside), so inward folds are mountain folds | | p. 8 |
 | `dimensions="inside"` adds one caliper per panel | T | geometry (wall mid-plane) |
-| Dust flap hinge relief, each end | T | geometry: fits between walls and leaves room for the tuck flap |
+| Dust flap hinge relief, plain end | T | geometry: clears the wall's inner face by T/2 |
+| Dust flap hinge relief, tuck end | 2T | geometry: the tuck lies one caliper inside that wall; clears it by T/2 (checked with the fold preview) |
 | Tuck flap narrower than lid, each side | T | geometry, same argument |
 | Lid depth | B - T | geometry: tuck flap lies one caliper inside panel 3 |
 | Lid crease beyond the side flap crease | T | geometry: lid closes over the dust flaps |
