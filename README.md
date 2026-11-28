@@ -45,11 +45,14 @@ freecad/                       namespace package (no __init__.py)
       params.py                declared parameter schema (labels, tooltips, defaults)
       export.py                production DXF (R12), SVG and CFF2 export
       fold.py                  fold kinematics and the structural check
+      layout.py                sheet layout (step and repeat) and yield
+      grain.py                 grain / flute direction input
       svg.py                   quick SVG preview
     fc/                        FreeCAD document layer (App only, works in FreeCADCmd)
       sketch.py                build(pattern), make_box(style, L, W, H, T, **kwargs)
       feature.py               parametric Box: make_parametric_box(...)
       preview.py               3D fold preview: make_fold_preview(box)
+      layout.py                sheet layout Part: make_sheet_layout(box, w, h)
     gui/                       workbench commands, task panel, view providers
     init_gui.py                registers the workbench (FreeCAD imports it)
     resources/icons/           SVG icons
@@ -417,6 +420,50 @@ empty while the direction is unspecified, follows style switches, and the
 static `make_box` adds one when the pattern has a grain. Boxes saved
 before it existed simply have none. The arrow, not FEFCO's hatched
 triangle, is used for FD too.
+
+## Sheet layout (step and repeat)
+
+`core/layout.nest(pattern, sheet_width, sheet_height, gutter=5, margin=10,
+common_line=False, head_to_tail=True)` places as many copies of a blank as
+fit on a sheet and returns one `FlatPattern` with all of them (every
+exporter and the FreeCAD sketch builder take it like a single blank) and
+`metadata["layout"]`: count, placements, pitch, yield
+(count x blank area / sheet area, and over the area actually used), knife
+length. `layout.summary()` gives one line.
+
+Copies sit on a lattice (pitch along x, rows along y, each row staggered),
+spaced from the real outline rather than the bounding box: two copies are
+apart when, on every scanline across the joining direction, one's extreme
+point stays a gutter short of the other's (exact at the outline's
+vertices; arcs sampled to 0.02 mm). So staggered rows sink into the notches
+of the row below, and with `head_to_tail` the repeating unit is a pair,
+the blank and a copy turned 180 degrees as close as the outlines allow,
+which nests flaps into flaps (measured: a 0427 mailer 200 x 150 x 60, T 3,
+on 1600 x 1200 with common line: 6 blanks either way, but the used area
+yield rises from 73.7 % to 80.4 %). Orientations 0 and 90 degrees are
+tried unless the blank has a
+grain or flute direction (turning it would turn that direction on the
+sheet; `rotations=` overrides). The gutter is measured along x between
+copies side by side and along y between rows, so a diagonal corner gap can
+be a little less.
+
+`common_line=True` sets the gutter to 0 and merges coinciding cut lines:
+every straight cut is reduced to the union of the cut segments on its
+line, so each stretch is cut once; the report gives the knife length
+saved. Example (ECMA reverse tuck 60 x 30 x 120 on 700 x 500): 6 blanks,
+54.1 % of the sheet, common line saves 443 mm of knife.
+
+In FreeCAD, select a Box (or a static `make_box` Part) and run **Sheet
+layout...**: the task panel takes sheet width and height, gutter, margin,
+common line, head-to-tail pairs and whether turning by 90 degrees is
+allowed, and reports count and yield live; OK builds one Part
+(`fc.layout.make_sheet_layout`) with the line sketches of all copies, a
+grey `Sheet` sketch (the sheet edge, not a die line) and read-only
+properties `Count`, `YieldPercent`, `YieldUsedPercent`, `KnifeLength`,
+`Summary`. Export dieline exports the whole sheet. The layout is a
+snapshot; rerun it after editing the Box.
+
+![Sheet layout of a FEFCO 0427 mailer, head to tail with common line](docs/images/sheet_layout.png)
 
 ## The data model
 

@@ -502,3 +502,28 @@ comparatively mechanical once the math is right.
   tuck (counts 58/18 unchanged). Tests: 296 pytest (ear geometry, quarter
   circle area, negative control, options), PAPERFOLD-STYLES-OK, GUI render
   of the 0427 folding looked at.
+- 2026-11-29: piece 5, sheet layout (step and repeat). `core/layout.py`:
+  `nest()` on a lattice (x pitch, row pitch, stagger) spaced by scanline
+  profiles of the real outline (`Profile`: extremes are linear between
+  vertex coordinates because the outline's segments do not cross, so
+  queries are exact; this made nesting ~56x faster than evaluating edges
+  per probe: 0.94 s for 8 layouts); `head_to_tail` pair unit (blank + 180
+  degree copy at the smallest pair bbox over 48 y shifts); rotations 0/90
+  unless the blank has a grain/flute direction; `common_line` (gutter 0,
+  union of collinear cut segments, knife length before/after); yield over
+  sheet and over used area; `summary()`. FreeCAD: `fc/layout.py`
+  `make_sheet_layout()` (sketch builder + grey Sheet sketch + read-only
+  Count/YieldPercent/KnifeLength/Summary; snapshot, not parametric),
+  command "Sheet layout..." with `gui/layout_panel.py` (live report, 200
+  ms debounce), icon PaperFold_Sheet.svg. Tests: `test_layout.py` (no
+  two copies overlap, by proper segment crossing and strict containment,
+  for 5 styles x common line on/off; gutter kept; common line merge;
+  grain keeps orientation; exports), 313 pytest;
+  `freecad_layout_check.py` PAPERFOLD-LAYOUT-OK (cut sketch length =
+  KnifeLength, sheet bbox, margins); `freecad_gui_layout.py`
+  PAPERFOLD-GUILAYOUT-OK (drives the panel, accepts, renders); both added
+  to the CI workflow lists (local change, not pushed). Measured: 0427
+  200 x 150 x 60 T3 on 1600 x 1200: 6 blanks with or without pairs, used
+  area yield 73.7 -> 80.4 %. Not done: true free-form nesting (mixed
+  rotations beyond the pair, irregular placement), gutter as a true
+  Euclidean distance (scanline along x / y only).

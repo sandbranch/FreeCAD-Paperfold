@@ -169,12 +169,37 @@ class FoldPreview:
         view.fitAll()
 
 
+class SheetLayout:
+    def GetResources(self):
+        return {
+            "Pixmap": icon("PaperFold_Sheet"),
+            "MenuText": "Sheet layout...",
+            "ToolTip": "Nest copies of the selected box's blank on a sheet (step "
+                       "and repeat), with gutter or common-line cutting, and "
+                       "report the material yield",
+        }
+
+    def IsActive(self):
+        return not Gui.Control.activeDialog() and _selected_paperfold()[1] is not None
+
+    def Activated(self):
+        global last_panel
+        from .layout_panel import LayoutTaskPanel
+
+        obj, pattern = _selected_paperfold()
+        if pattern is None:
+            return
+        last_panel = LayoutTaskPanel(obj, pattern)
+        Gui.Control.showDialog(last_panel)
+
+
 def register() -> None:
     Gui.addCommand("PaperFold_NewBox", NewBox())
     Gui.addCommand("PaperFold_EditBox", EditBox())
     Gui.addCommand("PaperFold_ExportDieline", ExportDieline())
     Gui.addCommand("PaperFold_FoldPreview", FoldPreview())
+    Gui.addCommand("PaperFold_SheetLayout", SheetLayout())
 
 
 COMMANDS = ["PaperFold_NewBox", "PaperFold_EditBox", "PaperFold_FoldPreview",
-            "PaperFold_ExportDieline"]
+            "PaperFold_SheetLayout", "PaperFold_ExportDieline"]

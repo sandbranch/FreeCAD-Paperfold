@@ -58,6 +58,7 @@ jobs:
               freecad_feature_check:PAPERFOLD-FEATURE-OK \
               freecad_fold_check:PAPERFOLD-FOLD-OK \
               freecad_styles_check:PAPERFOLD-STYLES-OK \
+              freecad_layout_check:PAPERFOLD-LAYOUT-OK \
               freecad_package_check:PAPERFOLD-PACKAGE-OK; do
             script="${pair%%:*}"; marker="${pair##*:}"
             echo "::group::$script"
@@ -83,7 +84,8 @@ jobs:
               freecad_gui_screenshot:gui_screenshot:PAPERFOLD-GUI-OK \
               freecad_gui_taskpanel:gui_taskpanel:PAPERFOLD-TASKPANEL-OK \
               freecad_gui_fold:gui_fold:PAPERFOLD-GUIFOLD-OK \
-              freecad_gui_styles:gui_styles:PAPERFOLD-GUISTYLES-OK; do
+              freecad_gui_styles:gui_styles:PAPERFOLD-GUISTYLES-OK \
+              freecad_gui_layout:gui_layout:PAPERFOLD-GUILAYOUT-OK; do
             script="${pair%%:*}"; rest="${pair#*:}"; logname="${rest%%:*}"; marker="${rest##*:}"
             rm -f "renders/$logname.log"
             QT_QPA_PLATFORM=xcb timeout 600 xvfb-run -a -s "-screen 0 1600x1200x24" \
