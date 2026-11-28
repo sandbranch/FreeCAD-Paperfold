@@ -89,7 +89,13 @@ FOLD_ANGLE = 90.0
 _INWARD = Fold.MOUNTAIN  # viewed from the outside (printed side up)
 
 
-def generate(
+STRAIGHT_STYLE = "ECMA A20.20.01.01"
+STRAIGHT_NAME = "Straight tuck end carton"
+STRAIGHT_FORMER_CODE = "A2320"
+
+
+def _build(
+    straight: bool,
     length: float,
     width: float,
     height: float,
@@ -114,7 +120,8 @@ def generate(
     joint_gap: float | None = None,
     arc_segments: int = 16,
 ) -> FlatPattern:
-    """Build the flat blank of a reverse tuck end carton.
+    """Build the flat blank of a reverse (or, with ``straight``, straight)
+    tuck end carton.
 
     Parameters
     ----------
@@ -206,11 +213,16 @@ def generate(
     def free_end(clear):
         return x4 if jg - clear >= -1e-9 else x4 + jg - clear
 
-    r4t, r4b = free_end(c), free_end(cu)
+    # Straight tuck (A20.20.01.01): both tucks on panel 1, both land on
+    # panel 3, so the bottom closure is the top one mirrored.
+    r4t, r4b = free_end(c), free_end(c if straight else cu)
     spans = {
         "panel_2_top": (x1 + c, x2 - cu), "panel_4_top": (x3 + cu, r4t),
         "panel_2_bottom": (x1 + cu, x2 - c), "panel_4_bottom": (x3 + c, r4b),
     }
+    if straight:
+        spans["panel_2_bottom"] = (x1 + c, x2 - cu)
+        spans["panel_4_bottom"] = (x3 + cu, r4b)
     dust_w = {k: b - a for k, (a, b) in spans.items()}
     if min(dust_w.values()) <= 0:
         raise ValueError("dust flap clearance leaves no dust flap")
@@ -268,7 +280,10 @@ def generate(
     # The seam side: x0 on panel 1's lid (next to the glue flap crease), x3
     # on panel 3's lid (next to panel 4, which the glue flap lies inside).
     top_path = tuck_closure("top", "panel_1", x0, x1, yt, +1, cs, ct)
-    bot_path = tuck_closure("bottom", "panel_3", x2, x3, yb, -1, ct, cs)
+    if straight:
+        bot_path = tuck_closure("bottom", "panel_1", x0, x1, yb, -1, cs, ct)
+    else:
+        bot_path = tuck_closure("bottom", "panel_3", x2, x3, yb, -1, ct, cs)
 
     # Dust flaps -----------------------------------------------------------------
     def dust(where, parent, xa, xb, y0, s, taper_left):
@@ -286,8 +301,8 @@ def generate(
     # the top, panel 1 at the bottom.
     dust("top", "panel_2", *spans["panel_2_top"], Hp, +1, taper_left=False)
     dust("top", "panel_4", *spans["panel_4_top"], Hp, +1, taper_left=True)
-    dust("bottom", "panel_2", *spans["panel_2_bottom"], 0.0, -1, taper_left=True)
-    dust("bottom", "panel_4", *spans["panel_4_bottom"], 0.0, -1, taper_left=False)
+    dust("bottom", "panel_2", *spans["panel_2_bottom"], 0.0, -1, taper_left=not straight)
+    dust("bottom", "panel_4", *spans["panel_4_bottom"], 0.0, -1, taper_left=straight)
 
     # Outline, counter-clockwise from panel 1's bottom left corner. Each entry
     # is (point, tag) where tag describes the segment leaving the point:
@@ -304,11 +319,19 @@ def generate(
         for p, q, cen in path[1:]:
             ring.append((p, (cen, False) if cen else None))
 
-    go((x0, yb), (x1, yb), (x1, 0.0), (x1 + cu, 0.0), (x1 + cu + d, -Dl),
-       (x2 - c, -Dl), (x2 - c, 0.0), (x2, 0.0), (x2, yb), (x2, yb - Ld))
-    go_path((x2 + ct, yb - Ld), bot_path)
-    go((x3 - cs, yb - Ld), (x3, yb - Ld), (x3, yb), (x3, 0.0), (x3 + c, 0.0),
-       (x3 + c, -Dl), (r4b - d, -Dl), (r4b, 0.0))
+    if straight:
+        go((x0, yb), (x0, yb - Ld))
+        go_path((x0 + cs, yb - Ld), bot_path)
+        go((x1 - ct, yb - Ld), (x1, yb - Ld), (x1, yb), (x1, 0.0), (x1 + c, 0.0),
+           (x1 + c, -Dl), (x2 - cu - d, -Dl), (x2 - cu, 0.0), (x2, 0.0), (x2, yb),
+           (x3, yb), (x3, 0.0), (x3 + cu, 0.0), (x3 + cu + d, -Dl), (r4b, -Dl),
+           (r4b, 0.0))
+    else:
+        go((x0, yb), (x1, yb), (x1, 0.0), (x1 + cu, 0.0), (x1 + cu + d, -Dl),
+           (x2 - c, -Dl), (x2 - c, 0.0), (x2, 0.0), (x2, yb), (x2, yb - Ld))
+        go_path((x2 + ct, yb - Ld), bot_path)
+        go((x3 - cs, yb - Ld), (x3, yb - Ld), (x3, yb), (x3, 0.0), (x3 + c, 0.0),
+           (x3 + c, -Dl), (r4b - d, -Dl), (r4b, 0.0))
     if r4b < x4:
         go((x4, 0.0))
     go((x4, Hp))
@@ -329,10 +352,11 @@ def generate(
             edges.append(Edge(p, q, LineType.CUT, role=EdgeRole.OUTLINE, center=cen,
                               clockwise=cw))
 
+    style = STRAIGHT_STYLE if straight else STYLE
     metadata = {
-        "style": STYLE,
-        "name": NAME,
-        "former_code": FORMER_CODE,
+        "style": style,
+        "name": STRAIGHT_NAME if straight else NAME,
+        "former_code": STRAIGHT_FORMER_CODE if straight else FORMER_CODE,
         "units": "mm",
         "viewed_from": "outside",
         "erection": "M/A",  # as listed in the ECMA code
@@ -379,7 +403,26 @@ def generate(
             "arc_segments": int(arc_segments),
         },
     }
-    return FlatPattern(STYLE, panels, edges, metadata)
+    return FlatPattern(style, panels, edges, metadata)
+
+
+def generate(*args, **kwargs) -> FlatPattern:
+    return _build(False, *args, **kwargs)
+
+
+def generate_straight(*args, **kwargs) -> FlatPattern:
+    return _build(True, *args, **kwargs)
+
+
+def _signature():
+    import inspect
+
+    sig = inspect.signature(_build)
+    return sig.replace(parameters=list(sig.parameters.values())[1:])
+
+
+generate.__signature__ = generate_straight.__signature__ = _signature()
+generate.__doc__ = generate_straight.__doc__ = _build.__doc__
 
 
 def _tuck_path(ta, tb, yl, ye, r, s):
