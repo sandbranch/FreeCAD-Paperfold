@@ -1,0 +1,111 @@
+"""FEFCO 0427 mailer: layout per the FEFCO drawing (p. 44) and the fold
+check closing it."""
+
+import pytest
+from pytest import approx
+
+from freecad.paperfold.core import LineType, PanelKind, get_style
+from freecad.paperfold.core.fold import build_tree, check, fold, split_interferences
+
+L, B, H, T = 300.0, 200.0, 100.0, 3.0
+
+
+@pytest.fixture
+def mailer():
+    return get_style("0427")(L, B, H, T)
+
+
+def test_layout_columns_follow_fefco(mailer):
+    # across: front H, base B, rear H, lid B - T, tuck; L along the creases
+    front, base, rear, lid = (mailer.panel(n) for n in ("front", "base", "rear", "lid"))
+    Lp, Bp, Hp = L + 5 * T, B + T, H + T
+    assert (front.width, front.height) == approx((Hp, Lp))
+    assert (base.bbox[2] - base.bbox[0], base.height) == approx((Bp, Lp))
+    assert rear.width == approx(Hp)
+    assert lid.width == approx(Bp - T)
+    assert front.bbox[2] == approx(base.bbox[0]) and base.bbox[2] == approx(rear.bbox[0])
+    assert rear.bbox[2] == approx(lid.bbox[0])
+    assert mailer.panel("tuck").bbox[0] == approx(lid.bbox[2])
+    assert mailer.metadata["viewed_from"] == "inside"
+    assert mailer.metadata["erection"] == "M"
+
+
+def test_double_end_walls(mailer):
+    for end in ("end_1", "end_2"):
+        outer = mailer.panel(f"end_outer_{end}")
+        rim = mailer.panel(f"end_rim_{end}")
+        inner = mailer.panel(f"end_inner_{end}")
+        assert outer.height == approx(H + T - T)  # to the rim, lid rests on it
+        assert rim.height == approx(2 * T)  # ears sandwiched between the panels
+        assert inner.height == approx(H + T - 1.5 * T + T)  # plus locking tab
+        assert outer.width == approx(B + T - 2 * T)
+    # two slots, each a closed interior cut loop, plus the outline
+    loops = mailer.cut_loops()
+    assert len(loops) == 3 and all(lp[0] == approx(lp[-1]) for lp in loops)
+
+
+def test_all_creases_inward(mailer):
+    creases = mailer.edges_of(LineType.CREASE)
+    assert all(e.fold.value == "valley" and e.angle == 90 for e in creases)
+    assert mailer.counts() == {"cut": 58, "crease": 18, "perforation": 0}
+
+
+def test_without_lock_tabs():
+    p = get_style("0427")(L, B, H, T, lock_tabs="no")
+    assert len(p.cut_loops()) == 1
+    assert p.counts() == {"cut": 42, "crease": 16, "perforation": 0}
+    assert check(p)["ok"]
+
+
+def test_fold_stages_follow_erection(mailer):
+    assert build_tree(mailer).stages == ["body", "ears", "end", "rim", "inner",
+                                         "lid_flaps", "lid"]
+
+
+@pytest.mark.parametrize("dims", [(300, 200, 100, 3), (400, 300, 150, 4),
+                                  (200, 150, 60, 1.5), (150, 100, 80, 3)])
+def test_closes_to_inside_dimensions(dims):
+    rep = check(get_style("0427")(*dims))
+    assert rep["ok"] and rep["issues"] == []
+    Li, Bi, Hi, t = dims
+    # base on the blank: x across B, y along L, z up
+    assert rep["inside"] == approx({"x": Bi, "y": Li, "z": Hi})
+    # lid side flaps sit one caliper inside each inner end panel
+    assert rep["clear"]["y"] == approx(Li - 2 * t)
+    assert rep["interferences"] == []
+    (tk,) = rep["tucks"]
+    assert tk["wall"] == "front" and tk["side"] == "inside"
+    assert tk["wall_clearance"] == approx(0.0, abs=1e-9)
+    assert all(v == approx(t / 2) for v in tk["dust"].values())
+    ears = [g for g in rep["flap_gaps"] if g["role"] == "ear"]
+    assert len(ears) == 2 and all(g["gap"] == approx(2 * t) for g in ears)
+
+
+def test_locking_tab_goes_through_its_slot(mailer):
+    f = fold(mailer, 1.0)
+    base_top = T / 2
+    for end in ("end_1", "end_2"):
+        lo, hi = f[f"end_inner_{end}"].interval((0, 0, 1))
+        assert lo == approx(-base_top)  # tab reaches the base's underside
+        assert hi == approx(H + T - T)  # top at the rim's mid-plane
+
+
+def test_check_catches_wrong_layers():
+    """Negative controls: the layer stack is what keeps the end walls clean."""
+    p = get_style("0427")(L, B, H, T)
+    p.panel("lid_flap_end_1").metadata["fold_layer"] = -2.0  # into the inner panel
+    bad, _ = split_interferences(check(p))
+    assert frozenset(("lid_flap_end_1", "end_inner_end_1")) in {frozenset(r[:2]) for r in bad}
+    p = get_style("0427")(L, B, H, T)
+    p.panel("ear_front_end_2").metadata["fold_layer"] = 0.0  # into the outer panel
+    bad, _ = split_interferences(check(p))
+    assert frozenset(("ear_front_end_2", "end_outer_end_2")) in {frozenset(r[:2]) for r in bad}
+
+
+def test_rejects_bad_input():
+    with pytest.raises(ValueError):
+        get_style("0427")(L, B, H, T, ear_length=B)
+    with pytest.raises(ValueError):
+        get_style("0427")(L, B, H, T, tuck_length=H + T)
+    with pytest.raises(ValueError):
+        get_style("0427")(L, B, H, T, lock_tabs="maybe")

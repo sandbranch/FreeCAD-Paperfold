@@ -198,10 +198,12 @@ class FoldTree:
 
     @property
     def stages(self) -> list[str]:
-        """The stages actually used, in folding order."""
+        """The stages actually used, in folding order: the pattern's own
+        ``metadata["stages"]`` order if it has one, else :data:`STAGES`."""
         used = {h.stage for h in self.hinges.values()}
-        extra = sorted(used - set(STAGES))
-        return [s for s in STAGES if s in used] + extra
+        order = list(self.pattern.metadata.get("stages") or STAGES)
+        extra = sorted(used - set(order))
+        return [s for s in order if s in used] + extra
 
     def adjacent(self) -> set[frozenset[str]]:
         """Pairs of panels joined by a crease (tree or loop)."""
@@ -626,14 +628,19 @@ def inside_dimensions(folded: Folded, kinds: Iterable[PanelKind] | None = None) 
 
     With ``kinds=None`` the slabs counted on an axis are the walls normal to
     it, or the flaps where no wall is (the closures): the nominal inside
-    size. Where one end has no closure (an open case or tray) the far end
-    is the walls' edge. Pass a set of kinds (for example every kind) to get the smallest
+    size. Where walls stand on one side only, the closing flaps on the
+    other side count (a mailer's lid over its base); where that end has no
+    closure at all (an open case or tray) the far end is the walls' edge.
+    Panels with ``metadata["inside_measure"] = False`` (a mailer's end wall
+    rims, which lie outside the inside length) are left out of the nominal
+    size but still count for the clearance. Pass a set of kinds (for example every kind) to get the smallest
     clearance including tucks and joint tabs.
     """
     c = box_centre(folded)
     out = {}
     for key, ax in AXES.items():
-        normal = [fp for fp in folded.panels.values() if _parallel(fp.normal, ax)]
+        normal = [fp for fp in folded.panels.values() if _parallel(fp.normal, ax)
+                  and (kinds is not None or fp.panel.metadata.get("inside_measure", True))]
         if kinds is None:
             pick = [fp for fp in normal if fp.panel.kind is PanelKind.PANEL]
             if not pick:
@@ -643,6 +650,15 @@ def inside_dimensions(folded: Folded, kinds: Iterable[PanelKind] | None = None) 
             pick = [fp for fp in normal if fp.panel.kind in ks]
         lo = [fp.interval(ax)[1] for fp in pick if fp.interval(ax)[1] <= c[_idx(key)] + TOL]
         hi = [fp.interval(ax)[0] for fp in pick if fp.interval(ax)[0] >= c[_idx(key)] - TOL]
+        if kinds is None and (lo or hi) and not (lo and hi):
+            # walls on one side only: a closing flap (a lid) on the other?
+            flaps = [fp for fp in normal if fp.panel.kind is PanelKind.FLAP]
+            if not hi:
+                hi = [fp.interval(ax)[0] for fp in flaps
+                      if fp.interval(ax)[0] >= c[_idx(key)] - TOL]
+            if not lo:
+                lo = [fp.interval(ax)[1] for fp in flaps
+                      if fp.interval(ax)[1] <= c[_idx(key)] + TOL]
         if (lo or hi) and not (lo and hi):
             # an open end (FEFCO 0200, trays): measure to the walls' edge
             walls = [fp for fp in folded.panels.values()

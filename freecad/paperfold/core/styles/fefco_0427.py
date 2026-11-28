@@ -1,0 +1,381 @@
+"""FEFCO 0427: one-piece folder with double end walls and a tuck-in lid
+(the common die-cut mailer / e-commerce box).
+
+Confirmed in the FEFCO code (International Fibreboard Case Code, 11th ed.,
+2007, p. 44, layout 0427, erection M): one blank, no manufacturer's joint.
+Across the layout: front wall H, base B, rear wall H, lid B and the lid's
+front tuck flap with rounded corners; L runs the other way. At both L ends
+of the base a double end wall: an outer panel, a pair of creases close
+together (the rim), an inner panel ending in a locking tab, and a slot for
+that tab at the base crease. The front and rear walls carry ears at both
+ends, the lid carries tapered side flaps at both ends. Dimensions inside
+L x B x H (p. 5), drawn from the inside (p. 5), so every crease here is a
+valley (inward bend).
+
+First-principles geometry (mid-plane hinges, as for the other styles)
+    * Layers in each end wall, from outside in: outer panel, ear (one
+      caliper in), inner panel (two in), lid side flap (three in). So the
+      rim is 2T wide, and inside L is measured between the inner panels'
+      faces: ``length_allowance`` = 5T (2.5T per end). The ears and lid
+      side flaps hinge on the drawn crease line, as FEFCO draws them, and
+      lie one and three calipers in (``fold_layer``); the board takes the
+      difference at the crease.
+    * ``width_allowance`` = T (single front and rear walls),
+      ``height_allowance`` = T (base face to lid underside).
+    * The lid rests on the end walls' rims: outer end panel H - T (to the
+      rim), inner panel H - 1.5T (from the rim down to the base's face),
+      locking tab T long (through the base), slot 3T deep from the crease
+      (the tab lies 1.5T to 2.5T in) and T wider than the tab.
+    * Lid depth B - T, so the tuck lies one caliper inside the front wall
+      (as for the ECMA tuck); the tuck is 3T short of each end (clears the
+      inner end panels by T/2).
+    * End panels T in from the front and rear wall creases, ears T clear
+      of the base and 2T clear of the wall top (T/2 under the rim), lid
+      side flaps T in from the rear crease and 2T from the tuck crease.
+
+Unconfirmed defaults (explicit parameters)
+    * ``ear_length`` = B/2 - T (the most that leaves 2T between the ears;
+      FEFCO's drawing shows a little under half B)
+    * ``lid_flap_length`` = 0.5 x the score-to-score height,
+      ``lid_flap_taper`` = 0.35 x lid flap length
+    * ``tuck_length`` = height - 2T (FEFCO draws the tuck nearly full
+      depth), ``tuck_corner_radius`` = 0.6 x tuck length
+    * ``lock_tab_width`` = min(0.3 x B, 40 mm)
+    No public source was found for these.
+"""
+
+from __future__ import annotations
+
+from ..params import Dimension, Param, StyleSchema
+from ..pattern import (
+    Edge,
+    EdgeRole,
+    FlatPattern,
+    Fold,
+    LineType,
+    Panel,
+    PanelKind,
+    arc_points,
+    rect,
+    simplify_ring,
+)
+from . import _slotted
+
+STYLE = "FEFCO 0427"
+NAME = "Folder with double end walls and tuck-in lid (mailer)"
+
+FOLD_ANGLE = 90.0
+STAGES = ["body", "ears", "end", "rim", "inner", "lid_flaps", "lid"]
+
+
+def generate(
+    length: float,
+    width: float,
+    height: float,
+    board_thickness: float,
+    *,
+    length_allowance: float | None = None,
+    width_allowance: float | None = None,
+    height_allowance: float | None = None,
+    ear_length: float | None = None,
+    lid_flap_length: float | None = None,
+    lid_flap_taper: float | None = None,
+    tuck_length: float | None = None,
+    tuck_corner_radius: float | None = None,
+    lock_tabs: str = "yes",
+    lock_tab_width: float | None = None,
+    arc_segments: int = 16,
+) -> FlatPattern:
+    """Flat blank of a 0427 mailer from inside L x B x H.
+
+    Parameters
+    ----------
+    length, width, height
+        Inside L (along the hinge of the lid), B (front to back), H.
+    board_thickness
+        Board caliper T in mm.
+    length_allowance, width_allowance, height_allowance
+        Added to L, B, H for the crease-to-crease base and wall sizes;
+        defaults 5T, T, T (see the module docstring).
+    ear_length
+        How far the ears on the front and rear walls reach into the end
+        walls.
+    lid_flap_length, lid_flap_taper
+        Depth of the lid's side flaps and how far each side is cut back at
+        the tip.
+    tuck_length, tuck_corner_radius
+        Depth of the lid's front tuck flap and the radius of its corners.
+    lock_tabs
+        ``"yes"``: inner end panels end in a locking tab that goes into a
+        slot in the base; ``"no"``: plain inner panels, no slots.
+    lock_tab_width
+        Width of each locking tab.
+    arc_segments
+        Points per arc in panel polygons (cut edges keep exact arcs).
+    """
+    L, W, H, T = (float(v) for v in (length, width, height, board_thickness))
+    _slotted.check_dims(length=L, width=W, height=H, board_thickness=T)
+    if lock_tabs not in ("yes", "no"):
+        raise ValueError("lock_tabs must be 'yes' or 'no'")
+
+    def pick(v, default):
+        return default if v is None else float(v)
+
+    aL = pick(length_allowance, 5 * T)
+    aB = pick(width_allowance, T)
+    aH = pick(height_allowance, T)
+    Lp, Bp, Hp = L + aL, W + aB, H + aH
+    El = pick(ear_length, Bp / 2 - T)
+    Fl = pick(lid_flap_length, 0.5 * Hp)
+    d = pick(lid_flap_taper, 0.35 * Fl)
+    Tl = pick(tuck_length, Hp - 2 * T)
+    r = pick(tuck_corner_radius, 0.6 * Tl)
+    wt = pick(lock_tab_width, min(0.3 * Bp, 40.0))
+    tabs = lock_tabs == "yes"
+
+    He = Hp - T  # outer end panel, base crease to rim
+    Hi = Hp - 1.5 * T  # inner end panel, rim to the base's face
+    Tt = T  # locking tab length
+    Ds = 3 * T  # slot depth from the crease
+    Ld = Bp - T  # lid depth to the tuck crease
+    c = T  # end panel relief at the wall creases
+    ty0, ty1 = 3 * T, Lp - 3 * T  # tuck extent along L
+
+    xF0, xF1 = 0.0, Hp
+    xB1 = xF1 + Bp
+    xR1 = xB1 + Hp
+    xL1 = xR1 + Ld
+    xT1 = xL1 + Tl
+    xm = (xF1 + xB1) / 2
+    fa, fb = xR1 + T, xL1 - T  # lid side flap hinge
+    sx0, sx1 = xm - wt / 2 - T / 2, xm + wt / 2 + T / 2  # slot
+
+    checks = (
+        ("allowances", min(Lp, Bp, Hp) > 0 and Hp > 3 * T),
+        ("ear_length", 0 < El <= Bp / 2 - T / 2 + 1e-9),
+        ("lid_flap_length", 0 < Fl < Hp - T),
+        ("lid_flap_taper", 0 <= d < (fb - fa) / 2),
+        ("tuck_length", 0 < Tl < Hp - T / 2),
+        ("tuck_corner_radius", 0 <= r <= Tl and 2 * r <= ty1 - ty0),
+        ("lock_tab_width", not tabs or 0 < wt and sx1 - sx0 < Bp - 2 * c),
+        ("length", ty1 - ty0 > 0 and Lp > 2 * Ds + T),
+        ("arc_segments", arc_segments >= 1),
+    )
+    for name, ok in checks:
+        if not ok:
+            raise ValueError(f"{name} out of range")
+
+    panels: list[Panel] = []
+    edges: list[Edge] = []
+
+    def crease(p, q, role, a, b):
+        edges.append(Edge(p, q, LineType.CREASE, Fold.VALLEY, FOLD_ANGLE, role, (a, b)))
+
+    def cut(p, q):
+        edges.append(Edge(p, q, LineType.CUT, role=EdgeRole.OUTLINE))
+
+    # Base (first, so the fold preview keeps it put) ---------------------------
+    if tabs:
+        base_poly = [(xF1, 0.0), (sx0, 0.0), (sx0, Ds), (sx1, Ds), (sx1, 0.0),
+                     (xB1, 0.0), (xB1, Lp), (sx1, Lp), (sx1, Lp - Ds), (sx0, Lp - Ds),
+                     (sx0, Lp), (xF1, Lp)]
+    else:
+        base_poly = rect(xF1, 0.0, xB1, Lp)
+    panels.append(Panel("base", PanelKind.PANEL, base_poly, {"side": "base"}))
+    panels.append(Panel("front", PanelKind.PANEL, rect(xF0, 0.0, xF1, Lp), {"side": "front"}))
+    panels.append(Panel("rear", PanelKind.PANEL, rect(xB1, 0.0, xR1, Lp), {"side": "rear"}))
+    crease((xF1, 0.0), (xF1, Lp), EdgeRole.PANEL_CREASE, "front", "base")
+    crease((xB1, 0.0), (xB1, Lp), EdgeRole.PANEL_CREASE, "base", "rear")
+
+    # Lid and tuck --------------------------------------------------------------
+    panels.append(Panel("lid", PanelKind.FLAP, rect(xR1, 0.0, xL1, Lp),
+                        {"role": "lid", "closure": "lid", "parent": "rear",
+                         "fold_stage": "lid"}))
+    crease((xR1, 0.0), (xR1, Lp), EdgeRole.FLAP_CREASE, "rear", "lid")
+    tuck_path = []  # (start, end, centre) from (xL1, ty0) round to (xL1, ty1)
+    if r > 0:
+        tuck_path = [((xL1, ty0), (xT1 - r, ty0), None),
+                     ((xT1 - r, ty0), (xT1, ty0 + r), (xT1 - r, ty0 + r)),
+                     ((xT1, ty0 + r), (xT1, ty1 - r), None),
+                     ((xT1, ty1 - r), (xT1 - r, ty1), (xT1 - r, ty1 - r)),
+                     ((xT1 - r, ty1), (xL1, ty1), None)]
+    else:
+        tuck_path = [((xL1, ty0), (xT1, ty0), None), ((xT1, ty0), (xT1, ty1), None),
+                     ((xT1, ty1), (xL1, ty1), None)]
+    tuck_poly = [(xL1, ty0)]
+    for p, q, cen in tuck_path:
+        tuck_poly.extend(arc_points(cen, p, q, False, arc_segments) if cen else [q])
+    tuck_poly.pop()  # last point is (xL1, ty1), keep it once
+    tuck_poly.append((xL1, ty1))
+    panels.append(Panel("tuck", PanelKind.FLAP, tuck_poly,
+                        {"role": "tuck", "closure": "lid", "parent": "lid",
+                         "fold_stage": "lid_flaps"}))
+    crease((xL1, ty1), (xL1, ty0), EdgeRole.FLAP_CREASE, "lid", "tuck")
+
+    # Per end: ears, double end wall, lid side flap ------------------------------
+    for end, y0, s in (("end_1", 0.0, -1.0), ("end_2", Lp, 1.0)):
+        def Y(v):
+            return y0 + s * v
+
+        def box(xa, va, xb, vb):
+            return rect(xa, min(Y(va), Y(vb)), xb, max(Y(va), Y(vb)))
+
+        for wall, xa, xb in (("front", xF0 + 2 * T, xF1 - T),
+                             ("rear", xB1 + T, xR1 - 2 * T)):
+            nm = f"ear_{wall}_{end}"
+            panels.append(Panel(nm, PanelKind.FLAP, box(xa, 0.0, xb, El),
+                                {"role": "ear", "closure": end, "parent": wall,
+                                 "fold_layer": -1.0, "fold_stage": "ears"}))
+            crease((xa, y0), (xb, y0), EdgeRole.FLAP_CREASE, wall, nm)
+
+        outer, rim, inner = f"end_outer_{end}", f"end_rim_{end}", f"end_inner_{end}"
+        a, b = xF1 + c, xB1 - c
+        panels.append(Panel(outer, PanelKind.PANEL, box(a, 0.0, b, He),
+                            {"side": end, "fold_stage": "end"}))
+        if tabs:
+            crease((a, y0), (sx0, y0), EdgeRole.FLAP_CREASE, "base", outer)
+            crease((sx1, y0), (b, y0), EdgeRole.FLAP_CREASE, "base", outer)
+            cut((sx0, y0), (sx1, y0))
+            cut((sx0, y0), (sx0, Y(-Ds)))
+            cut((sx0, Y(-Ds)), (sx1, Y(-Ds)))
+            cut((sx1, Y(-Ds)), (sx1, y0))
+        else:
+            crease((a, y0), (b, y0), EdgeRole.FLAP_CREASE, "base", outer)
+        panels.append(Panel(rim, PanelKind.FLAP, box(a, He, b, He + 2 * T),
+                            {"role": "rim", "closure": end, "parent": outer,
+                             "fold_stage": "rim", "inside_measure": False}))
+        crease((a, Y(He)), (b, Y(He)), EdgeRole.FLAP_CREASE, outer, rim)
+        vi = He + 2 * T + Hi
+        if tabs:
+            ipoly = [(a, He + 2 * T), (b, He + 2 * T), (b, vi), (xm + wt / 2, vi),
+                     (xm + wt / 2, vi + Tt), (xm - wt / 2, vi + Tt), (xm - wt / 2, vi),
+                     (a, vi)]
+        else:
+            ipoly = [(a, He + 2 * T), (b, He + 2 * T), (b, vi), (a, vi)]
+        ipoly = [(x, Y(v)) for x, v in ipoly]
+        if s < 0:
+            ipoly = list(reversed(ipoly))
+        panels.append(Panel(inner, PanelKind.PANEL, ipoly,
+                            {"side": end, "fold_stage": "inner", "lock_tab": tabs}))
+        crease((a, Y(He + 2 * T)), (b, Y(He + 2 * T)), EdgeRole.FLAP_CREASE, rim, inner)
+
+        nm = f"lid_flap_{end}"
+        fpoly = [(fa, y0), (fb, y0), (fb - d, Y(Fl)), (fa + d, Y(Fl))]
+        if s < 0:
+            fpoly = list(reversed(fpoly))
+        panels.append(Panel(nm, PanelKind.FLAP, fpoly,
+                            {"role": "dust", "closure": "lid", "parent": "lid",
+                             "fold_layer": -3.0, "fold_stage": "lid_flaps"}))
+        crease((fa, y0), (fb, y0), EdgeRole.FLAP_CREASE, "lid", nm)
+
+    # Outline, counter-clockwise from the front wall's lower free corner ----------
+    def end_run(y0, s):
+        """Outline points along one end, left to right (s = -1, bottom) or
+        right to left (s = +1, top, returned reversed by the caller)."""
+        def Y(v):
+            return y0 + s * v
+
+        vi = He + 2 * T + Hi
+        pts = [(xF0, y0), (xF0 + 2 * T, y0), (xF0 + 2 * T, Y(El)), (xF1 - T, Y(El)),
+               (xF1 - T, y0), (xF1 + c, y0), (xF1 + c, Y(vi))]
+        if tabs:
+            pts += [(xm - wt / 2, Y(vi)), (xm - wt / 2, Y(vi + Tt)),
+                    (xm + wt / 2, Y(vi + Tt)), (xm + wt / 2, Y(vi))]
+        pts += [(xB1 - c, Y(vi)), (xB1 - c, y0), (xB1 + T, y0), (xB1 + T, Y(El)),
+                (xR1 - 2 * T, Y(El)), (xR1 - 2 * T, y0), (fa, y0), (fa + d, Y(Fl)),
+                (fb - d, Y(Fl)), (fb, y0), (xL1, y0)]
+        return pts
+
+    # each point is tagged with the segment that leaves it (None: a line)
+    ring: list[tuple[tuple[float, float], object]] = [
+        (p, None) for p in end_run(0.0, -1.0)]
+    for p, q, cen in tuck_path:  # up the tuck side
+        ring.append((p, (cen, False) if cen else None))
+    ring.append(((xL1, ty1), None))
+    ring.extend((p, None) for p in reversed(end_run(Lp, 1.0)))
+    ring = simplify_ring(ring)
+    for k, (p, tag) in enumerate(ring):
+        q = ring[(k + 1) % len(ring)][0]
+        if tag is None:
+            edges.append(Edge(p, q, LineType.CUT, role=EdgeRole.OUTLINE))
+        else:
+            cen, cw = tag
+            edges.append(Edge(p, q, LineType.CUT, role=EdgeRole.OUTLINE, center=cen,
+                              clockwise=cw))
+
+    metadata = {
+        "style": STYLE,
+        "name": NAME,
+        "units": "mm",
+        "viewed_from": "inside",
+        "erection": "M",
+        "inside": {"length": L, "width": W, "height": H},
+        "board_thickness": T,
+        "allowances": {"length": aL, "width": aB, "height": aH},
+        "crease_to_crease": {"length": Lp, "width": Bp, "height": Hp},
+        "stages": STAGES,
+        "end_wall": {"outer": He, "rim": 2 * T, "inner": Hi, "slot_depth": Ds,
+                     "lock_tab_length": Tt},
+        "lid": {"depth": Ld, "flap_length": Fl, "flap_taper": d,
+                "tuck_length": Tl, "tuck_corner_radius": r},
+        "unconfirmed": ["ear_length", "lid_flap_length", "lid_flap_taper",
+                        "tuck_length", "tuck_corner_radius", "lock_tab_width"],
+        "params": {
+            "length_allowance": aL,
+            "width_allowance": aB,
+            "height_allowance": aH,
+            "ear_length": El,
+            "lid_flap_length": Fl,
+            "lid_flap_taper": d,
+            "tuck_length": Tl,
+            "tuck_corner_radius": r,
+            "lock_tabs": lock_tabs,
+            "lock_tab_width": wt,
+            "arc_segments": int(arc_segments),
+        },
+    }
+    return FlatPattern(STYLE, panels, edges, metadata)
+
+
+SCHEMA = StyleSchema(
+    code=STYLE,
+    name=NAME,
+    standard="FEFCO",
+    length=Dimension("Length L (inside)", "Inside length, along the lid's hinge"),
+    width=Dimension("Width B (inside)", "Inside depth, front wall to rear wall"),
+    height=Dimension("Height H (inside)", "Inside height, base to lid"),
+    params=(
+        Param("length_allowance", "Length allowance",
+              tooltip="Added to L for the base length between the end creases",
+              auto="5T (double end walls, 2.5T per end)"),
+        Param("width_allowance", "Width allowance",
+              tooltip="Added to B for the base width between the wall creases",
+              auto="T (one board caliper)"),
+        Param("height_allowance", "Height allowance",
+              tooltip="Added to H for the wall height", auto="T (one board caliper)"),
+        Param("ear_length", "Ear length",
+              tooltip="How far the front and rear walls' ears reach into the "
+                      "end walls", auto="B/2 - T", unconfirmed=True),
+        Param("lid_flap_length", "Lid side flap length",
+              tooltip="Depth of the lid's side flaps", auto="0.5 x height",
+              unconfirmed=True),
+        Param("lid_flap_taper", "Lid side flap taper",
+              tooltip="How far each side of the lid flaps is cut back at the tip",
+              auto="0.35 x lid flap length", unconfirmed=True),
+        Param("tuck_length", "Tuck flap length",
+              tooltip="Depth of the lid's front tuck flap", auto="height - 2T",
+              unconfirmed=True),
+        Param("tuck_corner_radius", "Tuck corner radius",
+              tooltip="Radius of the tuck flap's two corners",
+              auto="0.6 x tuck length", unconfirmed=True),
+        Param("lock_tabs", "Locking tabs", kind="choice", default="yes",
+              choices=("yes", "no"),
+              tooltip="Inner end panels lock into slots in the base"),
+        Param("lock_tab_width", "Locking tab width",
+              tooltip="Width of each locking tab", auto="min(0.3 B, 40)",
+              unconfirmed=True),
+        Param("arc_segments", "Arc samples", kind="int", default=16, minimum=1,
+              tooltip="Points per arc in panel polygons (the cut edges keep "
+                      "exact arcs)"),
+    ),
+)
