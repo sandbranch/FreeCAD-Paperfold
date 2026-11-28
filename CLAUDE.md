@@ -411,3 +411,17 @@ comparatively mechanical once the math is right.
   against a `squashfs-root` symlink: 5 headless + 4 GUI markers OK; pytest
   215 passed on a uv Python 3.11 venv. `.gitignore` now `.venv*/` and
   `squashfs-root`.
+- 2026-11-28: grain direction (piece 6, partly). ECMA p. 6 has only the
+  MD/CD fibre direction symbol, no rule, so `grain` on both ECMA tuck
+  styles defaults to "unspecified" ("vertical" = along H, "horizontal").
+  `metadata["grain"] = {"axis", "kind": "MD"}`; `export.grain_arrow()`
+  (double-headed, on the first wall), DXF layer GRAIN (ACI 8) + 999 note,
+  SVG layer GRAIN, CFF2 `L,p,46,3,...` (spec: type 46 dimensions, aux 3
+  arrow heads both ends) + order line. Aspose reads the 46 line as a
+  CF2Line but omits dimension lines from its DXF rendering (read-back
+  script adjusted; now also covers 0200/0203/0320/0427/A20.20.01.01 and a
+  grain file: PAPERFOLD-CFF2-ASPOSE-OK). 224 pytest; styles and feature
+  checks still OK. Not done: grain in FreeCAD sketches, FEFCO flute
+  direction (FD) on FEFCO styles, slit lock / tongue tuck options (no
+  public source for their geometry was looked for or found; ECMA code
+  30 "scissor lock" is a different closure).

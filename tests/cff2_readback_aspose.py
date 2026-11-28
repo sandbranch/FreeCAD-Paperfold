@@ -107,7 +107,11 @@ def check_file(path, text, label):
     polys = [[tuple(v.dxf.location)[:2] for v in p.vertices]
              for p in doc.modelspace().query("POLYLINE")
              if p.dxf.get("color") != WATERMARK_COLOUR]
-    assert len(polys) == len(ours["lines"]) + len(ours["arcs"]), (label, len(polys))
+    # Aspose's DXF rendering leaves out type 46 (dimension) lines, which
+    # PaperFold uses for the grain arrow; the CF2Line check above already
+    # read them field by field.
+    drawn = [r for r in ours["lines"] if r["line_type"] != 46] + ours["arcs"]
+    assert len(polys) == len(drawn), (label, len(polys), len(drawn))
     # Aspose separates the line types the way we wrote them
     colours = [p.dxf.get("color") for p in doc.modelspace().query("POLYLINE")
                if p.dxf.get("color") != WATERMARK_COLOUR]
@@ -118,10 +122,11 @@ def check_file(path, text, label):
     two = [p for p in polys if len(p) == 2]
     segs = {(round(p[0][0], 9), round(p[0][1], 9), round(p[1][0], 9), round(p[1][1], 9))
             for p in two}
-    l0 = ours["lines"][0]
-    lmax = max(ours["lines"], key=lambda r: math.dist(r["start"], l0["start"]))
+    plain = [r for r in ours["lines"] if r["line_type"] != 46]
+    l0 = plain[0]
+    lmax = max(plain, key=lambda r: math.dist(r["start"], l0["start"]))
     # find the scale from the bounding boxes of all line endpoints
-    fx = [q for r in ours["lines"] for q in (r["start"], r["end"])]
+    fx = [q for r in ours["lines"] if r["line_type"] != 46 for q in (r["start"], r["end"])]
     px = [q for p in two for q in p]
     s = ((max(q[0] for q in px) - min(q[0] for q in px))
          / (max(q[0] for q in fx) - min(q[0] for q in fx)))
@@ -173,6 +178,8 @@ try:
         ("A20.20.03.01", (60, 30, 120, 0.5), {}, {}),
         ("A20.20.03.01", (60, 30, 120, 0.5), {}, {"face": "inside"}),
         ("A20.20.03.01", (100, 40, 150, 0.6), {}, {"subroutine": True}),
+        ("A20.20.03.01", (60, 30, 120, 0.5), {"grain": "vertical"}, {}),
+        ("0427", (300, 200, 100, 3), {}, {}),
     ]
     extra = os.environ.get("PAPERFOLD_CFF2_STYLES", "")
     from freecad.paperfold.core import STYLES
@@ -183,7 +190,8 @@ try:
     for code, dims, gkw, xkw in cases:
         pat = get_style(code)(*dims, **gkw)
         text = to_cff2(pat, **xkw)
-        tag = "_".join([code.replace(".", "")] + [f"{k}-{v}" for k, v in xkw.items()])
+        tag = "_".join([code.replace(".", "")]
+                       + [f"{k}-{v}" for k, v in {**gkw, **xkw}.items()])
         path = os.path.join(OUT, f"{tag}.cf2")
         with open(path, "w", encoding="ascii", newline="\n") as f:
             f.write(text)

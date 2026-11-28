@@ -145,10 +145,48 @@ def as_viewed_from(pattern: FlatPattern, face: str = "drawn") -> FlatPattern:
     return FlatPattern(pattern.style, panels, edges, meta)
 
 
+GRAIN_LAYER = "GRAIN"
+
+
+def grain_arrow(pattern: FlatPattern) -> list[tuple[tuple[float, float], tuple[float, float]]]:
+    """Segments of a double-headed arrow showing the board's grain (ECMA
+    fibre / machine direction, or FEFCO flute direction) when the pattern
+    has ``metadata["grain"]`` (``{"axis": "x" | "y", "kind": ...}``):
+    the shaft first, then the four head strokes. Drawn on the first wall
+    panel, 0.4 of its smaller side long. Double headed because the grain is
+    an axis, not a sense. Empty when no grain is set."""
+    g = pattern.metadata.get("grain")
+    if not g:
+        return []
+    walls = pattern.panels_of(PanelKind.PANEL) or pattern.panels
+    x0, y0, x1, y1 = walls[0].bbox
+    cx, cy = (x0 + x1) / 2, (y0 + y1) / 2
+    half = 0.2 * min(x1 - x0, y1 - y0)
+    h = 0.25 * half  # head stroke length
+    if g["axis"] == "y":
+        a, b = (cx, cy - half), (cx, cy + half)
+        heads = [(b, (cx - h, b[1] - h)), (b, (cx + h, b[1] - h)),
+                 (a, (cx - h, a[1] + h)), (a, (cx + h, a[1] + h))]
+    else:
+        a, b = (cx - half, cy), (cx + half, cy)
+        heads = [(b, (b[0] - h, cy - h)), (b, (b[0] - h, cy + h)),
+                 (a, (a[0] + h, cy - h)), (a, (a[0] + h, cy + h))]
+    return [(a, b)] + heads
+
+
+def _grain_note(pattern: FlatPattern) -> str:
+    g = pattern.metadata.get("grain")
+    if not g:
+        return ""
+    way = "vertical" if g["axis"] == "y" else "horizontal"
+    return f"; grain ({g.get('kind', 'MD')}) {way} on this drawing"
+
+
 def _face_note(pattern: FlatPattern) -> str:
     face = pattern.metadata.get("viewed_from", "inside")
     return (f"{pattern.style}, drawn viewed from the {face} of the box; "
-            f"valley and mountain are relative to that face; units mm")
+            f"valley and mountain are relative to that face; units mm"
+            + _grain_note(pattern))
 
 
 def _offset(pattern: FlatPattern, origin: str) -> tuple[float, float]:
@@ -214,11 +252,14 @@ def to_dxf(pattern: FlatPattern, layers: str | Mapping[str, str] | None = None,
         for v in pat:
             g(49, float(v))
     g(0, "ENDTAB")
-    g(0, "TABLE"); g(2, "LAYER"); g(70, len(layer_rows) + 1)
+    arrow = grain_arrow(pattern)
+    g(0, "TABLE"); g(2, "LAYER"); g(70, len(layer_rows) + 1 + bool(arrow))
     g(0, "LAYER"); g(2, "0"); g(70, 0); g(62, 7); g(6, "CONTINUOUS")
     for name, k in layer_rows.items():
         colour, ltype, _, _ = _LOOK[k]
         g(0, "LAYER"); g(2, name); g(70, 0); g(62, colour); g(6, ltype)
+    if arrow:  # annotation only: grey, never a tool layer
+        g(0, "LAYER"); g(2, GRAIN_LAYER); g(70, 0); g(62, 8); g(6, "CONTINUOUS")
     g(0, "ENDTAB")
     g(0, "ENDSEC")
 
@@ -234,6 +275,10 @@ def to_dxf(pattern: FlatPattern, layers: str | Mapping[str, str] | None = None,
             g(0, "LINE"); g(8, layer)
             g(10, e.start[0] + dx); g(20, e.start[1] + dy); g(30, 0.0)
             g(11, e.end[0] + dx); g(21, e.end[1] + dy); g(31, 0.0)
+    for (ax, ay), (bx, by) in arrow:
+        g(0, "LINE"); g(8, GRAIN_LAYER)
+        g(10, ax + dx); g(20, ay + dy); g(30, 0.0)
+        g(11, bx + dx); g(21, by + dy); g(31, 0.0)
     g(0, "ENDSEC")
     g(0, "EOF")
     return "\n".join(out) + "\n"
@@ -353,6 +398,16 @@ def to_svg(pattern: FlatPattern, layers: str | Mapping[str, str] | None = None,
             f'stroke-width="{_num(stroke_width)}" stroke-linecap="round" '
             f'stroke-linejoin="round"{dash_attr}>')
         out.extend(groups.pop(name))
+        out.append("</g>")
+    arrow = grain_arrow(pattern)
+    if arrow:
+        d = " ".join(f"M{tx(a)} L{tx(b)}" for a, b in arrow)
+        kind = pattern.metadata["grain"].get("kind", "MD")
+        out.append(f'<g id="{GRAIN_LAYER}" inkscape:groupmode="layer" '
+                   f'inkscape:label="{GRAIN_LAYER}" fill="none" stroke="#888888" '
+                   f'stroke-width="{_num(stroke_width)}" stroke-linecap="round">')
+        out.append(f'<path id="grain" d="{d}" data-grain="{_esc(kind)}" '
+                   f'data-axis="{pattern.metadata["grain"]["axis"]}"/>')
         out.append("</g>")
     out.append("</svg>")
     return "\n".join(out) + "\n"
@@ -479,6 +534,16 @@ def to_cff2(pattern: FlatPattern, face: str = "drawn", origin: str = "blank",
             body.append(f"A,{head},{sx},{sy},{ex},{ey},{cx},{cy},{d},0,0")
         else:
             body.append(f"L,{head},{sx},{sy},{ex},{ey},0,0")
+    grain = pattern.metadata.get("grain")
+    if grain:
+        # CFF2 line type 46 (dimensions), aux 3: arrow heads at both ends
+        (ax, ay), (bx, by) = grain_arrow(pattern)[0]
+        body.append(f"L,{_num(points['cut'])},46,3,{_num(ax + dx)},{_num(ay + dy)},"
+                    f"{_num(bx + dx)},{_num(by + dy)},0,0")
+        way = "vertical" if grain["axis"] == "y" else "horizontal"
+        out.insert(out.index("Generator : PaperFold"),
+                   _cff2_text(f"Grain : {grain.get('kind', 'MD')} {way}, "
+                              "type 46 arrow"))
     sub = main[:8]
     if subroutine:
         out += [f"C,{sub},0,0,0,1,1", "END", f"SUB,{sub}", *body, "END"]

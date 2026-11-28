@@ -387,6 +387,23 @@ control (the same file with every arc direction flipped is rejected).
 Prints `PAPERFOLD-CFF2-ASPOSE-OK` for FEFCO 0201 and the ECMA carton,
 both faces, both layouts.
 
+## Grain direction
+
+ECMA marks the board's fibre direction with an MD / CD symbol (ECMA code
+p. 6) but gives no rule for which way it should run, so the ECMA cartons
+take `grain="vertical"` (along H on the drawing), `"horizontal"` or
+`"unspecified"` (the default; nothing is drawn). When set, the pattern
+carries `metadata["grain"]` and every exporter shows it as a
+double-headed arrow on panel 1 (an axis, not a sense): DXF layer `GRAIN`
+(grey, never a tool layer) plus the header comment, SVG layer `GRAIN`
+with `data-grain` / `data-axis`, CFF2 one line of type 46 (dimensions),
+auxiliary type 3 (arrow heads at both ends, per the spec's predefined
+dimension arrows) plus an order block line. Aspose.CAD reads that CFF2
+line back field by field (it leaves dimension lines out of its own DXF
+rendering). Not drawn in the FreeCAD sketches yet. FEFCO's equivalent is
+the flute direction indicator (FD); the exporters accept
+`{"axis": ..., "kind": "FD"}` but no FEFCO style sets it yet.
+
 ## The data model
 
 A `FlatPattern` holds `Panel` polygons that tile the blank (walls, flaps,

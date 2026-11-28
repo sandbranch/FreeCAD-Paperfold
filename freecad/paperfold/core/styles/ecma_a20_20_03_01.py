@@ -119,6 +119,7 @@ def _build(
     glue_flap_taper: float | None = None,
     joint_gap: float | None = None,
     arc_segments: int = 16,
+    grain: str = "unspecified",
 ) -> FlatPattern:
     """Build the flat blank of a reverse (or, with ``straight``, straight)
     tuck end carton.
@@ -153,6 +154,12 @@ def _build(
         Panel 4 is shortened by this much at its free edge.
     arc_segments
         Points per arc in panel polygons (the edges keep the exact arcs).
+    grain
+        Fibre (machine) direction of the board on the blank as drawn:
+        ``"vertical"`` (along H), ``"horizontal"`` (across the panels) or
+        ``"unspecified"``. ECMA marks it with the MD / CD fibre direction
+        symbol (p. 6) but gives no rule for choosing it, so there is no
+        default; the exporters draw an arrow when it is set.
     """
     A, B, H, T = (float(v) for v in (length, width, height, board_thickness))
     for name, v in (("length", A), ("width", B), ("height", H), ("board_thickness", T)):
@@ -199,6 +206,7 @@ def _build(
         ("glue_flap_taper", 0 <= tg < Hp / 2),
         ("joint_gap", 0 <= jg < Bp - c),
         ("arc_segments", arc_segments >= 1),
+        ("grain", grain in ("unspecified", "vertical", "horizontal")),
     )
     for name, ok in checks:
         if not ok:
@@ -377,6 +385,9 @@ def _build(
             "glue_flap_width": G,
             "glue_flap_taper": tg,
         },
+        "grain": None if grain == "unspecified" else {
+            "axis": "y" if grain == "vertical" else "x", "kind": "MD",
+            "label": "fibre (machine) direction"},
         "unconfirmed": [
             "tuck_length", "tuck_corner_radius", "dust_flap_length",
             "dust_flap_taper", "glue_flap_width", "glue_flap_taper", "joint_gap",
@@ -401,6 +412,7 @@ def _build(
             "glue_flap_taper": tg,
             "joint_gap": jg,
             "arc_segments": int(arc_segments),
+            "grain": grain,
         },
     }
     return FlatPattern(style, panels, edges, metadata)
@@ -520,6 +532,10 @@ SCHEMA = StyleSchema(
         Param("joint_gap", "Joint gap",
               tooltip="Panel 4 is shortened by this much at its free edge",
               auto="T", unconfirmed=True),
+        Param("grain", "Grain (MD)", kind="choice", default="unspecified",
+              choices=("unspecified", "vertical", "horizontal"),
+              tooltip="Fibre (machine) direction on the blank as drawn: vertical "
+                      "runs along H. ECMA gives the symbol, not a rule"),
         Param("arc_segments", "Arc samples", kind="int", default=16, minimum=1,
               tooltip="Points per arc in panel polygons (the cut edges keep "
                       "exact arcs)"),
