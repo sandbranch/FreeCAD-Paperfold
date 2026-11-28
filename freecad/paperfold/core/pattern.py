@@ -444,6 +444,21 @@ def ring_edges(ring: list[tuple[Point, Any]], role: "EdgeRole" = None) -> list["
     return out
 
 
+def path_edges(points: list[Point], role: "EdgeRole" = None) -> list["Edge"]:
+    """Cut edges along an open polyline, skipping repeated points and
+    merging collinear runs."""
+    role = EdgeRole.OUTLINE if role is None else role
+    pts: list[Point] = []
+    for p in points:
+        if pts and _close(pts[-1], p):
+            continue
+        if len(pts) >= 2 and _collinear(pts[-2], pts[-1], p):
+            pts[-1] = p
+            continue
+        pts.append(p)
+    return [Edge(a, b, LineType.CUT, role=role) for a, b in zip(pts, pts[1:])]
+
+
 def _inside(p: Point, poly: list[Point]) -> bool:
     """Even-odd point in polygon (points on the boundary may go either way;
     callers probe loops that do not touch)."""

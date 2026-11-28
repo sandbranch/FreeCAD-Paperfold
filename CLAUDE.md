@@ -438,3 +438,25 @@ comparatively mechanical once the math is right.
   (point, tag) to cut edges). GUI styles render turns ECMA B trays over
   and uses 200 x 150 x 50. pytest 238, PAPERFOLD-STYLES-OK (8 styles),
   `renders/styles/fold_B40200000_*.png` looked at.
+- 2026-11-28: crash-lock bottoms: FEFCO 0711 (p. 61) and ECMA
+  A60.20.00.03 (p. 29; 60 = automatic 2P glued closure, 03 = top tuck on
+  panel 3), shared `styles/_crashlock.py`. Mechanism worked out from first
+  principles: the four hinges at the corner (two flap creases, wall
+  corner, diagonal) meet in one point, a spherical four-bar with one
+  degree of freedom; diagonal flat (angle 0) when erected; in the
+  knocked-down tube the glue area turns back over the L flap's outer face
+  and the B flap, folded in against its panel, is glued to it, which puts
+  B flaps on the inner layer, L flaps outer. L flaps interweave at the
+  notches: overlap listed in `metadata["expected_overlaps"]` (large, tens
+  of cm^3 at 300 x 200 x 150; honest, the slab model cannot do over/under).
+  0711 = 0201 builder (joint_panel width, bottom None) with the open bottom
+  cut swapped for the crash outline. A60 = reverse tuck pattern with its
+  bottom closure reflected to the top and the crash bottom added.
+  `pattern.path_edges()` (open polyline to cuts). FEFCO's diagonal is a
+  short-dash line (closest symbol PL), modelled as a crease (noted in
+  README). Tests `test_crashlock.py` (diagonal through the corner, layers,
+  negative control: B flap on the L layer hits the glue area), 259 pytest,
+  PAPERFOLD-STYLES-OK (10 styles, OCCT matches core), GUI renders
+  `renders/styles/fold_{0711,A60200003}_*.png` looked at, SVGs compared
+  with the PDF pages. Not modelled: the notch chamfers and lead-in slant
+  both drawings show (cosmetic), the knocked-down state.

@@ -40,6 +40,7 @@ freecad/                       namespace package (no __init__.py)
       styles/_slotted.py       shared builder for the FEFCO 02 slotted cases
       styles/ecma_a20_20_03_01.py, ecma_a20_20_01_01.py   same interface
       styles/ecma_b40_20_00_00.py   glued four-corner tray
+      styles/fefco_0711.py, ecma_a60_20_00_03.py, _crashlock.py   crash-lock bottoms
       params.py                declared parameter schema (labels, tooltips, defaults)
       export.py                production DXF (R12), SVG and CFF2 export
       fold.py                  fold kinematics and the structural check
@@ -427,8 +428,10 @@ mountains.
 | FEFCO 0203 | Full overlap container | p. 27 | inside exact for L >= 2B; shorter cases stack the inner flaps |
 | FEFCO 0320 | Full telescope half slotted box | p. 36 | lid lands over the body, inside exact |
 | FEFCO 0427 | Folder with double end walls (mailer) | p. 44 | inside exact, no interference at all |
+| FEFCO 0711 | Crash-lock bottom case | p. 61 | inside exact; the L flaps' interlock is an expected overlap |
 | ECMA A20.20.01.01 | Straight tuck end | ECMA code p. 24, coding p. 17 | both tucks land in panel 3 |
 | ECMA A20.20.03.01 | Reverse tuck end | ECMA code pp. 6 to 8, 17, 25 | tucks land in panels 3 and 1 |
+| ECMA A60.20.00.03 | Crash-lock bottom carton, tuck top | ECMA code p. 29, coding p. 17 | tuck lands in panel 1; interlock expected |
 | ECMA B40.20.00.00 | Glued four-corner tray | ECMA code p. 41, coding pp. 34 to 35 | corner flaps glued inside the end walls, no interference |
 
 The FEFCO code PDF is FEFCO's own: "International Fibreboard Case Code",
@@ -471,6 +474,31 @@ locking tab width (min(0.3 B, 40)). `lock_tabs="no"` drops tabs and slots.
 
 **A20.20.01.01**: the reverse tuck generator with the bottom closure on
 panel 1 (former code A2320); same clearances and unconfirmed parameters.
+
+**Crash-lock bottom (0711, A60.20.00.03)**: shared builder
+`styles/_crashlock.py`. Long-side ("L", ECMA A) flaps carry a 45 degree
+crease from one wall corner and a notch near the middle; the part on the
+corner side of the crease and notch (the glue area) is glued to the
+neighbouring short-side flap, which makes the bottom erect itself. First
+principles: the diagonal lies on the 45 degree line through the wall
+corner (the four hinges meet in one point, so the bottom folds flat with
+the tube), it is flat (angle 0) when erected and outward in the
+knocked-down tube (CO from the inside), so the glued short-side flaps lie
+on the inner layer (`fold_layer` -1/2) and the long-side flaps on the
+outer (+1/2): height allowance 2T as 0201. The default notch position puts
+the two notches side by side at the middle and makes the short-side flap
+as deep as the glue area is wide, as both drawings show. The two
+long-side flaps interweave at the notches, which flat slabs cannot model,
+so their overlap is reported as expected. Unconfirmed: long-side flap
+depth (0.75 B), notch width, short-side flap taper. FEFCO draws the
+diagonal with a short-dash line matching no p. 5 symbol exactly (closest
+PL); it is a crease here. 0711 takes its body and top flaps from the 0201
+builder (panel order B, L, B, L as drawn; glue tab on the first B panel,
+where FEFCO draws it on the last L panel: same seam corner). A60.20.00.03's
+top closure is the reverse tuck end's bottom closure (tuck on panel 3)
+reflected to the top, so its clearances carry over; its diagonals are on
+the A panels' right-hand corners, the mirror image of 0711's, because
+ECMA draws the outside.
 
 **B40.20.00.00**: base A x B, four single walls H, a corner glue flap at
 each end of the two A walls (40 "glued tray with 4 single walls", 20
