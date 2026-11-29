@@ -3,7 +3,9 @@
 
 FEFCO Code 12th edition (2022), p. 53, read at 330 dpi, the default: the
 same layout with two locking tabs and slots per end (centred a quarter of
-B from each wall) instead of one; ``edition="2007"`` or
+B from each wall) instead of one, and lid side flaps about H deep with
+rounded corners (``lid_flap_shape``, measured on the page's vector paths)
+instead of the 11th edition's half-height tapered ones; ``edition="2007"`` or
 ``lock_tab_count=1`` gives the 11th edition's single tab. 0427.1, new in
 the 12th edition, the two-piece variant, is built here too
 (``_variant="0427.1"``, see :mod:`fefco_0427_1`).
@@ -43,8 +45,10 @@ First-principles geometry (mid-plane hinges, as for the other styles)
 Unconfirmed defaults (explicit parameters)
     * ``ear_length`` = B/2 - T (the most that leaves 2T between the ears;
       FEFCO's drawing shows a little under half B)
-    * ``lid_flap_length`` = 0.5 x the score-to-score height,
-      ``lid_flap_taper`` = 0.35 x lid flap length
+    * ``lid_flap_length`` = H + allowance - T, ``lid_flap_taper`` = 0.18
+      and ``lid_flap_corner_radius`` = 0.15 x lid flap length (12th
+      edition, as drawn); 11th edition ("tapered"): 0.5 x the
+      score-to-score height, taper 0.35 x, square corners
     * ``tuck_length`` = height - 2T (FEFCO draws the tuck nearly full
       depth), ``tuck_corner_radius`` = 0.6 x tuck length
     * ``lock_tab_width`` = min(0.3 x B, 40 mm)
@@ -52,6 +56,8 @@ Unconfirmed defaults (explicit parameters)
 """
 
 from __future__ import annotations
+
+import math
 
 from ..messages import error, out_of_range
 
@@ -85,6 +91,24 @@ EDITIONS = FEFCO_EDITIONS
 STAGES = ["body", "ears", "end", "rim", "inner", "lid_flaps", "lid"]
 STAGES_04271 = ["body", "ears", "assemble", "end", "rim", "inner", "lid_flaps", "lid"]
 BLANK_GAP = 20.0  # mm between the 0427.1 body and lid blanks on the drawing
+LID_FLAP_SHAPES = ("auto", "rounded", "tapered")
+
+
+def _fillet_reach(r: float, d: float, depth: float) -> float:
+    """Distance from a lid side flap's free corner to the tangent points of
+    a fillet of radius ``r`` (slant cut back ``d`` over ``depth``)."""
+    return r * math.tan(math.atan2(depth, d) / 2)
+
+
+def _reverse_run(run: list) -> list:
+    """A run of (point, tag of the segment to the next point) in reverse
+    order: each arc moves to its other end and turns the other way; the
+    new last point gets a line (its segment leaves the run)."""
+    out = []
+    for k in range(len(run) - 1, -1, -1):
+        tag = run[k - 1][1] if k else None
+        out.append((run[k][0], None if tag is None else (tag[0], not tag[1])))
+    return out
 
 
 def _tuck_parts(panels, crease, xL1, xT1, ty0, ty1, Tl, r, inset, ears, cut_corners,
@@ -191,6 +215,8 @@ def _build(
     ear_lead_in_depth: float | None = None,
     lid_flap_length: float | None = None,
     lid_flap_taper: float | None = None,
+    lid_flap_shape: str = "auto",
+    lid_flap_corner_radius: float | None = None,
     tuck_length: float | None = None,
     tuck_corner_radius: float | None = None,
     tuck_ears: str = "yes",
@@ -230,6 +256,15 @@ def _build(
     lid_flap_length, lid_flap_taper
         Depth of the lid's side flaps and how far each side is cut back at
         the tip.
+    lid_flap_shape, lid_flap_corner_radius
+        ``"rounded"``: side flaps about H deep (H + allowance - T, so the tip
+        stays clear of the base), sides slanting in 0.18 of the depth, the
+        free corners rounded (radius 0.15 of the depth), as the 12th
+        edition draws 0427 and 0427.1 (p. 53, measured on the vector
+        paths); ``"tapered"``: half the wall height deep, sides cut back
+        0.35 of the depth, square corners, as the 11th edition draws 0427;
+        ``"auto"`` (default): rounded, or tapered for ``edition="2007"``.
+        The corner radius applies to either shape (0 = square).
     tuck_length, tuck_corner_radius
         Depth of the lid's front tuck flap and the radius of its corners
         (the corner radius is used only without tuck ears).
@@ -304,8 +339,15 @@ def _build(
     ld = pick(ear_lead_in_depth, ld_auto)
     lead = wl > T + 1e-9 and ld > 1e-9
     s1 = max(T, min(0.1 * Hp, wl))  # where the lead-in starts, from the base crease
-    Fl = pick(lid_flap_length, 0.5 * Hp)
-    d = pick(lid_flap_taper, 0.35 * Fl)
+    if lid_flap_shape not in LID_FLAP_SHAPES:
+        raise error("lid_flap_shape must be 'auto', 'rounded' or 'tapered'")
+    shape = lid_flap_shape
+    if shape == "auto":
+        shape = "tapered" if (edition == "2007" and not two) else "rounded"
+    rounded = shape == "rounded"
+    Fl = pick(lid_flap_length, Hp - T if rounded else 0.5 * Hp)
+    d = pick(lid_flap_taper, (0.18 if rounded else 0.35) * Fl)
+    fr = pick(lid_flap_corner_radius, 0.15 * Fl if rounded else 0.0)
     Tl = pick(tuck_length, Hp - 2 * T)
     if tuck_corners not in ("round", "cut"):
         raise error("tuck_corners must be 'round' or 'cut'")
@@ -357,8 +399,11 @@ def _build(
         ("ear_length", 0 < El <= Bp / 2 - T / 2 + 1e-9),
         ("ear_lead_in_width", 0 <= wl and (not lead or wl < (xR1 - xB1) - 2 * T)),
         ("ear_lead_in_depth", 0 <= ld < El),
-        ("lid_flap_length", not flaps or 0 < Fl < Hp - T),
+        ("lid_flap_length", not flaps or 0 < Fl <= Hp - T + 1e-9),
         ("lid_flap_taper", not flaps or 0 <= d < (fb - fa) / 2),
+        ("lid_flap_corner_radius", not flaps or (
+            fr >= 0 and 2 * _fillet_reach(fr, d, Fl) <= fb - fa - 2 * d + 1e-9
+            and _fillet_reach(fr, d, Fl) <= math.hypot(d, Fl) + 1e-9)),
         ("tuck_length", 0 < Tl < Hp - T / 2),
         ("tuck_corner_radius", 0 <= r <= Tl and 2 * r <= ty1 - ty0),
         ("tuck_corner_inset", not cut_corners or (r <= inset and 2 * inset < ty1 - ty0)),
@@ -428,6 +473,33 @@ def _build(
             pts += [(xf + dirn * T, El - e)]
         return pts
 
+    def flap_run(y0, s) -> list:
+        """A lid side flap's free outline from (fa, y0) to (fb, y0), as
+        (point, tag of the segment to the next point) in that order."""
+        def Y(v):
+            return y0 + s * v
+        if fr <= 0:
+            return [((fa, y0), None), ((fa + d, Y(Fl)), None), ((fb - d, Y(Fl)), None),
+                    ((fb, y0), None)]
+        sl = math.hypot(d, Fl)
+        ux, uy = d / sl, Fl / sl
+        t = _fillet_reach(fr, d, Fl)
+        cw = s > 0  # end_2 runs left to right turning right
+        return [((fa, y0), None),
+                ((fa + d - t * ux, Y(Fl - t * uy)), ((fa + d + t, Y(Fl - fr)), cw)),
+                ((fa + d + t, Y(Fl)), None),
+                ((fb - d - t, Y(Fl)), ((fb - d - t, Y(Fl - fr)), cw)),
+                ((fb - d + t * ux, Y(Fl - t * uy)), None),
+                ((fb, y0), None)]
+
+    def flap_poly(y0, s) -> list:
+        """The flap's panel polygon (arcs sampled), counter-clockwise."""
+        run = flap_run(y0, s)
+        poly = [run[0][0]]
+        for (p, tag), (q, _) in zip(run, run[1:]):
+            poly.extend(arc_points(tag[0], p, q, tag[1], arc_segments) if tag else [q])
+        return poly if s < 0 else list(reversed(poly))
+
     # Per end: ears, double end wall, lid side flap ------------------------------
     for end, y0, s in (("end_1", 0.0, -1.0), ("end_2", Lp, 1.0)):
         def Y(v):
@@ -493,18 +565,16 @@ def _build(
         if not flaps or two:
             continue
         nm = f"lid_flap_{end}"
-        fpoly = [(fa, y0), (fb, y0), (fb - d, Y(Fl)), (fa + d, Y(Fl))]
-        if s < 0:
-            fpoly = list(reversed(fpoly))
-        panels.append(Panel(nm, PanelKind.FLAP, fpoly,
+        panels.append(Panel(nm, PanelKind.FLAP, flap_poly(y0, s),
                             {"role": "dust", "closure": "lid", "parent": "lid",
                              "fold_layer": -3.0, "fold_stage": "lid_flaps"}))
         crease((fa, y0), (fb, y0), EdgeRole.FLAP_CREASE, "lid", nm)
 
     # Outline, counter-clockwise from the front wall's lower free corner ----------
     def end_run(y0, s):
-        """Outline points along one end, left to right (s = -1, bottom) or
-        right to left (s = +1, top, returned reversed by the caller)."""
+        """Outline along one end, left to right, as (point, tag of the
+        segment to the next point); the caller reverses the top one
+        (s = +1) with :func:`_reverse_run`."""
         def Y(v):
             return y0 + s * v
 
@@ -520,7 +590,7 @@ def _build(
             pts += [(xB1 - c, Y(vi)), (xB1 - c, y0), (xB1, y0), (xB1, w)]
             pts += [(x, Y(v)) for x, v in ear_floor("rear")]
             pts += [(xR1 - 2 * T, Y(El - e)), (xR1 - 2 * T, w), (xR1, w)]
-            return pts
+            return [(p, None) for p in pts]
         pts = [(xF0, y0), (xF0 + 2 * T, y0), (xF0 + 2 * T, Y(El))]
         pts += [(x, Y(v)) for x, v in reversed(ear_floor("front"))]
         pts += [(xF1 + c, y0), (xF1 + c, Y(vi))]
@@ -531,10 +601,10 @@ def _build(
         pts += [(xB1 - c, Y(vi)), (xB1 - c, y0)]
         pts += [(x, Y(v)) for x, v in ear_floor("rear")]
         pts += [(xR1 - 2 * T, Y(El)), (xR1 - 2 * T, y0)]
+        run = [(p, None) for p in pts]
         if flaps:
-            pts += [(fa, y0), (fa + d, Y(Fl)), (fb - d, Y(Fl)), (fb, y0)]
-        pts += [(xL1, y0)]
-        return pts
+            run += flap_run(y0, s)
+        return run + [((xL1, y0), None)]
 
     def outline(ring) -> None:
         """Cut edges round a ring of (point, tag of the segment leaving it:
@@ -549,13 +619,12 @@ def _build(
                 edges.append(Edge(p, q, LineType.CUT, role=EdgeRole.OUTLINE, center=cen,
                                   clockwise=cw))
 
-    ring: list[tuple[tuple[float, float], object]] = [
-        (p, None) for p in end_run(0.0, -1.0)]
+    ring: list[tuple[tuple[float, float], object]] = end_run(0.0, -1.0)
     for p, q, cen in tuck_path:  # up the tuck side
         ring.append((p, (cen, False) if cen else None))
     if not two:
         ring.append(((xL1, ty1), None))
-    ring.extend((p, None) for p in reversed(end_run(Lp, 1.0)))
+    ring.extend(_reverse_run(end_run(Lp, 1.0)))
     outline(ring)
 
     place = None
@@ -579,10 +648,7 @@ def _build(
         tuck_path = add_lid(xs1, "lid_wall")
         for end, y0, s in (("end_1", ly0, -1.0), ("end_2", ly1, 1.0)):
             nm = f"lid_flap_{end}"
-            fpoly = [(fa, y0), (fb, y0), (fb - d, y0 + s * Fl), (fa + d, y0 + s * Fl)]
-            if s < 0:
-                fpoly = list(reversed(fpoly))
-            panels.append(Panel(nm, PanelKind.FLAP, fpoly,
+            panels.append(Panel(nm, PanelKind.FLAP, flap_poly(y0, s),
                                 {"role": "dust", "closure": "lid", "parent": "lid",
                                  "fold_layer": -float(nk), "fold_stage": "lid_flaps"}))
             crease((fa, y0), (fb, y0), EdgeRole.FLAP_CREASE, "lid", nm)
@@ -594,15 +660,15 @@ def _build(
         def lid_run(y0, s):
             def Y(v):
                 return y0 + s * v
-            return [(xs0, y0), (xs0 + T, y0), (xs0 + T, Y(Es)), (xs1 - 2 * T, Y(Es)),
-                    (xs1 - 2 * T, y0), (fa, y0), (fa + d, Y(Fl)), (fb - d, Y(Fl)),
-                    (fb, y0), (xL1, y0)]
+            return ([(p, None) for p in ((xs0, y0), (xs0 + T, y0), (xs0 + T, Y(Es)),
+                                         (xs1 - 2 * T, Y(Es)), (xs1 - 2 * T, y0))]
+                    + flap_run(y0, s) + [((xL1, y0), None)])
 
-        ring = [(p, None) for p in lid_run(ly0, -1.0)]
+        ring = lid_run(ly0, -1.0)
         for p, q, cen in tuck_path:
             ring.append((p, (cen, False) if cen else None))
         ring.append(((xL1, ty1), None))
-        ring.extend((p, None) for p in reversed(lid_run(ly1, 1.0)))
+        ring.extend(_reverse_run(lid_run(ly1, 1.0)))
         outline(ring)
         # Folded, the lid piece lies with its rear wall flat and the lid
         # rising to +z; turn it so the wall stands at x = xB1 + T (one
@@ -626,10 +692,12 @@ def _build(
         "end_wall": {"outer": He, "rim": rim_w, "inner": Hi, "slot_depth": Ds,
                      "lock_tab_length": Tt},
         "lid": {"depth": Ld, "flap_length": Fl, "flap_taper": d,
+                "flap_shape": shape, "flap_corner_radius": fr,
                 "tuck_length": Tl, "tuck_corner_radius": r,
                 "tuck_ears": ears, "tuck_ear_length": Er if ears else 0.0,
                 "tuck_ear_radius": Rr if ears else 0.0},
         "unconfirmed": ["ear_length", "lid_flap_length", "lid_flap_taper",
+                        "lid_flap_corner_radius",
                         "tuck_length", "tuck_corner_radius", "lock_tab_width"],
         "params": {
             "length_allowance": aL,
@@ -640,6 +708,8 @@ def _build(
             "ear_lead_in_depth": ld,
             "lid_flap_length": Fl,
             "lid_flap_taper": d,
+            "lid_flap_shape": lid_flap_shape,
+            "lid_flap_corner_radius": fr,
             "tuck_length": Tl,
             "tuck_corner_radius": r,
             "tuck_ears": tuck_ears,
@@ -666,10 +736,12 @@ def _build(
         return FlatPattern(STYLE_04271, panels, edges, metadata)
     if not flaps:
         metadata["style"], metadata["name"] = STYLE_0421, NAME_0421
-        for k in ("flap_length", "flap_taper", "tuck_ear_length", "tuck_ear_radius"):
+        for k in ("flap_length", "flap_taper", "flap_shape", "flap_corner_radius",
+                  "tuck_ear_length", "tuck_ear_radius"):
             metadata["lid"].pop(k, None)
         metadata["lid"]["tuck_ears"] = False
-        for k in ("lid_flap_length", "lid_flap_taper", "tuck_ears", "tuck_ear_length",
+        for k in ("lid_flap_length", "lid_flap_taper", "lid_flap_shape",
+                  "lid_flap_corner_radius", "tuck_ears", "tuck_ear_length",
                   "tuck_ear_radius", "edition"):
             metadata["params"].pop(k)
         metadata["unconfirmed"] = [u for u in metadata["unconfirmed"]
@@ -730,11 +802,21 @@ SCHEMA = StyleSchema(
               tooltip="How far back from the ear's tip the lead-in slant starts",
               auto="0.25 x ear length", unconfirmed=True),
         Param("lid_flap_length", "Lid side flap length",
-              tooltip="Depth of the lid's side flaps", auto="0.5 x height",
+              tooltip="Depth of the lid's side flaps",
+              auto="height + allowance - T (rounded), 0.5 x that height (tapered)",
               unconfirmed=True),
         Param("lid_flap_taper", "Lid side flap taper",
               tooltip="How far each side of the lid flaps is cut back at the tip",
-              auto="0.35 x lid flap length", unconfirmed=True),
+              auto="0.18 x lid flap length (rounded), 0.35 x (tapered)",
+              unconfirmed=True),
+        Param("lid_flap_shape", "Lid side flap shape", kind="choice", default="auto",
+              choices=LID_FLAP_SHAPES,
+              tooltip="rounded: about H deep with rounded corners, as the 12th "
+                      "edition draws it; tapered: half the height deep, as the "
+                      "11th edition draws it; auto: by the edition"),
+        Param("lid_flap_corner_radius", "Lid side flap corner radius",
+              tooltip="Radius of the lid side flaps' two free corners (0: square)",
+              auto="0.15 x lid flap length (rounded), 0 (tapered)", unconfirmed=True),
         Param("tuck_length", "Tuck flap length",
               tooltip="Depth of the lid's front tuck flap", auto="height - 2T",
               unconfirmed=True),

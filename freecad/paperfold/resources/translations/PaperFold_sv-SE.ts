@@ -179,7 +179,7 @@
         <translation>Rapporten som meddelandemallar och argument (JSON), för översättning</translation>
     </message>
     <message>
-        <location filename="../../gui/_schema_strings.py" line="+441"/>
+        <location filename="../../gui/_schema_strings.py" line="+450"/>
         <source>Added to L to get the score-to-score length panels</source>
         <translation>Läggs till L för längdpanelernas mått bigg till bigg</translation>
     </message>
@@ -929,12 +929,22 @@
         <translation>Insticksflikens hörnradie</translation>
     </message>
     <message>
-        <location line="+54"/>
+        <location line="+49"/>
+        <source>Derive lid side flap length automatically: height + allowance - T (rounded), 0.5 x that height (tapered)</source>
+        <translation>Beräkna lockets sidofliklängd automatiskt: höjd + tillägg - T (rundade), 0,5 x den höjden (avsmalnande)</translation>
+    </message>
+    <message>
+        <location line="+3"/>
+        <source>Derive lid side flap taper automatically: 0.18 x lid flap length (rounded), 0.35 x (tapered)</source>
+        <translation>Beräkna lockets sidofliksavsmalning automatiskt: 0,18 x lockfliklängd (rundade), 0,35 x (avsmalnande)</translation>
+    </message>
+    <message>
+        <location line="+8"/>
         <source>Derive tuck corner radius automatically: 0.6 x tuck length</source>
         <translation>Beräkna insticksflikens hörnradie automatiskt: 0,6 x instickslängd</translation>
     </message>
     <message>
-        <location line="-52"/>
+        <location line="-58"/>
         <source>Tuck Corner Radius Auto</source>
         <translation>Insticksflikens hörnradie (auto)</translation>
     </message>
@@ -1234,12 +1244,7 @@
         <translation>Beräkna örats införingsdjup automatiskt: 0,25 x örats längd</translation>
     </message>
     <message>
-        <location line="+1"/>
-        <source>Derive lid side flap length automatically: 0.5 x height</source>
-        <translation>Beräkna lockets sidofliklängd automatiskt: 0,5 x höjd</translation>
-    </message>
-    <message>
-        <location line="+1"/>
+        <location line="+2"/>
         <source>How far each side of the lid flaps is cut back at the tip</source>
         <translation>Hur långt varje sida av lockflikarna skärs tillbaka vid spetsen</translation>
     </message>
@@ -1249,14 +1254,39 @@
         <translation>Lockets sidofliksavsmalning</translation>
     </message>
     <message>
-        <location line="+1"/>
-        <source>Derive lid side flap taper automatically: 0.35 x lid flap length</source>
-        <translation>Beräkna lockets sidofliksavsmalning automatiskt: 0,35 x lockfliklängd</translation>
+        <location line="+2"/>
+        <source>Lid Flap Taper Auto</source>
+        <translation>Lockets sidofliksavsmalning (auto)</translation>
     </message>
     <message>
         <location line="+1"/>
-        <source>Lid Flap Taper Auto</source>
-        <translation>Lockets sidofliksavsmalning (auto)</translation>
+        <source>rounded: about H deep with rounded corners, as the 12th edition draws it; tapered: half the height deep, as the 11th edition draws it; auto: by the edition</source>
+        <translation>rundade: ungefär H djupa med rundade hörn, som 12:e upplagan ritar dem; avsmalnande: halva höjden djupa, som 11:e upplagan ritar dem; auto: efter upplagan</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>Lid Flap Shape</source>
+        <translation>Lockflikarnas form</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>Radius of the lid side flaps&apos; two free corners (0: square)</source>
+        <translation>Radie på lockets sidoflikars två fria hörn (0: raka)</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>Lid Flap Corner Radius</source>
+        <translation>Lockflikarnas hörnradie</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>Derive lid side flap corner radius automatically: 0.15 x lid flap length (rounded), 0 (tapered)</source>
+        <translation>Beräkna lockets sidoflikars hörnradie automatiskt: 0,15 x lockfliklängd (rundade), 0 (avsmalnande)</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>Lid Flap Corner Radius Auto</source>
+        <translation>Lockflikarnas hörnradie (auto)</translation>
     </message>
     <message>
         <location line="+2"/>
@@ -1352,6 +1382,11 @@
         <location line="+1"/>
         <source>Derive ear lead-in width automatically: 0.2 x height</source>
         <translation>Beräkna örats införingsbredd automatiskt: 0,2 x höjd</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>rounded: about H deep with rounded corners, as drawn; tapered: half the height deep, as 0427&apos;s 11th edition drawing; auto: rounded</source>
+        <translation>rundade: ungefär H djupa med rundade hörn, som ritat; avsmalnande: halva höjden djupa, som 0427 i 11:e upplagan; auto: rundade</translation>
     </message>
     <message>
         <location line="+1"/>
@@ -2539,7 +2574,7 @@
         <translation>Vikningsvy...</translation>
     </message>
     <message>
-        <location filename="../../gui/_schema_strings.py" line="-431"/>
+        <location filename="../../gui/_schema_strings.py" line="-438"/>
         <source>Derive {label} automatically: {rule}</source>
         <translation>Beräkna {label} automatiskt: {rule}</translation>
     </message>
@@ -3183,6 +3218,11 @@
     </message>
     <message>
         <location line="+6"/>
+        <source>lid_flap_shape must be &apos;auto&apos;, &apos;rounded&apos; or &apos;tapered&apos;</source>
+        <translation>lid_flap_shape måste vara &apos;auto&apos;, &apos;rounded&apos; eller &apos;tapered&apos;</translation>
+    </message>
+    <message>
+        <location line="+1"/>
         <source>bottom</source>
         <translation>botten</translation>
     </message>
@@ -3331,7 +3371,7 @@
 <context>
     <name>PaperFoldStyle</name>
     <message>
-        <location filename="../../gui/_schema_strings.py" line="-419"/>
+        <location filename="../../gui/_schema_strings.py" line="-428"/>
         <source>Half slotted container (HSC)</source>
         <translation>Halv amerikanerlåda (HSC)</translation>
     </message>
@@ -4091,12 +4131,7 @@
         <translation>B/2 - T</translation>
     </message>
     <message>
-        <location line="+56"/>
-        <source>0.5 x height</source>
-        <translation>0,5 x höjd</translation>
-    </message>
-    <message>
-        <location line="+1"/>
+        <location line="+57"/>
         <source>Lid side flap taper</source>
         <translation>Lockets sidofliksavsmalning</translation>
     </message>
@@ -4106,12 +4141,7 @@
         <translation>Hur långt varje sida av lockflikarna skärs tillbaka vid spetsen</translation>
     </message>
     <message>
-        <location line="+1"/>
-        <source>0.35 x lid flap length</source>
-        <translation>0,35 x lockfliklängd</translation>
-    </message>
-    <message>
-        <location line="+1"/>
+        <location line="+10"/>
         <source>0.6 x tuck length</source>
         <translation>0,6 x instickslängd</translation>
     </message>
@@ -4156,17 +4186,17 @@
         <translation>min(räckvidd; instickslängd - T)</translation>
     </message>
     <message>
-        <location line="-52"/>
+        <location line="-60"/>
         <source>Inner end panels lock into slots in the base</source>
         <translation>De inre gavelpanelerna låses i slitsar i bottnen</translation>
     </message>
     <message>
-        <location line="+53"/>
+        <location line="+61"/>
         <source>min(0.3 B, 40)</source>
         <translation>min(0,3 B; 40)</translation>
     </message>
     <message>
-        <location line="+24"/>
+        <location line="+25"/>
         <source>Crash-lock bottom case</source>
         <translation>Låda med automatbotten (crash-lock)</translation>
     </message>
@@ -4456,12 +4486,12 @@
         <translation>Hur långt lockbiggarna ligger bortom sidoflikarnas biggar</translation>
     </message>
     <message>
-        <location line="-277"/>
+        <location line="-286"/>
         <source>Lid depth</source>
         <translation>Lockdjup</translation>
     </message>
     <message>
-        <location line="+278"/>
+        <location line="+287"/>
         <source>Depth of the lid from its hinge to the tuck flap crease</source>
         <translation>Lockets djup från gångjärnsbiggen till insticksflikens bigg</translation>
     </message>
@@ -4516,12 +4546,12 @@
         <translation>insticksflikens sidospel + T</translation>
     </message>
     <message>
-        <location line="-274"/>
+        <location line="-283"/>
         <source>Dust flap length</source>
         <translation>Dammflikens längd</translation>
     </message>
     <message>
-        <location line="+275"/>
+        <location line="+284"/>
         <source>Depth of the dust (side) flaps</source>
         <translation>Djup på dammflikarna (sidoflikarna)</translation>
     </message>
@@ -4586,7 +4616,7 @@
         <translation>Invändig längd, mellan gavelstyckena</translation>
     </message>
     <message>
-        <location line="-227"/>
+        <location line="-236"/>
         <source>Width W (inside)</source>
         <translation>Bredd W (invändig)</translation>
     </message>
@@ -4891,7 +4921,57 @@
         <translation>0,25 x örats längd</translation>
     </message>
     <message>
-        <location line="+11"/>
+        <location line="+1"/>
+        <source>height + allowance - T (rounded), 0.5 x that height (tapered)</source>
+        <translation>höjd + tillägg - T (rundade), 0,5 x den höjden (avsmalnande)</translation>
+    </message>
+    <message>
+        <location line="+3"/>
+        <source>0.18 x lid flap length (rounded), 0.35 x (tapered)</source>
+        <translation>0,18 x lockfliklängd (rundade), 0,35 x (avsmalnande)</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>Lid side flap shape</source>
+        <translation>Lockets sidofliksform</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>rounded: about H deep with rounded corners, as the 12th edition draws it; tapered: half the height deep, as the 11th edition draws it; auto: by the edition</source>
+        <translation>rundade: ungefär H djupa med rundade hörn, som 12:e upplagan ritar dem; avsmalnande: halva höjden djupa, som 11:e upplagan ritar dem; auto: efter upplagan</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>auto</source>
+        <translation>auto</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>rounded</source>
+        <translation>rundade</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>tapered</source>
+        <translation>avsmalnande</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>Lid side flap corner radius</source>
+        <translation>Lockets sidoflikars hörnradie</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>Radius of the lid side flaps&apos; two free corners (0: square)</source>
+        <translation>Radie på lockets sidoflikars två fria hörn (0: raka)</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>0.15 x lid flap length (rounded), 0 (tapered)</source>
+        <translation>0,15 x lockfliklängd (rundade), 0 (avsmalnande)</translation>
+    </message>
+    <message>
+        <location line="+7"/>
         <source>Without tuck ears: round corners, or cut corners (sides slanting in from the hinge ends, rounded into the free edge) as the 12th edition draws 0421</source>
         <translation>Utan insticksöron: rundade hörn, eller avskurna hörn (sidor som lutar in från gångjärnets ändar, rundade in i den fria kanten) som 12:e upplagan ritar 0421</translation>
     </message>
@@ -4929,6 +5009,11 @@
         <location line="+1"/>
         <source>0.2 x height</source>
         <translation>0,2 x höjd</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>rounded: about H deep with rounded corners, as drawn; tapered: half the height deep, as 0427&apos;s 11th edition drawing; auto: rounded</source>
+        <translation>rundade: ungefär H djupa med rundade hörn, som ritat; avsmalnande: halva höjden djupa, som 0427 i 11:e upplagan; auto: rundade</translation>
     </message>
     <message>
         <location line="+3"/>

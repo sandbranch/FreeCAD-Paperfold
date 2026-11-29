@@ -10,7 +10,7 @@ of the 3D sketch. Two blanks:
       0427 (outer panel, rim, inner panel with two locking tabs into two
       slots at the base crease).
     * Lid piece: a rear wall H with an ear at both ends, the lid W+ with
-      tapered side flaps at both ends, and the tuck with an ear at each end
+      rounded side flaps about H deep at both ends, and the tuck with an ear at each end
       (as 0427's tuck).
 
 The drawing puts the lid piece's ear creases between the base's end
@@ -59,6 +59,7 @@ def generate(length, width, height, board_thickness, *, length_allowance=None,
              width_allowance=None, height_allowance=None, ear_length=None, ear_lead_in_width=None,
              ear_lead_in_depth=None,
              lid_wall_ear_length=None, lid_flap_length=None, lid_flap_taper=None,
+             lid_flap_shape="auto", lid_flap_corner_radius=None,
              tuck_length=None, tuck_corner_radius=None, tuck_ears="yes",
              tuck_corners="round", tuck_corner_inset=None, tuck_ear_length=None,
              tuck_ear_radius=None, lock_tabs="yes", lock_tab_width=None,
@@ -71,6 +72,8 @@ def generate(length, width, height, board_thickness, *, length_allowance=None,
                      ear_lead_in_width=ear_lead_in_width,
                      ear_lead_in_depth=ear_lead_in_depth,
                      lid_flap_length=lid_flap_length, lid_flap_taper=lid_flap_taper,
+                     lid_flap_shape=lid_flap_shape,
+                     lid_flap_corner_radius=lid_flap_corner_radius,
                      tuck_length=tuck_length, tuck_corner_radius=tuck_corner_radius,
                      tuck_ears=tuck_ears, tuck_corners=tuck_corners,
                      tuck_corner_inset=tuck_corner_inset, tuck_ear_length=tuck_ear_length,
@@ -92,6 +95,11 @@ def _params():
             p = type(p)(**{**p.__dict__, "auto": "0.2 x height"})
         if p.name == "ear_lead_in_depth":
             p = type(p)(**{**p.__dict__, "auto": "0.25 x ear length"})
+        if p.name == "lid_flap_shape":
+            p = type(p)(**{**p.__dict__,
+                           "tooltip": "rounded: about H deep with rounded corners, as "
+                                      "drawn; tapered: half the height deep, as 0427's "
+                                      "11th edition drawing; auto: rounded"})
         if p.name == "lock_tab_count":
             p = type(p)(**{**p.__dict__, "default": 2, "auto": ""})
         out.append(p)

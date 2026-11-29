@@ -53,7 +53,7 @@ def _without_fold(edges, fixed):
 def test_fixtures_present():
     commits = {c for c, _ in BOXES}
     assert {"95e8963", "56005ad", "aeef340", "9508a89", "9f6ae42", "da56c73",
-            "0f1625c", "7fb612d"} <= commits
+            "0f1625c", "7fb612d", "95db444"} <= commits
     assert len(BOXES) > 80
 
 

@@ -179,7 +179,7 @@
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../gui/_schema_strings.py" line="+441"/>
+        <location filename="../../gui/_schema_strings.py" line="+450"/>
         <source>Added to L to get the score-to-score length panels</source>
         <translation type="unfinished"></translation>
     </message>
@@ -929,12 +929,22 @@
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location line="+54"/>
+        <location line="+49"/>
+        <source>Derive lid side flap length automatically: height + allowance - T (rounded), 0.5 x that height (tapered)</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location line="+3"/>
+        <source>Derive lid side flap taper automatically: 0.18 x lid flap length (rounded), 0.35 x (tapered)</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location line="+8"/>
         <source>Derive tuck corner radius automatically: 0.6 x tuck length</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location line="-52"/>
+        <location line="-58"/>
         <source>Tuck Corner Radius Auto</source>
         <translation type="unfinished"></translation>
     </message>
@@ -1234,12 +1244,7 @@
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location line="+1"/>
-        <source>Derive lid side flap length automatically: 0.5 x height</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location line="+1"/>
+        <location line="+2"/>
         <source>How far each side of the lid flaps is cut back at the tip</source>
         <translation type="unfinished"></translation>
     </message>
@@ -1249,13 +1254,38 @@
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location line="+1"/>
-        <source>Derive lid side flap taper automatically: 0.35 x lid flap length</source>
+        <location line="+2"/>
+        <source>Lid Flap Taper Auto</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
         <location line="+1"/>
-        <source>Lid Flap Taper Auto</source>
+        <source>rounded: about H deep with rounded corners, as the 12th edition draws it; tapered: half the height deep, as the 11th edition draws it; auto: by the edition</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>Lid Flap Shape</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>Radius of the lid side flaps&apos; two free corners (0: square)</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>Lid Flap Corner Radius</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>Derive lid side flap corner radius automatically: 0.15 x lid flap length (rounded), 0 (tapered)</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>Lid Flap Corner Radius Auto</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
@@ -1351,6 +1381,11 @@
     <message>
         <location line="+1"/>
         <source>Derive ear lead-in width automatically: 0.2 x height</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>rounded: about H deep with rounded corners, as drawn; tapered: half the height deep, as 0427&apos;s 11th edition drawing; auto: rounded</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
@@ -2539,7 +2574,7 @@
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../gui/_schema_strings.py" line="-431"/>
+        <location filename="../../gui/_schema_strings.py" line="-438"/>
         <source>Derive {label} automatically: {rule}</source>
         <translation type="unfinished"></translation>
     </message>
@@ -3183,6 +3218,11 @@
     </message>
     <message>
         <location line="+6"/>
+        <source>lid_flap_shape must be &apos;auto&apos;, &apos;rounded&apos; or &apos;tapered&apos;</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location line="+1"/>
         <source>bottom</source>
         <translation type="unfinished"></translation>
     </message>
@@ -3331,7 +3371,7 @@
 <context>
     <name>PaperFoldStyle</name>
     <message>
-        <location filename="../../gui/_schema_strings.py" line="-419"/>
+        <location filename="../../gui/_schema_strings.py" line="-428"/>
         <source>Half slotted container (HSC)</source>
         <translation type="unfinished"></translation>
     </message>
@@ -4091,12 +4131,7 @@
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location line="+56"/>
-        <source>0.5 x height</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location line="+1"/>
+        <location line="+57"/>
         <source>Lid side flap taper</source>
         <translation type="unfinished"></translation>
     </message>
@@ -4106,12 +4141,7 @@
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location line="+1"/>
-        <source>0.35 x lid flap length</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location line="+1"/>
+        <location line="+10"/>
         <source>0.6 x tuck length</source>
         <translation type="unfinished"></translation>
     </message>
@@ -4156,17 +4186,17 @@
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location line="-52"/>
+        <location line="-60"/>
         <source>Inner end panels lock into slots in the base</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location line="+53"/>
+        <location line="+61"/>
         <source>min(0.3 B, 40)</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location line="+24"/>
+        <location line="+25"/>
         <source>Crash-lock bottom case</source>
         <translation type="unfinished"></translation>
     </message>
@@ -4456,12 +4486,12 @@
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location line="-277"/>
+        <location line="-286"/>
         <source>Lid depth</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location line="+278"/>
+        <location line="+287"/>
         <source>Depth of the lid from its hinge to the tuck flap crease</source>
         <translation type="unfinished"></translation>
     </message>
@@ -4516,12 +4546,12 @@
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location line="-274"/>
+        <location line="-283"/>
         <source>Dust flap length</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location line="+275"/>
+        <location line="+284"/>
         <source>Depth of the dust (side) flaps</source>
         <translation type="unfinished"></translation>
     </message>
@@ -4586,7 +4616,7 @@
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location line="-227"/>
+        <location line="-236"/>
         <source>Width W (inside)</source>
         <translation type="unfinished"></translation>
     </message>
@@ -4891,7 +4921,57 @@
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location line="+11"/>
+        <location line="+1"/>
+        <source>height + allowance - T (rounded), 0.5 x that height (tapered)</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location line="+3"/>
+        <source>0.18 x lid flap length (rounded), 0.35 x (tapered)</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>Lid side flap shape</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>rounded: about H deep with rounded corners, as the 12th edition draws it; tapered: half the height deep, as the 11th edition draws it; auto: by the edition</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>auto</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>rounded</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>tapered</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>Lid side flap corner radius</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>Radius of the lid side flaps&apos; two free corners (0: square)</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>0.15 x lid flap length (rounded), 0 (tapered)</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location line="+7"/>
         <source>Without tuck ears: round corners, or cut corners (sides slanting in from the hinge ends, rounded into the free edge) as the 12th edition draws 0421</source>
         <translation type="unfinished"></translation>
     </message>
@@ -4928,6 +5008,11 @@
     <message>
         <location line="+1"/>
         <source>0.2 x height</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>rounded: about H deep with rounded corners, as drawn; tapered: half the height deep, as 0427&apos;s 11th edition drawing; auto: rounded</source>
         <translation type="unfinished"></translation>
     </message>
     <message>

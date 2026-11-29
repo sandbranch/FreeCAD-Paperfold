@@ -2,13 +2,16 @@
 # Regenerate the backward compatibility fixtures in tests/data: for each
 # old commit, a git worktree in .refs/wt/, FreeCAD (memory capped, via
 # tests/run_freecad.sh) saving one document with that version's Boxes.
-# Run one at a time; see tools/make_legacy_fixture.py.
+# Run one at a time; see tools/make_legacy_fixture.py. Arguments: only
+# those commits (default all).
 set -e
 repo=$(cd "$(dirname "$0")/.." && pwd)
 cd "$repo"
 mkdir -p .refs/wt tests/data
 # commit before the change it tests, and extra Boxes (style, kwargs)
+only=" $* "
 while read -r sha extras; do
+    [ "$only" = "  " ] || case "$only" in *" $sha "*) ;; *) continue ;; esac
     wt=.refs/wt/$sha
     [ -d "$wt" ] || git worktree add --detach "$wt" "$sha" >/dev/null
     cp tools/make_legacy_fixture.py "$wt/"
@@ -26,4 +29,5 @@ aeef340
 da56c73
 0f1625c [["0215", {"tuck_corner": 5}]]
 7fb612d [["0427", {"ear_length": 80}], ["0427", {"edition": "2007"}], ["0421", {"ear_length": 70}], ["0427.1", {"lid_wall_ear_length": 60}], ["0711", {"edition": "2007"}], ["0711", {"crash_b_depth": 120}]]
+95db444 [["0427", {"lid_flap_length": 40}], ["0427", {"edition": "2007"}], ["0427.1", {"lid_flap_taper": 5}]]
 LIST

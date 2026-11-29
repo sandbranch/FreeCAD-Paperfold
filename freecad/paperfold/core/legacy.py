@@ -35,8 +35,9 @@ from typing import Any, Callable
 #: Hidden integer property of a Box: the format its document was saved in.
 FORMAT_PROP = "PaperFoldFormat"
 #: The current format. 1: 0215 tuck corners round by default. 2: ear
-#: lead-ins on 0421/0427/0427.1, rounded B flap corners on 0711.
-FORMAT = 2
+#: lead-ins on 0421/0427/0427.1, rounded B flap corners on 0711. 3: 0427 /
+#: 0427.1 lid side flaps about H deep with rounded corners.
+FORMAT = 3
 
 #: (property whose absence dates the document, or the format number that
 #: introduced the change; styles it applies to; function (style, values)
@@ -119,6 +120,13 @@ def _b_corners(style: str, v: dict) -> dict:
     return {"CrashBCornerRadiusAuto": False, "CrashBCornerRadius": 0.0}
 
 
+def _lid_flaps(style: str, v: dict) -> dict:
+    # Before format 3 the 0427 / 0427.1 lid side flaps were half the wall
+    # height deep, tapered 0.35 of that, square corners ("tapered" keeps
+    # those auto rules, so the flaps still follow H).
+    return {"LidFlapShape": "tapered"}
+
+
 STEPS: tuple[Step, ...] = (
     ("DustFlapTuckClearance", ("ECMA A20.20.03.01",), _dust_flap_tuck,
      "56005ad, 2026-11-28, fold preview"),
@@ -138,6 +146,8 @@ STEPS: tuple[Step, ...] = (
      "format 2, 2026-11-29, ear lead-ins as the 12th edition draws them"),
     (2, ("FEFCO 0711",), _b_corners,
      "format 2, 2026-11-29, 0711 B flap corners rounded as drawn"),
+    (3, ("FEFCO 0427", "FEFCO 0427.1"), _lid_flaps,
+     "format 3, 2026-11-29, 0427 lid side flaps as the 12th edition draws them"),
 )
 
 

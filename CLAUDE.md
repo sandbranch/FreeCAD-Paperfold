@@ -1000,3 +1000,23 @@ comparatively mechanical once the math is right.
   the page, /Count, pdftotext in English and Swedish, qpdf, CLI). 10
   Swedish texts. 24-page catalogue rendered (pdftoppm) and looked at,
   Swedish pages too. 863 pytest (3.14), 866 (3.11).
+- 2026-11-29: CI for the push of 95db444 green (run 46227934896). 0427 /
+  0427.1 lid side flaps (piece 1), measured on p. 53's vector paths
+  (`.refs/fefco12/p53.svg`): depth from the flap's own crease = H (21.40
+  pt on a 21.40 pt wall; 0427.1 20.44 on 20.12), slant 0.178 of the depth,
+  fillet radius 0.149 (tangent lengths solved from the Bezier ends). New
+  `lid_flap_shape` ("auto" default: rounded, or tapered for edition 2007;
+  0427.1 auto = rounded) and `lid_flap_corner_radius`; rounded: depth
+  Hp - T (folded at layer -3 the tip stops T/2 above the base face), taper
+  0.18, radius 0.15 of the depth; tapered: the old 0.5 Hp / 0.35 / square.
+  Exact arcs in the outline (end runs now carry (point, tag);
+  `_reverse_run` flips arcs for the top end), sampled in the panel. Legacy
+  FORMAT 3: `LidFlapShape` "tapered" on 0427 / 0427.1 (a choice, so the
+  old auto rules still follow H); fixture `legacy_95db444.FCStd` (format
+  2), `make_legacy_fixtures.sh` takes commit arguments. Tests
+  `test_fefco_0427_lid_flaps.py` (15: tangency, analytic area with
+  fillets, fold check over 4 sizes, negative controls layer -2 and a flap
+  into the base, legacy step). 21 Swedish texts. 930 pytest (3.11),
+  PAPERFOLD-LEGACY-OK (278 boxes), -STYLES-OK, -FEATURE-OK; blank SVG
+  looked at against p. 53. Not modelled: the drawing's crease 3 pt in
+  from the end crease (our layer offset) and the hinge relief nicks.

@@ -37,6 +37,7 @@ from legacy_fixtures import FIXTURES, edge_set  # noqa: E402
 EDITION_STYLES = dict((s[0], s[1]) for s in STEPS)["Edition"]
 FOLD_FIXES = {("95e8963", "0201 extra0")}  # see tests/test_legacy.py
 FORMAT1 = {"7fb612d"}  # fixtures saved with PaperFoldFormat 1
+FORMAT2 = {"95db444"}  # ... and 2
 
 
 def edges(box):
@@ -79,13 +80,16 @@ try:
             else:
                 assert new == saved[b.Name], (commit, b.Label)
             assert b.PaperFoldFormat == FORMAT, (commit, b.Label)
-            if b.Style == "FEFCO 0215" and commit not in FORMAT1:
+            if b.Style == "FEFCO 0215" and commit not in FORMAT1 | FORMAT2:
                 assert b.TuckCorners == "cut", (commit, b.Label)
-            # every fixture predates format 2 (ear lead-ins, 0711 B corners)
-            if b.Style in ("FEFCO 0421", "FEFCO 0427", "FEFCO 0427.1"):
+            # every fixture predates format 3 (0427 lid side flaps)
+            if b.Style in ("FEFCO 0427", "FEFCO 0427.1"):
+                assert b.LidFlapShape == "tapered", (commit, b.Label)
+            # format 2: ear lead-ins, 0711 B corners
+            if commit not in FORMAT2 and b.Style in ("FEFCO 0421", "FEFCO 0427", "FEFCO 0427.1"):
                 assert not b.EarLeadInWidthAuto and b.EarLeadInWidth.Value == 0, \
                     (commit, b.Label)
-            if b.Style == "FEFCO 0711":
+            if b.Style == "FEFCO 0711" and commit not in FORMAT2:
                 assert not b.CrashBCornerRadiusAuto and b.CrashBCornerRadius.Value == 0, \
                     (commit, b.Label)
             if b.Style in EDITION_STYLES and (pre_edition or "extra" not in b.Label):
@@ -128,6 +132,7 @@ try:
     doc = App.newDocument("LegacyNew")
     box = make_parametric_box("0427", 300, 200, 150, 4, doc=doc)
     assert box.Edition == "2022" and box.LockTabCountAuto and box.LockTabCount == 2
+    assert box.LidFlapShape == "auto" and box.LidFlapCornerRadiusAuto
     box = make_parametric_box("0421", 300, 200, 150, 4, doc=doc)
     assert box.TuckCorners == "cut"
     box = make_parametric_box("0215", 300, 200, 150, 4, doc=doc)

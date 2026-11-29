@@ -45,7 +45,8 @@ from . import fefco_0427 as _m
 STYLE = _m.STYLE_0421
 NAME = _m.NAME_0421
 
-_DROP = ("lid_flap_length", "lid_flap_taper", "tuck_ears", "tuck_ear_length",
+_DROP = ("lid_flap_length", "lid_flap_taper", "lid_flap_shape", "lid_flap_corner_radius",
+         "tuck_ears", "tuck_ear_length",
          "tuck_ear_radius", "edition")
 
 

@@ -715,7 +715,7 @@ style. Per style:
 | 0410 | end flaps on the front panel, none on the lid's front flap ("v"), lid longer as for 0409; the 11th edition's drawing, as read before, had them the other way round | `edition` "2022": front panel end flaps, plain front flap, lid offset 2T; "2007" keeps the old blank |
 | 0421 | the 11th edition's end walls were unreadable, the 12th settles them | built from the 12th edition, ear lead-ins as drawn |
 | 0426 | three lock tabs and slots (11th: two) | `lock_tab_count` (auto 3 for "2022", 2 for "2007"), tabs at 0.21, 0.5, 0.79 L |
-| 0427 | two locking tabs and slots per end (11th: one); ears with a lead-in at the tip; 0427.1 (two-piece variant) is new, built as its own style | `lock_tab_count` auto 2 for "2022", 1 for "2007" |
+| 0427 | two locking tabs and slots per end (11th: one); ears with a lead-in at the tip; lid side flaps about H deep with rounded corners (11th: half H, tapered); 0427.1 (two-piece variant) is new, built as its own style | `lock_tab_count` auto 2 for "2022", 1 for "2007"; `lid_flap_shape` "auto" = rounded for "2022", tapered for "2007" |
 | 0601 | the 12th edition settles the end pieces | built from the 12th edition (no change) |
 | 0711 | drawn mirrored (L, W, L, W, tab on the first L); notch chamfer the full notch depth, shallower lead-in, L flap outer side tapered, W flap free-edge corners rounded | `edition` "2022": cut-detail profile `fefco2022`; panel order kept |
 | 0215, 0216 | 12th pp. 22 to 23: clean vector drawings of the snap-lock bottom (the 11th edition's were too coarse; no hooks, a notch and a tongue) | built from the 12th edition |
@@ -740,15 +740,17 @@ flap and seam clearances (explicit values) and `TuckCorners` "cut" on
 its absence cannot date a document; a Box now carries a hidden
 `PaperFoldFormat` number (absent = 0), and later steps are keyed by it:
 format 2 turns the ear lead-ins off (0421, 0427, 0427.1; explicit 0) and
-the 0711 B flap corner radius (explicit 0) for documents saved before. New Boxes get the current
+the 0711 B flap corner radius (explicit 0) for documents saved before;
+format 3 sets `LidFlapShape` "tapered" on 0427 and 0427.1 (the half-height
+tapered lid side flaps, whose auto rules still follow H). New Boxes get the current
 defaults. Switch `Edition` to "2022" (or turn an option's Auto back on) to
 take the newer drawing. Options added without a geometry change
 (`grain`, `flute_direction`) need nothing. A 0427 saved with an explicit
 `LockTabCount` other than 1 keeps it (Auto off).
 
 Checked against real old documents: `tests/data/legacy_<commit>.FCStd`,
-saved by FreeCAD running eight older commits (`tools/make_legacy_fixtures.sh`
-makes them from git worktrees), 229 Boxes over every style each version
+saved by FreeCAD running nine older commits (`tools/make_legacy_fixtures.sh`
+makes them from git worktrees), 278 Boxes over every style each version
 had. `tests/test_legacy.py` (pure Python, reads Document.xml) and
 `tests/freecad_legacy_check.py` (FreeCAD: open, recompute, compare with
 the saved PatternJSON, switch to 2022, resave and reopen) both find every
@@ -805,12 +807,13 @@ share the end, (B - 2T)/2 each), the front flap length (H - 2T).
 
 **0427**: front wall, base, rear wall, lid and rounded tuck across;
 double end walls (outer panel, 2T rim, inner panel with a locking tab in
-a slot at the base crease); ears on the front and rear walls; tapered lid
-side flaps. Layers in each end wall from outside: outer panel, ear (T in),
+a slot at the base crease); ears on the front and rear walls; lid side
+flaps. Layers in each end wall from outside: outer panel, ear (T in),
 inner panel (2T), lid side flap (3T), so the allowances are L 5T, B T,
 H T, the outer end panel is H - T (the lid rests on the rim) and the inner
 panel H - 1.5T plus a T long tab; slot 3T deep and T wider than the tab.
-Unconfirmed: ear length (B/2 - T), lid flap length (0.5 H) and taper,
+Unconfirmed: ear length (B/2 - T), lid flap length, taper and corner
+radius (see below),
 tuck length (H - 2T, FEFCO draws it nearly full depth) and corner radius,
 locking tab width (min(0.3 B, 40)). `lock_tabs="no"` drops tabs and slots.
 Tuck ears (`tuck_ears="yes"`, the default): on p. 44 the tuck column runs
@@ -834,12 +837,26 @@ over the last third), so the ear slides past the base into the end wall.
 The 11th edition's ears are plain (`edition="2007"`: width 0); a width of
 T or less gives the plain ear. The lid piece's ears on 0427.1 are drawn
 plain and stay so.
+Lid side flaps (12th edition, p. 53, measured on the vector paths of both
+0427 and 0427.1): about H deep from their own crease (21.40 pt against a
+21.40 pt wall on 0427), the sides slanting in 0.18 of the depth, the free
+corners rounded with a radius of 0.15 of the depth, tangent to slant and
+free edge (exact arcs in the outline). `lid_flap_shape="rounded"` gives
+that with depth H + allowance - T, so folded (layer 3T in, inside the
+inner end panel) the tip stops T/2 above the base's inside face;
+`"tapered"` gives the 11th edition's half-height flaps (taper 0.35 of the
+depth, square corners); `"auto"` (default) follows `edition`.
+`lid_flap_corner_radius` overrides the radius on either shape. Kept from
+the earlier model: the flaps hinge on the end crease line (the drawing's
+crease sits about 3 pt further in, the layer offset this model puts in
+`fold_layer`), and the small relief nicks at the hinge ends are not cut.
 
 **0427.1** (new in the 12th edition, p. 53, read from the page's vector
 paths with `pdftocairo -svg`): two blanks. The body is 0427 without the
 lid: base W x L+, a wall H on each long side with an ear at each end, and
 the double end walls with two locking tabs each. The lid piece is a rear
-wall H with an ear at each end, the lid W+ with tapered side flaps and
+wall H with an ear at each end, the lid W+ with rounded side flaps (as
+0427's, about H deep) and
 the tuck with ears. The drawing puts the lid piece's ear creases between
 the base's end creases and the body walls' ear creases, so its rear wall
 stands outside the body's rear wall and its ears go into the end walls

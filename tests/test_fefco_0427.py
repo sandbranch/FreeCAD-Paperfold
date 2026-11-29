@@ -48,7 +48,7 @@ def test_double_end_walls(mailer):
 def test_all_creases_inward(mailer):
     creases = mailer.edges_of(LineType.CREASE)
     assert all(e.fold.value == "valley" and e.angle == 90 for e in creases)
-    assert mailer.counts() == {"cut": 84, "crease": 22, "perforation": 0}  # ear lead-ins
+    assert mailer.counts() == {"cut": 88, "crease": 22, "perforation": 0}  # + flap fillets
     old = get_style("0427")(L, B, H, T, edition="2007")  # one tab per end
     assert old.counts() == {"cut": 60, "crease": 20, "perforation": 0}
     plain = get_style("0427")(L, B, H, T, tuck_ears="no", edition="2007")
@@ -58,7 +58,7 @@ def test_all_creases_inward(mailer):
 def test_without_lock_tabs():
     p = get_style("0427")(L, B, H, T, lock_tabs="no")
     assert len(p.cut_loops()) == 1
-    assert p.counts() == {"cut": 52, "crease": 18, "perforation": 0}
+    assert p.counts() == {"cut": 56, "crease": 18, "perforation": 0}
     assert check(p)["ok"]
 
 
@@ -136,7 +136,7 @@ def test_tuck_ears_follow_the_drawing(mailer):
         assert e.area == approx(3.14159265 * depth ** 2 / 4, rel=2e-3)
         assert e.metadata["parent"] == "tuck" and e.metadata["fold_layer"] == -1.0
     assert e1.bbox[3] == approx(tuck.bbox[1]) and e2.bbox[1] == approx(tuck.bbox[3])
-    arcs = [e for e in mailer.edges if e.is_arc]
+    arcs = [e for e in mailer.edges if e.is_arc and e.start[0] > tuck.bbox[0] - 1e-9]
     assert len(arcs) == 2 and all(e.radius == approx(depth) for e in arcs)
 
 

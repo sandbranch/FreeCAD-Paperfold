@@ -135,6 +135,7 @@ STRINGS = (
     QT_TRANSLATE_NOOP("PaperFoldCore", "lid_clearance must not be negative"),
     QT_TRANSLATE_NOOP("PaperFoldCore", "lock_tabs must be 'yes' or 'no'"),
     QT_TRANSLATE_NOOP("PaperFoldCore", "tuck_ears must be 'yes' or 'no'"),
+    QT_TRANSLATE_NOOP("PaperFoldCore", "lid_flap_shape must be 'auto', 'rounded' or 'tapered'"),
     QT_TRANSLATE_NOOP("PaperFoldCore", "bottom"),
     QT_TRANSLATE_NOOP("PaperFoldCore", "crash_b"),
     QT_TRANSLATE_NOOP("PaperFoldCore", "crash_glue"),
