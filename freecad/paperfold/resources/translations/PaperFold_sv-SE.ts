@@ -179,7 +179,7 @@
         <translation>Rapporten som meddelandemallar och argument (JSON), för översättning</translation>
     </message>
     <message>
-        <location filename="../../gui/_schema_strings.py" line="+402"/>
+        <location filename="../../gui/_schema_strings.py" line="+407"/>
         <source>Added to L to get the score-to-score length panels</source>
         <translation>Läggs till L för längdpanelernas mått bigg till bigg</translation>
     </message>
@@ -1275,6 +1275,31 @@
     </message>
     <message>
         <location line="+1"/>
+        <source>Derive length allowance automatically: 7T (double end walls with two ear layers, 3.5T per end)</source>
+        <translation>Beräkna längdtillägg automatiskt: 7T (dubbla gavlar med två lager öron, 3,5T per gavel)</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>How far the ears of the lid piece&apos;s rear wall reach into the end walls</source>
+        <translation>Hur långt öronen på lockdelens bakvägg når in i gavlarna</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>Lid Wall Ear Length</source>
+        <translation>Lockdelens örlängd</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>Derive lid piece ear length automatically: min(0.35 x (B + T), ear length)</source>
+        <translation>Beräkna lockdelens örlängd automatiskt: min(0,35 x (B + T); örats längd)</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>Lid Wall Ear Length Auto</source>
+        <translation>Lockdelens örlängd (auto)</translation>
+    </message>
+    <message>
+        <location line="+1"/>
         <source>Added to L for the body&apos;s length between the end creases</source>
         <translation>Läggs till L för stommens längd mellan gavelbiggarna</translation>
     </message>
@@ -2319,7 +2344,7 @@
         <translation>Vikningsvy...</translation>
     </message>
     <message>
-        <location filename="../../gui/_schema_strings.py" line="-387"/>
+        <location filename="../../gui/_schema_strings.py" line="-392"/>
         <source>Derive {label} automatically: {rule}</source>
         <translation>Beräkna {label} automatiskt: {rule}</translation>
     </message>
@@ -3067,7 +3092,7 @@
 <context>
     <name>PaperFoldStyle</name>
     <message>
-        <location filename="../../gui/_schema_strings.py" line="-380"/>
+        <location filename="../../gui/_schema_strings.py" line="-385"/>
         <source>Half slotted container (HSC)</source>
         <translation>Halv amerikanerlåda (HSC)</translation>
     </message>
@@ -3902,7 +3927,7 @@
         <translation>min(0,3 B; 40)</translation>
     </message>
     <message>
-        <location line="+18"/>
+        <location line="+23"/>
         <source>Crash-lock bottom case</source>
         <translation>Låda med automatbotten (crash-lock)</translation>
     </message>
@@ -4192,12 +4217,12 @@
         <translation>Hur långt lockbiggarna ligger bortom sidoflikarnas biggar</translation>
     </message>
     <message>
-        <location line="-248"/>
+        <location line="-253"/>
         <source>Lid depth</source>
         <translation>Lockdjup</translation>
     </message>
     <message>
-        <location line="+249"/>
+        <location line="+254"/>
         <source>Depth of the lid from its hinge to the tuck flap crease</source>
         <translation>Lockets djup från gångjärnsbiggen till insticksflikens bigg</translation>
     </message>
@@ -4252,12 +4277,12 @@
         <translation>insticksflikens sidospel + T</translation>
     </message>
     <message>
-        <location line="-246"/>
+        <location line="-251"/>
         <source>Dust flap length</source>
         <translation>Dammflikens längd</translation>
     </message>
     <message>
-        <location line="+247"/>
+        <location line="+252"/>
         <source>Depth of the dust (side) flaps</source>
         <translation>Djup på dammflikarna (sidoflikarna)</translation>
     </message>
@@ -4322,7 +4347,7 @@
         <translation>Invändig längd, mellan gavelstyckena</translation>
     </message>
     <message>
-        <location line="-213"/>
+        <location line="-218"/>
         <source>Width W (inside)</source>
         <translation>Bredd W (invändig)</translation>
     </message>
@@ -4595,6 +4620,31 @@
         <location line="+5"/>
         <source>2 (12th edition), 1 (11th edition)</source>
         <translation>2 (12:e upplagan), 1 (11:e upplagan)</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>Two-piece folder with double end walls and tuck-in lid</source>
+        <translation>Vikask i två delar med dubbla gavlar och instickslock</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>7T (double end walls with two ear layers, 3.5T per end)</source>
+        <translation>7T (dubbla gavlar med två lager öron, 3,5T per gavel)</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>Lid piece ear length</source>
+        <translation>Lockdelens örlängd</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>How far the ears of the lid piece&apos;s rear wall reach into the end walls</source>
+        <translation>Hur långt öronen på lockdelens bakvägg når in i gavlarna</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>min(0.35 x (B + T), ear length)</source>
+        <translation>min(0,35 x (B + T); örats längd)</translation>
     </message>
     <message>
         <location line="+3"/>

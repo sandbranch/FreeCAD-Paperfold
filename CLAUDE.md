@@ -912,3 +912,27 @@ comparatively mechanical once the math is right.
   (arcs, radius, analytic area vs cut, fold check), legacy tests, FreeCAD
   legacy/feature/styles checks OK, 756 pytest on 3.11. Not done: 0427.1
   two-piece variant, ear lead-in tapers, 0711 W flap rounded corners.
+- 2026-11-29: CI for the push of bf0f463 green (run 46225108361). FEFCO
+  0427.1 (piece 1), 12th edition p. 53, read from the page's vector paths
+  (`pdftocairo -svg`, coordinates in pt, `.refs/fefco12/p53.svg`) and a
+  zoom of the 3D sketch (`z04271_*.png`): body = 0427 without the lid;
+  lid piece = rear wall with ears, lid W+, side flaps, tuck with ears. The
+  drawn ear crease insets (lid piece about half those of the body walls)
+  put the lid piece's wall outside the body's rear wall and its ears
+  outside the body's ears; nothing glued. Built in `fefco_0427._build`
+  (`_variant="0427.1"`; tuck code moved to `_tuck_parts`, lid to
+  `add_lid`, outline to `outline()`; 0427/0421 blanks unchanged, legacy
+  tests pass): layers 0 / lid piece ear / body ear / inner / lid flap, rim
+  3T, slots 4T, aL 7T, body walls end 2T in (ears hinge there, layer 0),
+  lid piece wall and lid T in, body rear wall Hp - T (else the lid hits
+  its top edge: found by the check, 1.4 cm^3), lid depth Bp, lid flaps
+  from 2T past the lid crease; `pieces` place = wall stands at x = xB1 +
+  T. Stages body, ears, assemble, end, rim, inner, lid_flaps, lid.
+  `styles/fefco_0427_1.py` (no `edition`), `lid_wall_ear_length` (hidden
+  from 0427's signature). Tests `test_fefco_0427_1.py` (11: 4 sizes,
+  layer stack touching in order, negative controls). Option snapshot gets
+  the new style. 10 Swedish texts. 769 pytest (3.14), 772 (3.11),
+  PAPERFOLD-STYLES-OK and -GUISTYLES-OK (21 styles), blank and fold
+  renders looked at. Not followed from the drawing: the 12th edition
+  draws the lid side flaps about H deep with rounded corners (on 0427 too);
+  ours keep 0427's 0.5 H tapered flaps.

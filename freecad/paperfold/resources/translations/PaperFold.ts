@@ -179,7 +179,7 @@
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../gui/_schema_strings.py" line="+402"/>
+        <location filename="../../gui/_schema_strings.py" line="+407"/>
         <source>Added to L to get the score-to-score length panels</source>
         <translation type="unfinished"></translation>
     </message>
@@ -1275,6 +1275,31 @@
     </message>
     <message>
         <location line="+1"/>
+        <source>Derive length allowance automatically: 7T (double end walls with two ear layers, 3.5T per end)</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>How far the ears of the lid piece&apos;s rear wall reach into the end walls</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>Lid Wall Ear Length</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>Derive lid piece ear length automatically: min(0.35 x (B + T), ear length)</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>Lid Wall Ear Length Auto</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location line="+1"/>
         <source>Added to L for the body&apos;s length between the end creases</source>
         <translation type="unfinished"></translation>
     </message>
@@ -2319,7 +2344,7 @@
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../gui/_schema_strings.py" line="-387"/>
+        <location filename="../../gui/_schema_strings.py" line="-392"/>
         <source>Derive {label} automatically: {rule}</source>
         <translation type="unfinished"></translation>
     </message>
@@ -3067,7 +3092,7 @@
 <context>
     <name>PaperFoldStyle</name>
     <message>
-        <location filename="../../gui/_schema_strings.py" line="-380"/>
+        <location filename="../../gui/_schema_strings.py" line="-385"/>
         <source>Half slotted container (HSC)</source>
         <translation type="unfinished"></translation>
     </message>
@@ -3902,7 +3927,7 @@
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location line="+18"/>
+        <location line="+23"/>
         <source>Crash-lock bottom case</source>
         <translation type="unfinished"></translation>
     </message>
@@ -4192,12 +4217,12 @@
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location line="-248"/>
+        <location line="-253"/>
         <source>Lid depth</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location line="+249"/>
+        <location line="+254"/>
         <source>Depth of the lid from its hinge to the tuck flap crease</source>
         <translation type="unfinished"></translation>
     </message>
@@ -4252,12 +4277,12 @@
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location line="-246"/>
+        <location line="-251"/>
         <source>Dust flap length</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location line="+247"/>
+        <location line="+252"/>
         <source>Depth of the dust (side) flaps</source>
         <translation type="unfinished"></translation>
     </message>
@@ -4322,7 +4347,7 @@
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location line="-213"/>
+        <location line="-218"/>
         <source>Width W (inside)</source>
         <translation type="unfinished"></translation>
     </message>
@@ -4594,6 +4619,31 @@
     <message>
         <location line="+5"/>
         <source>2 (12th edition), 1 (11th edition)</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>Two-piece folder with double end walls and tuck-in lid</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>7T (double end walls with two ear layers, 3.5T per end)</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>Lid piece ear length</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>How far the ears of the lid piece&apos;s rear wall reach into the end walls</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>min(0.35 x (B + T), ear length)</source>
         <translation type="unfinished"></translation>
     </message>
     <message>

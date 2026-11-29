@@ -310,6 +310,27 @@
   "tuck_length",
   "width_allowance"
  ],
+ "FEFCO 0427.1": [
+  "arc_segments",
+  "ear_length",
+  "flute_direction",
+  "height_allowance",
+  "length_allowance",
+  "lid_flap_length",
+  "lid_flap_taper",
+  "lid_wall_ear_length",
+  "lock_tab_count",
+  "lock_tab_width",
+  "lock_tabs",
+  "tuck_corner_inset",
+  "tuck_corner_radius",
+  "tuck_corners",
+  "tuck_ear_length",
+  "tuck_ear_radius",
+  "tuck_ears",
+  "tuck_length",
+  "width_allowance"
+ ],
  "FEFCO 0601": [
   "end_ledge_depth",
   "flap_depth",

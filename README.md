@@ -4,11 +4,11 @@ A FreeCAD workbench (in progress) for parametric structural packaging
 dielines from the FEFCO (corrugated) and ECMA (folding carton) style codes.
 
 Status: milestones 1 to 6 of the plan in `CLAUDE.md`, milestone 7
-prepared but not submitted. The pure-Python geometry core has twenty
+prepared but not submitted. The pure-Python geometry core has 21
 styles: FEFCO 0200, 0201, 0203 (slotted cases), 0215 and 0216 (slotted
 cases with a snap-lock bottom), 0301 (telescope box of
-two cornered trays), 0320 (full telescope, body and lid), 0409 and 0410 (wrap-arounds), 0421, 0426 and 0427
-(die-cut folders with a tuck-in lid), 0601 (rigid box with two end
+two cornered trays), 0320 (full telescope, body and lid), 0409 and 0410 (wrap-arounds), 0421, 0426, 0427 and 0427.1
+(die-cut folders with a tuck-in lid; 0427.1 in two pieces), 0601 (rigid box with two end
 pieces), 0711 (crash-lock bottom) and ECMA A01.01.00.00 (sleeve), A20.20.01.01 and
 A20.20.03.01 (straight and reverse tuck end cartons), A20.21.03.03 (tuck
 end carton with a hanging tab and euro slot), A60.20.00.03 (crash-lock bottom carton) and
@@ -101,7 +101,7 @@ freecad/                       namespace package (no __init__.py)
       pattern.py               FlatPattern, Panel, Edge, LineType, Fold
       styles/fefco_0201.py     generate(length, width, height, board_thickness, **kwargs)
       styles/fefco_0200.py, fefco_0203.py, fefco_0301.py, fefco_0320.py,
-      styles/fefco_0426.py, fefco_0427.py
+      styles/fefco_0426.py, fefco_0427.py, fefco_0427_1.py, fefco_0421.py
       styles/_slotted.py       shared builder for the FEFCO 02 slotted cases
       styles/ecma_a20_20_03_01.py, ecma_a20_20_01_01.py   same interface
       styles/ecma_b40_20_00_00.py   glued four-corner tray
@@ -656,6 +656,7 @@ mountains.
 | FEFCO 0421 | Folder with double end walls and plain tuck-in lid | 12th p. 51; 11th p. 43 (unclear) | inside exact, two tabs through two slots per end, no interference |
 | FEFCO 0426 | Folder with double front wall, eared end walls, tuck-in lid | 12th p. 53 (default, three tabs); 11th p. 44 (two) | inside exact, front ears between the front panels, no interference at all |
 | FEFCO 0427 | Folder with double end walls (mailer) | 12th p. 53 (default, two tabs per end); 11th p. 44 (one) | inside exact, tuck ears inside the lid flaps, no interference at all |
+| FEFCO 0427.1 | Two-piece folder with double end walls and tuck-in lid | 12th p. 53 (vector paths) | inside exact, lid piece wall T outside the body's rear wall, its ears outside the body's, no interference at all |
 | FEFCO 0601 | Rigid box, body with lid and two end pieces | 12th p. 82; 11th p. 57 | inside exact, end pieces inside the flaps, ledges under the lid, no interference |
 | FEFCO 0711 | Crash-lock bottom case | 12th p. 92 (default cut details); 11th p. 61 | inside exact; the L flaps' interlock is an expected overlap |
 | ECMA A01.01.00.00 | Sleeve | ECMA code p. 19, closures pp. 17 to 18 | inside exact, open both ends (inside length = H) |
@@ -700,7 +701,7 @@ style. Per style:
 | 0410 | end flaps on the front panel, none on the lid's front flap ("v"), lid longer as for 0409; the 11th edition's drawing, as read before, had them the other way round | `edition` "2022": front panel end flaps, plain front flap, lid offset 2T; "2007" keeps the old blank |
 | 0421 | the 11th edition's end walls were unreadable, the 12th settles them | built from the 12th edition (no change) |
 | 0426 | three lock tabs and slots (11th: two) | `lock_tab_count` (auto 3 for "2022", 2 for "2007"), tabs at 0.21, 0.5, 0.79 L |
-| 0427 | two locking tabs and slots per end (11th: one); 0427.1 (two-piece variant) is new | `lock_tab_count` auto 2 for "2022", 1 for "2007" |
+| 0427 | two locking tabs and slots per end (11th: one); 0427.1 (two-piece variant) is new, built as its own style | `lock_tab_count` auto 2 for "2022", 1 for "2007" |
 | 0601 | the 12th edition settles the end pieces | built from the 12th edition (no change) |
 | 0711 | drawn mirrored (L, W, L, W, tab on the first L); notch chamfer the full notch depth, shallower lead-in, L flap outer side tapered | `edition` "2022": cut-detail profile `fefco2022`; panel order kept |
 | 0215, 0216 | 12th pp. 22 to 23: clean vector drawings of the snap-lock bottom (the 11th edition's were too coarse; no hooks, a notch and a tongue) | built from the 12th edition |
@@ -808,6 +809,28 @@ inside the lid side flaps (`fold_layer` -1, layer -4 from the outer end
 panel), so the clear length near the front top is L - 4T; the negative
 control (ear on the lid flaps' layer) shows the interference.
 `tuck_ears="no"` gives the plain rounded tuck (`tuck_corner_radius`).
+
+**0427.1** (new in the 12th edition, p. 53, read from the page's vector
+paths with `pdftocairo -svg`): two blanks. The body is 0427 without the
+lid: base W x L+, a wall H on each long side with an ear at each end, and
+the double end walls with two locking tabs each. The lid piece is a rear
+wall H with an ear at each end, the lid W+ with tapered side flaps and
+the tuck with ears. The drawing puts the lid piece's ear creases between
+the base's end creases and the body walls' ear creases, so its rear wall
+stands outside the body's rear wall and its ears go into the end walls
+outside the body's ears: nothing is glued, the end walls hold the lid
+on. Layers in each end wall from outside: outer panel, lid piece ear (T
+in), body ear (2T), inner panel (3T), lid side flap (4T), so the rim is
+3T, the slots 4T deep and the length allowance 7T (the drawing's L+).
+The lid piece's wall and lid end T in from the end creases, the body's
+walls 2T in (the wall ends clear the lid piece's ears); the body's rear
+wall is H, one caliper short of the front wall, so its top edge stays T/2
+under the lid; the lid depth is W + T (the drawing's W+), so the tuck
+lies one caliper inside the front wall as on 0427. Unconfirmed as 0427,
+plus the lid piece's ear reach (min(0.35 (W + T), ear length), drawn
+about 0.35 W). Negative controls in `tests/test_fefco_0427_1.py`: either
+ear on the next layer in, the lid flaps a layer out, a full height rear
+wall.
 
 **0426**: the 0427 construction turned through 90 degrees, read from
 p. 44 at 500 dpi. Across: inner front panel with two lock tabs on its
