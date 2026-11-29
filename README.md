@@ -798,8 +798,15 @@ the inner end panel has two locking tabs into two slots, and the lid has
 no side flaps; otherwise the layout is 0427's (p. 53 of the same edition).
 So it is the 0427 builder without lid side flaps and tuck ears, with
 `lock_tab_count` 2 (tabs centred a quarter of B from each wall, read off
-the drawing; 0427 gained the same option, default 1). The tuck's cut
-corners are drawn as rounded corners. Unconfirmed: as 0427, tab width
+the drawing; 0427 gained the same option). The tuck as drawn
+(`tuck_corners="cut"`, default): about half the wall height deep, its
+sides slanting in from the hinge ends at about 16 degrees and rounded
+into the free edge, which starts half the tuck depth in from each end
+(`tuck_corner_inset`, fillet `tuck_corner_radius` 0.27 x tuck depth;
+measured at 660 dpi). `tuck_corners="round"` gives the earlier rounded
+rectangle H - 2T deep. Kept from first principles: the hinge starts 3T in
+from each lid end (FEFCO draws it the full lid length; there the tuck
+would run into the inner end panels). Unconfirmed: as 0427, tab width
 min(0.2 B, 30). Where to read it: the 12th edition is on a converter's
 site (kindermann-wellpappen.de, "2022-04-21_FEFCO Code_WEB_unprotected.pdf");
 not kept in the repository.

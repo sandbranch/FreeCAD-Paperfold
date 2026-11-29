@@ -174,7 +174,7 @@
         <translation>Rapporten som meddelandemallar och argument (JSON), för översättning</translation>
     </message>
     <message>
-        <location filename="../../gui/_schema_strings.py" line="+387"/>
+        <location filename="../../gui/_schema_strings.py" line="+397"/>
         <source>Added to L to get the score-to-score length panels</source>
         <translation>Läggs till L för längdpanelernas mått bigg till bigg</translation>
     </message>
@@ -919,12 +919,12 @@
         <translation>Djup på lockets främre insticksflik</translation>
     </message>
     <message>
-        <location line="+1"/>
+        <location line="+40"/>
         <source>Derive tuck flap length automatically: height - 2T</source>
         <translation>Beräkna insticksflikens längd automatiskt: höjd - 2T</translation>
     </message>
     <message>
-        <location line="+1"/>
+        <location line="-38"/>
         <source>Radius of the tuck flap&apos;s two corners</source>
         <translation>Radie på insticksflikens två hörn</translation>
     </message>
@@ -934,14 +934,54 @@
         <translation>Insticksflikens hörnradie</translation>
     </message>
     <message>
-        <location line="+1"/>
+        <location line="+53"/>
         <source>Derive tuck corner radius automatically: 0.6 x tuck length</source>
         <translation>Beräkna insticksflikens hörnradie automatiskt: 0,6 x instickslängd</translation>
     </message>
     <message>
-        <location line="+1"/>
+        <location line="-51"/>
         <source>Tuck Corner Radius Auto</source>
         <translation>Insticksflikens hörnradie (auto)</translation>
+    </message>
+    <message>
+        <location line="-4"/>
+        <source>Derive tuck flap length automatically: 0.5 x height (cut corners, as drawn), height - 2T (round)</source>
+        <translation>Beräkna insticksflikens längd automatiskt: 0,5 x höjd (avskurna hörn, som ritat), höjd - 2T (rundade)</translation>
+    </message>
+    <message>
+        <location line="+3"/>
+        <source>Derive tuck corner radius automatically: 0.27 x tuck length (cut corners), 0.6 x (round)</source>
+        <translation>Beräkna insticksflikens hörnradie automatiskt: 0,27 x insticksflikens längd (avskurna hörn), 0,6 x (rundade)</translation>
+    </message>
+    <message>
+        <location line="+2"/>
+        <source>Cut corners as the 12th edition draws them (sides slanting in from the hinge ends, rounded into the free edge), or round corners</source>
+        <translation>Avskurna hörn som 12:e upplagan ritar dem (sidor som lutar in från gångjärnets ändar, rundade in i den fria kanten), eller rundade hörn</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>Tuck Corners</source>
+        <translation>Insticksflikens hörn</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>With cut corners: how far in from each end the tuck&apos;s free edge starts</source>
+        <translation>Med avskurna hörn: hur långt in från varje ände insticksflikens fria kant börjar</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>Tuck Corner Inset</source>
+        <translation>Insticksflikens hörnindrag</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>Derive tuck corner inset automatically: 0.5 x tuck length</source>
+        <translation>Beräkna insticksflikens hörnindrag automatiskt: 0,5 x insticksflikens längd</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>Tuck Corner Inset Auto</source>
+        <translation>Insticksflikens hörnindrag (auto)</translation>
     </message>
     <message>
         <location line="+1"/>
@@ -1084,7 +1124,7 @@
         <translation>Lockflikens radie (fram) (auto)</translation>
     </message>
     <message>
-        <location line="+1"/>
+        <location line="+2"/>
         <source>Derive tuck corner radius automatically: 0.45 x tuck length</source>
         <translation>Beräkna insticksflikens hörnradie automatiskt: 0,45 x instickslängd</translation>
     </message>
@@ -1159,7 +1199,7 @@
         <translation>Lockets sidofliksavsmalning (auto)</translation>
     </message>
     <message>
-        <location line="+1"/>
+        <location line="+2"/>
         <source>The tuck has an ear at each end that folds in along the end wall, as FEFCO draws it (no: a plain tuck with rounded corners)</source>
         <translation>Insticksfliken har ett öra i varje ände som viks in längs gaveln, som FEFCO ritar den (nej: en enkel insticksflik med rundade hörn)</translation>
     </message>
@@ -1187,6 +1227,11 @@
         <location line="+1"/>
         <source>Tuck Ear Length Auto</source>
         <translation>Insticksörats räckvidd (auto)</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>Without tuck ears: round corners, or cut corners (sides slanting in from the hinge ends, rounded into the free edge) as the 12th edition draws 0421</source>
+        <translation>Utan insticksöron: rundade hörn, eller avskurna hörn (sidor som lutar in från gångjärnets ändar, rundade in i den fria kanten) som 12:e upplagan ritar 0421</translation>
     </message>
     <message>
         <location line="+1"/>
@@ -2254,7 +2299,7 @@
         <translation>Vikningsvy...</translation>
     </message>
     <message>
-        <location filename="../../gui/_schema_strings.py" line="-377"/>
+        <location filename="../../gui/_schema_strings.py" line="-386"/>
         <source>Derive {label} automatically: {rule}</source>
         <translation>Beräkna {label} automatiskt: {rule}</translation>
     </message>
@@ -2593,6 +2638,11 @@
     </message>
     <message>
         <location line="+1"/>
+        <source>tuck_corners must be &apos;round&apos; or &apos;cut&apos;</source>
+        <translation>tuck_corners måste vara &apos;round&apos; eller &apos;cut&apos;</translation>
+    </message>
+    <message>
+        <location line="+1"/>
         <source>bottom</source>
         <translation>botten</translation>
     </message>
@@ -2741,7 +2791,7 @@
 <context>
     <name>PaperFoldStyle</name>
     <message>
-        <location filename="../../gui/_schema_strings.py" line="-374"/>
+        <location filename="../../gui/_schema_strings.py" line="-384"/>
         <source>Half slotted container (HSC)</source>
         <translation>Halv amerikanerlåda (HSC)</translation>
     </message>
@@ -3271,7 +3321,7 @@
         <translation>Vikask med dubbla gavlar och enkelt instickslock</translation>
     </message>
     <message>
-        <location line="+21"/>
+        <location line="+28"/>
         <source>min(0.2 B, 30) for two tabs</source>
         <translation>min(0,2 B; 30) för två flikar</translation>
     </message>
@@ -3291,7 +3341,7 @@
         <translation>Vikask med dubbel framvägg, gavlar med öron och instickslock</translation>
     </message>
     <message>
-        <location line="-25"/>
+        <location line="-32"/>
         <source>Inside length, along the lid&apos;s hinge</source>
         <translation>Invändig längd, längs lockets gångjärnsbigg</translation>
     </message>
@@ -3306,27 +3356,27 @@
         <translation>Läggs till L för bottnens längd mellan gavelbiggarna</translation>
     </message>
     <message>
-        <location line="+24"/>
+        <location line="+31"/>
         <source>T (single end walls)</source>
         <translation>T (enkla gavlar)</translation>
     </message>
     <message>
-        <location line="-22"/>
+        <location line="-29"/>
         <source>Added to B for the base width between the wall creases</source>
         <translation>Läggs till B för bottnens bredd mellan väggbiggarna</translation>
     </message>
     <message>
-        <location line="+23"/>
+        <location line="+30"/>
         <source>3T (double front wall)</source>
         <translation>3T (dubbel framvägg)</translation>
     </message>
     <message>
-        <location line="-22"/>
+        <location line="-29"/>
         <source>Added to H for the wall height</source>
         <translation>Läggs till H för vägghöjden</translation>
     </message>
     <message>
-        <location line="+23"/>
+        <location line="+30"/>
         <source>Front ear length</source>
         <translation>Främre örats längd</translation>
     </message>
@@ -3366,12 +3416,12 @@
         <translation>Djup på lockets sidoflikar</translation>
     </message>
     <message>
-        <location line="-25"/>
+        <location line="+1"/>
         <source>height - 2T</source>
         <translation>höjd - 2T</translation>
     </message>
     <message>
-        <location line="+26"/>
+        <location line="+1"/>
         <source>Lid flap radius (rear)</source>
         <translation>Lockflikens radie (bak)</translation>
     </message>
@@ -3401,7 +3451,7 @@
         <translation>0,6 x fliklängd</translation>
     </message>
     <message>
-        <location line="-126"/>
+        <location line="-134"/>
         <source>Tuck flap length</source>
         <translation>Insticksflikens längd</translation>
     </message>
@@ -3421,22 +3471,22 @@
         <translation>Radie på insticksflikens två hörn</translation>
     </message>
     <message>
-        <location line="+30"/>
+        <location line="+38"/>
         <source>0.45 x tuck length</source>
         <translation>0,45 x instickslängd</translation>
     </message>
     <message>
-        <location line="-28"/>
+        <location line="-29"/>
         <source>Locking tabs</source>
         <translation>Låsflikar</translation>
     </message>
     <message>
-        <location line="+29"/>
+        <location line="+30"/>
         <source>The inner front panel locks into two slots in the base</source>
         <translation>Den inre frampanelen låses i två slitsar i bottnen</translation>
     </message>
     <message>
-        <location line="-27"/>
+        <location line="-28"/>
         <source>yes</source>
         <translation>ja</translation>
     </message>
@@ -3456,7 +3506,7 @@
         <translation>Bredd på varje låsflik</translation>
     </message>
     <message>
-        <location line="+25"/>
+        <location line="+26"/>
         <source>min(0.12 L, 40)</source>
         <translation>min(0,12 L; 40)</translation>
     </message>
@@ -3466,7 +3516,7 @@
         <translation>Låsflikens läge</translation>
     </message>
     <message>
-        <location line="-22"/>
+        <location line="-23"/>
         <source>Arc samples</source>
         <translation>Punkter per båge</translation>
     </message>
@@ -3476,12 +3526,12 @@
         <translation>Punkter per båge i panelpolygonerna (skärkanterna behåller exakta bågar)</translation>
     </message>
     <message>
-        <location line="+26"/>
+        <location line="+27"/>
         <source>Folder with double end walls and tuck-in lid (mailer)</source>
         <translation>Vikask med dubbla gavlar och instickslock (postlåda)</translation>
     </message>
     <message>
-        <location line="-47"/>
+        <location line="-55"/>
         <source>5T (double end walls, 2.5T per end)</source>
         <translation>5T (dubbla gavlar, 2,5T per gavel)</translation>
     </message>
@@ -3501,7 +3551,7 @@
         <translation>B/2 - T</translation>
     </message>
     <message>
-        <location line="+43"/>
+        <location line="+51"/>
         <source>0.5 x height</source>
         <translation>0,5 x höjd</translation>
     </message>
@@ -3521,12 +3571,12 @@
         <translation>0,35 x lockfliklängd</translation>
     </message>
     <message>
-        <location line="-41"/>
+        <location line="+1"/>
         <source>0.6 x tuck length</source>
         <translation>0,6 x instickslängd</translation>
     </message>
     <message>
-        <location line="+42"/>
+        <location line="+1"/>
         <source>Tuck ears</source>
         <translation>Insticksöron</translation>
     </message>
@@ -3551,7 +3601,7 @@
         <translation>instickslängd - T, högst B - 2T</translation>
     </message>
     <message>
-        <location line="+1"/>
+        <location line="+2"/>
         <source>Tuck ear radius</source>
         <translation>Insticksörats radie</translation>
     </message>
@@ -3566,12 +3616,12 @@
         <translation>min(räckvidd; instickslängd - T)</translation>
     </message>
     <message>
-        <location line="-47"/>
+        <location line="-50"/>
         <source>Inner end panels lock into slots in the base</source>
         <translation>De inre gavelpanelerna låses i slitsar i bottnen</translation>
     </message>
     <message>
-        <location line="+48"/>
+        <location line="+51"/>
         <source>min(0.3 B, 40)</source>
         <translation>min(0,3 B; 40)</translation>
     </message>
@@ -3866,12 +3916,12 @@
         <translation>Hur långt lockbiggarna ligger bortom sidoflikarnas biggar</translation>
     </message>
     <message>
-        <location line="-238"/>
+        <location line="-248"/>
         <source>Lid depth</source>
         <translation>Lockdjup</translation>
     </message>
     <message>
-        <location line="+239"/>
+        <location line="+249"/>
         <source>Depth of the lid from its hinge to the tuck flap crease</source>
         <translation>Lockets djup från gångjärnsbiggen till insticksflikens bigg</translation>
     </message>
@@ -3926,12 +3976,12 @@
         <translation>insticksflikens sidospel + T</translation>
     </message>
     <message>
-        <location line="-240"/>
+        <location line="-250"/>
         <source>Dust flap length</source>
         <translation>Dammflikens längd</translation>
     </message>
     <message>
-        <location line="+241"/>
+        <location line="+251"/>
         <source>Depth of the dust (side) flaps</source>
         <translation>Djup på dammflikarna (sidoflikarna)</translation>
     </message>
@@ -3996,7 +4046,7 @@
         <translation>Invändig längd, mellan gavelstyckena</translation>
     </message>
     <message>
-        <location line="-207"/>
+        <location line="-217"/>
         <source>Width W (inside)</source>
         <translation>Bredd W (invändig)</translation>
     </message>
@@ -4171,7 +4221,52 @@
         <translation>2,5T (tre lager i botten, två upptill)</translation>
     </message>
     <message>
-        <location line="+100"/>
+        <location line="+64"/>
+        <source>0.5 x height (cut corners, as drawn), height - 2T (round)</source>
+        <translation>0,5 x höjd (avskurna hörn, som ritat), höjd - 2T (rundade)</translation>
+    </message>
+    <message>
+        <location line="+3"/>
+        <source>0.27 x tuck length (cut corners), 0.6 x (round)</source>
+        <translation>0,27 x insticksflikens längd (avskurna hörn), 0,6 x (rundade)</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>Tuck corners</source>
+        <translation>Insticksflikens hörn</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>Cut corners as the 12th edition draws them (sides slanting in from the hinge ends, rounded into the free edge), or round corners</source>
+        <translation>Avskurna hörn som 12:e upplagan ritar dem (sidor som lutar in från gångjärnets ändar, rundade in i den fria kanten), eller rundade hörn</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>round</source>
+        <translation>rundade</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>cut</source>
+        <translation>avskurna</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>Tuck corner inset</source>
+        <translation>Insticksflikens hörnindrag</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>With cut corners: how far in from each end the tuck&apos;s free edge starts</source>
+        <translation>Med avskurna hörn: hur långt in från varje ände insticksflikens fria kant börjar</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>0.5 x tuck length</source>
+        <translation>0,5 x insticksflikens längd</translation>
+    </message>
+    <message>
+        <location line="+34"/>
         <source>Distance from each base end to the outer locking tabs&apos; centres</source>
         <translation>Avstånd från varje bottengavel till de yttre låsflikarnas mitt</translation>
     </message>
@@ -4191,7 +4286,12 @@
         <translation>3 (12:e upplagan), 2 (11:e upplagan)</translation>
     </message>
     <message>
-        <location line="+15"/>
+        <location line="+12"/>
+        <source>Without tuck ears: round corners, or cut corners (sides slanting in from the hinge ends, rounded into the free edge) as the 12th edition draws 0421</source>
+        <translation>Utan insticksöron: rundade hörn, eller avskurna hörn (sidor som lutar in från gångjärnets ändar, rundade in i den fria kanten) som 12:e upplagan ritar 0421</translation>
+    </message>
+    <message>
+        <location line="+5"/>
         <source>2 (12th edition), 1 (11th edition)</source>
         <translation>2 (12:e upplagan), 1 (11:e upplagan)</translation>
     </message>

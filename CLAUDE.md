@@ -813,3 +813,14 @@ comparatively mechanical once the math is right.
   all other headless and GUI markers OK. 502 pytest (3.14 and 3.11).
   Known: a property shared by two styles (LockTabCount) gets one display
   name translation.
+- 2026-11-29: 0421 tuck with cut corners (piece 4), from p. 51 at 660 dpi:
+  tuck about 0.5 H deep, sides slanting in about 16 degrees from the hinge
+  ends, filleted into the free edge, which starts half the tuck depth in.
+  `fefco_0427._build` gained `tuck_corners` ("round" default for 0427,
+  "cut" for 0421) and `tuck_corner_inset` (slant angle solved from inset,
+  radius and depth so slant and fillet are tangent; exact arcs in the
+  outline). 0421 defaults: tuck_length 0.5 x (H + aH), radius 0.27 x
+  tuck. "round" keeps the earlier tuck. Found on the way: a local
+  variable `cut` shadowed the builder's `cut()` helper. Tests in
+  `test_fefco_0421.py` (tangency, angle, inset, fold check over 3 sizes).
+  PAPERFOLD-STYLES-OK, -GUISTYLES-OK, blank looked at against the drawing.

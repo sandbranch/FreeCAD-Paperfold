@@ -96,6 +96,8 @@ def _build(
     tuck_length: float | None = None,
     tuck_corner_radius: float | None = None,
     tuck_ears: str = "yes",
+    tuck_corners: str = "round",
+    tuck_corner_inset: float | None = None,
     tuck_ear_length: float | None = None,
     tuck_ear_radius: float | None = None,
     lock_tabs: str = "yes",
@@ -125,6 +127,13 @@ def _build(
     tuck_length, tuck_corner_radius
         Depth of the lid's front tuck flap and the radius of its corners
         (the corner radius is used only without tuck ears).
+    tuck_corners, tuck_corner_inset
+        Without tuck ears: ``"round"`` corners (radius
+        ``tuck_corner_radius``) or ``"cut"`` corners as the 12th edition
+        draws 0421: the sides slant in from the hinge ends and are rounded
+        (``tuck_corner_radius``) into the free edge, which starts
+        ``tuck_corner_inset`` in from each end (drawn: inset about half the
+        tuck depth, radius about a quarter, a slant of about 16 degrees).
     tuck_ears, tuck_ear_length, tuck_ear_radius
         ``"yes"`` (as FEFCO draws it): the tuck has an ear at each end,
         hinged on the end crease line, which folds in along the end wall;
@@ -173,7 +182,11 @@ def _build(
     Fl = pick(lid_flap_length, 0.5 * Hp)
     d = pick(lid_flap_taper, 0.35 * Fl)
     Tl = pick(tuck_length, Hp - 2 * T)
-    r = pick(tuck_corner_radius, 0.6 * Tl)
+    if tuck_corners not in ("round", "cut"):
+        raise error("tuck_corners must be 'round' or 'cut'")
+    cut_corners = tuck_corners == "cut"
+    r = pick(tuck_corner_radius, (0.27 if cut_corners else 0.6) * Tl)
+    inset = pick(tuck_corner_inset, 0.5 * Tl)
     ears = tuck_ears == "yes"
     g = T  # tuck ear clearance under the lid
     Ed = Tl - g  # ear depth along the hinge
@@ -208,6 +221,7 @@ def _build(
         ("lid_flap_taper", not flaps or 0 <= d < (fb - fa) / 2),
         ("tuck_length", 0 < Tl < Hp - T / 2),
         ("tuck_corner_radius", 0 <= r <= Tl and 2 * r <= ty1 - ty0),
+        ("tuck_corner_inset", not cut_corners or (r <= inset and 2 * inset < ty1 - ty0)),
         ("tuck_ear_length", not ears or 0 < Er <= Bp - 2 * T),
         ("tuck_ear_radius", not ears or (Ed > 0 and 0 <= Rr <= min(Er, Ed) + 1e-9)),
         ("lock_tab_width", not tabs or (0 < wt and sx1 - sx0 < Bp - 2 * c
@@ -261,6 +275,30 @@ def _build(
                      ((xT1, hi - R), (xT1 - R, hi), (xT1 - R, hi - R)),
                      ((xT1 - R, hi), (xe, hi), None), ((xe, hi), (xe, ty1), None),
                      ((xe, ty1), (xL1, ty1), None)]
+        tuck_path = [seg for seg in tuck_path if abs(seg[0][0] - seg[1][0]) > 1e-9
+                     or abs(seg[0][1] - seg[1][1]) > 1e-9]
+    elif cut_corners:
+        # side slanting in at angle th from the hinge end, filleted (radius
+        # r) into the free edge; the fillet centre is r from both lines
+        import math
+
+        yc = inset  # the fillet centre's (and the free edge's) inset
+        rr = math.hypot(yc, Tl - r)
+        if not (rr > 0 and r <= rr):
+            raise out_of_range("tuck_corner_inset")
+        th = math.acos(r / rr) - math.atan2(Tl - r, yc)  # slant angle
+        if th < -1e-9:
+            raise out_of_range("tuck_corner_inset")
+        sn, cs = math.sin(th), math.cos(th)
+        t1 = (Tl - r + r * sn, yc - r * cs)  # where the slant meets the fillet
+        a0, a1 = (xL1 + t1[0], ty0 + t1[1]), (xL1 + t1[0], ty1 - t1[1])
+        tuck_path = [((xL1, ty0), a0, None)]
+        if r > 0:
+            tuck_path.append((a0, (xT1, ty0 + yc), (xT1 - r, ty0 + yc)))
+        tuck_path.append(((xT1, ty0 + yc), (xT1, ty1 - yc), None))
+        if r > 0:
+            tuck_path.append(((xT1, ty1 - yc), a1, (xT1 - r, ty1 - yc)))
+        tuck_path.append((a1, (xL1, ty1), None))
         tuck_path = [seg for seg in tuck_path if abs(seg[0][0] - seg[1][0]) > 1e-9
                      or abs(seg[0][1] - seg[1][1]) > 1e-9]
     elif r > 0:
@@ -439,6 +477,8 @@ def _build(
             "tuck_length": Tl,
             "tuck_corner_radius": r,
             "tuck_ears": tuck_ears,
+            "tuck_corners": tuck_corners,
+            "tuck_corner_inset": inset,
             "tuck_ear_length": Er,
             "tuck_ear_radius": Rr,
             "lock_tabs": lock_tabs,
@@ -526,6 +566,14 @@ SCHEMA = StyleSchema(
         Param("tuck_ear_length", "Tuck ear reach",
               tooltip="How far each tuck ear reaches along B from the front",
               auto="tuck length - T, at most B - 2T", unconfirmed=True),
+        Param("tuck_corners", "Tuck corners", kind="choice", default="round",
+              choices=("round", "cut"),
+              tooltip="Without tuck ears: round corners, or cut corners (sides "
+                      "slanting in from the hinge ends, rounded into the free "
+                      "edge) as the 12th edition draws 0421"),
+        Param("tuck_corner_inset", "Tuck corner inset",
+              tooltip="With cut corners: how far in from each end the tuck's free "
+                      "edge starts", auto="0.5 x tuck length", unconfirmed=True),
         Param("tuck_ear_radius", "Tuck ear radius",
               tooltip="Radius of the tuck ear's far lower corner; equal to the "
                       "reach and the ear depth it is a quarter circle",
