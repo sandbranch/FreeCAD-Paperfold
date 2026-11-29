@@ -4,7 +4,12 @@
 <context>
     <name>App::Property</name>
     <message>
-        <location filename="../../fc/feature.py" line="+266"/>
+        <location filename="../../fc/feature.py" line="+212"/>
+        <source>Format the Box was saved in (keeps old blanks)</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location line="+65"/>
         <source>FEFCO or ECMA style code</source>
         <translation type="unfinished"></translation>
     </message>
@@ -54,7 +59,7 @@
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location line="+74"/>
+        <location line="+76"/>
         <source>The Box this sketch shows</source>
         <translation type="unfinished"></translation>
     </message>
@@ -174,7 +179,7 @@
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../gui/_schema_strings.py" line="+401"/>
+        <location filename="../../gui/_schema_strings.py" line="+402"/>
         <source>Added to L to get the score-to-score length panels</source>
         <translation type="unfinished"></translation>
     </message>
@@ -429,22 +434,12 @@
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location line="+1"/>
-        <source>45 degree cut at each corner of the tuck flap</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location line="+1"/>
+        <location line="+4"/>
         <source>Tuck Corner</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location line="+1"/>
-        <source>Derive tuck corner cut automatically: 0.3 x tuck length</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location line="+1"/>
+        <location line="+2"/>
         <source>Tuck Corner Auto</source>
         <translation type="unfinished"></translation>
     </message>
@@ -919,12 +914,12 @@
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location line="+40"/>
+        <location line="+39"/>
         <source>Derive tuck flap length automatically: height - 2T</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location line="-38"/>
+        <location line="-37"/>
         <source>Radius of the tuck flap&apos;s two corners</source>
         <translation type="unfinished"></translation>
     </message>
@@ -934,12 +929,12 @@
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location line="+53"/>
+        <location line="+52"/>
         <source>Derive tuck corner radius automatically: 0.6 x tuck length</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location line="-51"/>
+        <location line="-50"/>
         <source>Tuck Corner Radius Auto</source>
         <translation type="unfinished"></translation>
     </message>
@@ -959,12 +954,27 @@
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location line="+1"/>
+        <location line="-104"/>
         <source>Tuck Corners</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location line="+1"/>
+        <location line="-1"/>
+        <source>Rounded corners as the 12th edition draws them, or 45 degree cuts</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location line="+2"/>
+        <source>Radius of each rounded tuck corner, or the size of each 45 degree cut</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location line="+2"/>
+        <source>Derive tuck corner size automatically: 0.25 x tuck length (round), 0.3 x (cut)</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location line="+102"/>
         <source>With cut corners: how far in from each end the tuck&apos;s free edge starts</source>
         <translation type="unfinished"></translation>
     </message>
@@ -2309,7 +2319,7 @@
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../gui/_schema_strings.py" line="-386"/>
+        <location filename="../../gui/_schema_strings.py" line="-387"/>
         <source>Derive {label} automatically: {rule}</source>
         <translation type="unfinished"></translation>
     </message>
@@ -2878,7 +2888,7 @@
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location line="+1"/>
+        <location line="+2"/>
         <source>lid_height must be positive and lid_clearance not negative</source>
         <translation type="unfinished"></translation>
     </message>
@@ -2903,12 +2913,12 @@
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location line="+1"/>
+        <location line="-5"/>
         <source>tuck_corners must be &apos;round&apos; or &apos;cut&apos;</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location line="+1"/>
+        <location line="+6"/>
         <source>bottom</source>
         <translation type="unfinished"></translation>
     </message>
@@ -3057,7 +3067,7 @@
 <context>
     <name>PaperFoldStyle</name>
     <message>
-        <location filename="../../gui/_schema_strings.py" line="-379"/>
+        <location filename="../../gui/_schema_strings.py" line="-380"/>
         <source>Half slotted container (HSC)</source>
         <translation type="unfinished"></translation>
     </message>
@@ -3317,7 +3327,7 @@
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location line="+38"/>
+        <location line="+42"/>
         <source>Telescope box, tray and lid with corner flaps</source>
         <translation type="unfinished"></translation>
     </message>
@@ -3587,7 +3597,7 @@
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location line="+27"/>
+        <location line="+24"/>
         <source>min(0.2 B, 30) for two tabs</source>
         <translation type="unfinished"></translation>
     </message>
@@ -3607,7 +3617,7 @@
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location line="-31"/>
+        <location line="-28"/>
         <source>Inside length, along the lid&apos;s hinge</source>
         <translation type="unfinished"></translation>
     </message>
@@ -3622,27 +3632,27 @@
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location line="+30"/>
+        <location line="+27"/>
         <source>T (single end walls)</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location line="-28"/>
+        <location line="-25"/>
         <source>Added to B for the base width between the wall creases</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location line="+29"/>
+        <location line="+26"/>
         <source>3T (double front wall)</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location line="-28"/>
+        <location line="-25"/>
         <source>Added to H for the wall height</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location line="+29"/>
+        <location line="+26"/>
         <source>Front ear length</source>
         <translation type="unfinished"></translation>
     </message>
@@ -3717,12 +3727,12 @@
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location line="-133"/>
+        <location line="-134"/>
         <source>Tuck flap length</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location line="+93"/>
+        <location line="+97"/>
         <source>Depth of the lid&apos;s front tuck flap</source>
         <translation type="unfinished"></translation>
     </message>
@@ -3737,7 +3747,7 @@
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location line="+38"/>
+        <location line="+35"/>
         <source>0.45 x tuck length</source>
         <translation type="unfinished"></translation>
     </message>
@@ -3797,17 +3807,17 @@
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location line="-54"/>
+        <location line="-51"/>
         <source>5T (double end walls, 2.5T per end)</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location line="-152"/>
+        <location line="-156"/>
         <source>Ear length</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location line="+155"/>
+        <location line="+159"/>
         <source>How far the front and rear walls&apos; ears reach into the end walls</source>
         <translation type="unfinished"></translation>
     </message>
@@ -3817,7 +3827,7 @@
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location line="+51"/>
+        <location line="+48"/>
         <source>0.5 x height</source>
         <translation type="unfinished"></translation>
     </message>
@@ -4182,12 +4192,12 @@
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location line="-247"/>
+        <location line="-248"/>
         <source>Lid depth</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location line="+248"/>
+        <location line="+249"/>
         <source>Depth of the lid from its hinge to the tuck flap crease</source>
         <translation type="unfinished"></translation>
     </message>
@@ -4242,12 +4252,12 @@
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location line="-249"/>
+        <location line="-246"/>
         <source>Dust flap length</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location line="+250"/>
+        <location line="+247"/>
         <source>Depth of the dust (side) flaps</source>
         <translation type="unfinished"></translation>
     </message>
@@ -4312,7 +4322,7 @@
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location line="-212"/>
+        <location line="-213"/>
         <source>Width W (inside)</source>
         <translation type="unfinished"></translation>
     </message>
@@ -4372,22 +4382,7 @@
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location line="+1"/>
-        <source>Tuck corner cut</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location line="+1"/>
-        <source>45 degree cut at each corner of the tuck flap</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location line="+1"/>
-        <source>0.3 x tuck length</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location line="+2"/>
+        <location line="+9"/>
         <source>Depth of the dust flaps on the W panels, under the lid</source>
         <translation type="unfinished"></translation>
     </message>
@@ -4517,27 +4512,47 @@
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location line="+1"/>
+        <location line="-98"/>
         <source>Tuck corners</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location line="+1"/>
+        <location line="+99"/>
         <source>Cut corners as the 12th edition draws them (sides slanting in from the hinge ends, rounded into the free edge), or round corners</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location line="+1"/>
+        <location line="-97"/>
         <source>round</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location line="+1"/>
+        <location line="-1"/>
+        <source>Rounded corners as the 12th edition draws them, or 45 degree cuts</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location line="+2"/>
         <source>cut</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
         <location line="+1"/>
+        <source>Tuck corner size</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>Radius of each rounded tuck corner, or the size of each 45 degree cut</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>0.25 x tuck length (round), 0.3 x (cut)</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location line="+94"/>
         <source>Tuck corner inset</source>
         <translation type="unfinished"></translation>
     </message>

@@ -49,7 +49,8 @@ def test_bottom_as_drawn(code):
     assert min(deep2) == approx(w2.bbox[0])  # W2: left side, next to L2
     assert all(e.fold.value == "valley" for e in p.edges_of(LineType.CREASE))
     assert len(p.cut_loops()) == 1
-    assert sum(q.area for q in p.panels) == approx(p.blank_area())
+    # panel polygons sample the tuck's corner arcs (0215), the blank is exact
+    assert sum(q.area for q in p.panels) == approx(p.blank_area(), abs=2.0)
     assert p.metadata["erection"] == "M"
 
 
@@ -107,3 +108,25 @@ def test_rejects_bad_input():
         g(L, W, H, T, snap_w_depth=L / 2)
     with pytest.raises(ValueError):
         get_style("0215")(L, W, H, T, dust_flap_length=L / 2)
+
+
+def test_0215_tuck_corners_round_as_drawn():
+    import math
+    rnd = get_style("0215")(L, W, H, T)
+    cut = get_style("0215")(L, W, H, T, tuck_corners="cut")
+    tl = rnd.metadata["lid"]["tuck_length"]
+    k = rnd.metadata["lid"]["tuck_corner"]
+    assert k == approx(0.25 * tl) and cut.metadata["lid"]["tuck_corner"] == approx(0.3 * tl)
+    arcs = [e for e in rnd.edges if e.is_arc]
+    assert len(arcs) == 2 and not any(e.is_arc for e in cut.edges)
+    for e in arcs:
+        assert e.radius == approx(k)
+        assert abs(math.degrees(e.sweep)) == approx(90.0)
+    assert len(rnd.cut_loops()) == 1
+    # same corner size: a quarter circle removes (1 - pi/4) k^2 per corner,
+    # a 45 degree cut k^2 / 2
+    same = get_style("0215")(L, W, H, T, tuck_corners="cut", tuck_corner=k)
+    assert rnd.blank_area() - same.blank_area() == approx(2 * (0.5 - (1 - math.pi / 4)) * k * k)
+    assert check(rnd)["ok"]
+    with pytest.raises(ValueError):
+        get_style("0215")(L, W, H, T, tuck_corners="square")

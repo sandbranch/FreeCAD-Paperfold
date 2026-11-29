@@ -719,16 +719,19 @@ whose default would change a saved Box's blank, `core/legacy.py` sets the
 value the older version effectively used: `Edition` "2007" (0409, 0410,
 0426, 0427, 0711), `TuckCorners` "round" (0421), `TuckEars` "no" (0427),
 the crash-lock cut details off (0711, ECMA A60.20.00.03; explicit values
-with Auto off, nick = corner clearance) and the older ECMA tuck end dust
-flap and seam clearances (explicit values). New Boxes get the current
+with Auto off, nick = corner clearance), the older ECMA tuck end dust
+flap and seam clearances (explicit values) and `TuckCorners` "cut" on
+0215. That last change reuses a property 0421 and 0427 already had, so
+its absence cannot date a document; a Box now carries a hidden
+`PaperFoldFormat` number (absent = 0), and later steps are keyed by it. New Boxes get the current
 defaults. Switch `Edition` to "2022" (or turn an option's Auto back on) to
 take the newer drawing. Options added without a geometry change
 (`grain`, `flute_direction`) need nothing. A 0427 saved with an explicit
 `LockTabCount` other than 1 keeps it (Auto off).
 
 Checked against real old documents: `tests/data/legacy_<commit>.FCStd`,
-saved by FreeCAD running six older commits (`tools/make_legacy_fixtures.sh`
-makes them from git worktrees), 140 Boxes over every style each version
+saved by FreeCAD running seven older commits (`tools/make_legacy_fixtures.sh`
+makes them from git worktrees), 181 Boxes over every style each version
 had. `tests/test_legacy.py` (pure Python, reads Document.xml) and
 `tests/freecad_legacy_check.py` (FreeCAD: open, recompute, compare with
 the saved PatternJSON, switch to 2022, resave and reopen) both find every
@@ -893,7 +896,10 @@ first L panel with a tuck that goes down inside the second L panel (lid
 depth W + allowance - T: tuck against the wall), dust flaps on the W
 panels T/2 under the crease line and T/2 clear of the tuck, nothing on the
 second L panel. Allowances T, T, 2.5T (bottom 1.5T thick inside).
-Deviation: the tuck's rounded corners are 45 degree cuts. Unconfirmed:
+The tuck's corners are rounded as drawn (`tuck_corners` "round", radius
+0.25 x tuck length, about what the drawing shows; exact arcs in the cut);
+"cut" gives the 45 degree cuts (0.3 x tuck length) of the first version,
+and documents saved before keep them. Unconfirmed:
 every proportion (tongue 0.125 W long and 0.36 L wide, W flaps' tongue W/2
 with the shoulder at 2/3 depth, dust flaps 0.36 W, tuck 0.15 W).
 Negative controls: second L flap on the first's layer, a W flap on the L

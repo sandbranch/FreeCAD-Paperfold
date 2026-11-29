@@ -54,7 +54,7 @@ import FreeCAD as App
 import Part
 
 from ..core import STYLES, FlatPattern, get_schema, get_style, style_key
-from ..core.legacy import legacy_updates
+from ..core.legacy import FORMAT, FORMAT_PROP, legacy_updates
 from ..core.params import Param, StyleSchema
 from . import sketch as _sk
 
@@ -205,10 +205,21 @@ def _length(v) -> float:
     return float(v.Value if hasattr(v, "Value") else v)
 
 
+def _set_format(obj) -> None:
+    """Give the Box the current format number (hidden, see core.legacy)."""
+    if FORMAT_PROP not in obj.PropertiesList:
+        obj.addProperty("App::PropertyInteger", FORMAT_PROP, MAIN_GROUP,
+                        QT_TRANSLATE_NOOP("App::Property",
+                                          "Format the Box was saved in (keeps old blanks)"))
+        obj.setEditorMode(FORMAT_PROP, 2)  # hidden
+    if obj.getPropertyByName(FORMAT_PROP) != FORMAT:
+        setattr(obj, FORMAT_PROP, FORMAT)
+
+
 def saved_values(obj) -> dict:
     """The Box's option properties and BoardThickness as plain values
     (lengths in mm), the input :func:`core.legacy.legacy_updates` takes."""
-    names = set(_all_option_names()) | {"BoardThickness"}
+    names = set(_all_option_names()) | {"BoardThickness", FORMAT_PROP}
     out = {}
     for n in obj.PropertiesList:
         if n in names:
@@ -285,6 +296,7 @@ class BoxFeature:
             QT_TRANSLATE_NOOP("App::Property", "Height of the flat blank"))
         add("App::PropertyString", "PatternJSON", MAIN_GROUP,
             QT_TRANSLATE_NOOP("App::Property", "The full FlatPattern as JSON"))
+        _set_format(obj)
         for name in ("StyleName", "ViewedFrom", "BlankWidth", "BlankHeight", "PatternJSON"):
             obj.setEditorMode(name, 1)  # read only
         obj.setEditorMode("PatternJSON", 2)  # hidden
@@ -304,6 +316,7 @@ class BoxFeature:
         for name, value in legacy_updates(style_key(obj.Style), values).items():
             if name in obj.PropertiesList:
                 setattr(obj, name, value)
+        _set_format(obj)  # migrated: resaving must not migrate again
 
     def onChanged(self, obj, prop):
         # Only show and hide here. Resetting values on a Style change would

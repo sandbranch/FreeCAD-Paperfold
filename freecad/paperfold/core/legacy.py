@@ -8,13 +8,18 @@ the new default and a different blank. :func:`legacy_updates` gives the
 property values that keep such a Box's old blank instead; the FreeCAD Box
 applies them in ``onDocumentRestored`` before anything is recomputed.
 
-A missing property dates the document: each step below is keyed by the
-property its version introduced, so the steps that apply are exactly those
-whose property is absent. New Boxes never see these values; they get the
-current defaults.
+A missing property dates the document: each early step below is keyed by
+the property its version introduced, so the steps that apply are exactly
+those whose property is absent. That fails when a change reuses a
+property another style already had (0215 gained ``tuck_corners``, which
+0421 and 0427 had), so since then a Box also carries a hidden format
+number (:data:`FORMAT_PROP`, :data:`FORMAT`; absent means 0), and later
+steps are keyed by the format that introduced them: they apply to a
+saved Box with a lower one. New Boxes never see these values; they get
+the current defaults and the current format.
 
 Rule for future changes: an option added to an existing style whose default
-changes that style's blank needs a step here (``tests/test_legacy.py`` keeps
+changes that style's blank needs a step here (keyed by a new FORMAT) (``tests/test_legacy.py`` keeps
 a snapshot of every style's options and fails when one is added, as a
 reminder), plus a fixture document saved by the version before it in
 ``tests/data`` (see ``tools/make_legacy_fixture.py``).
@@ -27,9 +32,15 @@ from __future__ import annotations
 
 from typing import Any, Callable
 
-#: (property whose absence dates the document, styles it applies to,
-#: function (style, values) -> property updates, version note)
-Step = tuple[str, tuple[str, ...], Callable[[str, dict], dict], str]
+#: Hidden integer property of a Box: the format its document was saved in.
+FORMAT_PROP = "PaperFoldFormat"
+#: The current format. 1: 0215 tuck corners round by default.
+FORMAT = 1
+
+#: (property whose absence dates the document, or the format number that
+#: introduced the change; styles it applies to; function (style, values)
+#: -> property updates; version note)
+Step = tuple["str | int", tuple[str, ...], Callable[[str, dict], dict], str]
 
 
 def _length(values: dict, name: str, default: float) -> float:
@@ -91,6 +102,12 @@ def _tuck_corners(style: str, v: dict) -> dict:
     return {"TuckCorners": "round"}
 
 
+def _tuck_corners_0215(style: str, v: dict) -> dict:
+    # Before format 1 the 0215 tuck had 45 degree corner cuts (the corner
+    # size default 0.3 x tuck length goes with "cut").
+    return {"TuckCorners": "cut"}
+
+
 STEPS: tuple[Step, ...] = (
     ("DustFlapTuckClearance", ("ECMA A20.20.03.01",), _dust_flap_tuck,
      "56005ad, 2026-11-28, fold preview"),
@@ -104,7 +121,19 @@ STEPS: tuple[Step, ...] = (
      _edition, "4618655, 2026-11-29, FEFCO 12th edition audit"),
     ("TuckCorners", ("FEFCO 0421",), _tuck_corners,
      "e447cfe, 2026-11-29, 0421 cut tuck corners"),
+    (1, ("FEFCO 0215",), _tuck_corners_0215,
+     "format 1, 2026-11-29, 0215 tuck corners round as drawn"),
 )
+
+
+def applies(step: Step, style: str, values: dict) -> bool:
+    """Whether a step applies to a saved Box (see :func:`legacy_updates`)."""
+    key, styles = step[0], step[1]
+    if style not in styles:
+        return False
+    if isinstance(key, int):
+        return int(values.get(FORMAT_PROP, 0) or 0) < key
+    return key not in values
 
 
 def legacy_updates(style: str, values: dict[str, Any]) -> dict[str, Any]:
@@ -114,12 +143,13 @@ def legacy_updates(style: str, values: dict[str, Any]) -> dict[str, Any]:
     ``style`` is the Box's Style, ``values`` maps every property the saved
     Box has (names as in the document, lengths as floats in mm, including
     ``BoardThickness``) to its value. Properties missing from ``values``
-    are the ones the saving version did not have yet. Returns
+    are the ones the saving version did not have yet; ``PaperFoldFormat``
+    (absent: 0) is the format it was saved in. Returns
     ``{property: value}`` to set after the missing properties have been
     added with their defaults; empty for a current document.
     """
     out: dict[str, Any] = {}
-    for prop, styles, fn, _note in STEPS:
-        if prop not in values and style in styles:
-            out.update(fn(style, values))
+    for step in STEPS:
+        if applies(step, style, values):
+            out.update(step[2](style, values))
     return out

@@ -24,4 +24,5 @@ aeef340
 9508a89 [["0711", {"crash_corner_clearance": 6}]]
 9f6ae42 [["0427", {"lock_tab_count": 2}], ["0426", {}], ["0421", {"lock_tab_count": 1}]]
 da56c73
+0f1625c [["0215", {"tuck_corner": 5}]]
 LIST

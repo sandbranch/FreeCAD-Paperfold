@@ -16,19 +16,23 @@ Lid depth W + allowance - T puts the tuck's mid-plane one caliper inside
 the second L panel's, so it lies against the wall (``tuck_report``:
 clearance 0). The dust flaps stop 1.5T further from that wall than half
 a slot, T/2 clear of the tuck. The tuck is
-T short of each lid side (clears the W walls; FEFCO draws it full width
-with rounded corners, cut at 45 degrees here), dust flaps stop half a slot
-from each corner. Allowances T, T, 2.5T (bottom 1.5T thick inside, dust
+T short of each lid side (clears the W walls; FEFCO draws it full width),
+with rounded corners as drawn (``tuck_corners="round"``, radius about a
+quarter of the tuck's depth on the drawing; "cut" gives the 45 degree cuts
+of the first version), dust flaps stop half a slot from each corner. Allowances T, T, 2.5T (bottom 1.5T thick inside, dust
 flaps T/2 under the crease line).
 
 Unconfirmed: dust flap depth (0.36 x W, capped at L/2 - T), tuck length
-(0.15 x W, at most H/2) and corner cut (0.3 x tuck length), and the
+(0.15 x W, at most H/2) and corner size (radius 0.25 x tuck length, or
+a 0.3 x tuck length cut), and the
 parameters of 0201 and the snap lock.
 """
 
 from __future__ import annotations
 
-from ..messages import out_of_range
+import math
+
+from ..messages import error, out_of_range
 
 from dataclasses import replace
 
@@ -59,6 +63,7 @@ def generate(
     lid_depth: float | None = None,
     tuck_length: float | None = None,
     tuck_corner: float | None = None,
+    tuck_corners: str = "round",
     dust_flap_length: float | None = None,
     snap_l_depth: float | None = None,
     snap_tongue_length: float | None = None,
@@ -92,7 +97,10 @@ def generate(
 
     Ld = pick(lid_depth, Wp - T)
     Tl = pick(tuck_length, min(0.15 * Wp, Hp / 2))
-    k = pick(tuck_corner, 0.3 * Tl)
+    if tuck_corners not in ("round", "cut"):
+        raise error("tuck_corners must be 'round' or 'cut'")
+    rounded = tuck_corners == "round"
+    k = pick(tuck_corner, (0.25 if rounded else 0.3) * Tl)
     walls = [p for p in pat.panels if p.kind is PanelKind.PANEL]
     l1 = walls[0]
     Lw = l1.bbox[2] - l1.bbox[0]
@@ -114,6 +122,8 @@ def generate(
     assert len(cuts) == 1, cuts
     pat.edges.remove(cuts[0])
     path: list[tuple[float, float]] = []  # right to left (counter-clockwise ring)
+    runs: list[list[tuple[float, float]]] = []  # finished straight runs
+    arcs: list[Edge] = []
     new_panels = []
 
     def crease(p, q, a, b):
@@ -130,15 +140,39 @@ def generate(
                                     {"closure": "top", "role": "lid", "parent": w.name,
                                      "fold_layer": 0.5, "fold_stage": "lid"}))
             ta, tb = a + T, b - T
-            tpoly = [(ta, yl), (tb, yl), (tb, yl + Tl - k), (tb - k, yl + Tl),
-                     (ta + k, yl + Tl), (ta, yl + Tl - k)]
+            yt = yl + Tl
+            if rounded and k > 0:
+                # quarter circles, sampled for the panel, exact in the cut
+                n = 8
+                right = [(tb - k + k * math.cos(math.pi / 2 * i / n),
+                          yt - k + k * math.sin(math.pi / 2 * i / n)) for i in range(n + 1)]
+                left = [(ta + k + k * math.cos(math.pi / 2 * (1 + i / n)),
+                         yt - k + k * math.sin(math.pi / 2 * (1 + i / n))) for i in range(n + 1)]
+                tpoly = [(ta, yl), (tb, yl), *right, *left]
+                arcs.append(Edge((tb, yt - k), (tb - k, yt), LineType.CUT,
+                                 role=EdgeRole.OUTLINE, center=(tb - k, yt - k),
+                                 clockwise=False))
+                arcs.append(Edge((ta + k, yt), (ta, yt - k), LineType.CUT,
+                                 role=EdgeRole.OUTLINE, center=(ta + k, yt - k),
+                                 clockwise=False))
+            else:
+                tpoly = [(ta, yl), (tb, yl), (tb, yt - k), (tb - k, yt),
+                         (ta + k, yt), (ta, yt - k)]
             new_panels.append(Panel(tuck, PanelKind.FLAP, tpoly,
                                     {"closure": "top", "role": "tuck", "parent": lid,
                                      "fold_stage": "tuck"}))
             crease((a, y), (b, y), w.name, lid)
             crease((ta, yl), (tb, yl), lid, tuck)
-            path += [(x1, y), (b, y), (b, yl), (tb, yl), *tpoly[2:], (ta, yl),
-                     (a, yl), (a, y), (x0, y)]
+            if rounded and k > 0:
+                # the straight runs between the arcs (path_edges would join
+                # the sampled points into chords)
+                path += [(x1, y), (b, y), (b, yl), (tb, yl), (tb, yt - k)]
+                runs.append(path)
+                runs.append([(tb - k, yt), (ta + k, yt)])
+                path = [(ta, yt - k), (ta, yl), (a, yl), (a, y), (x0, y)]
+            else:
+                path += [(x1, y), (b, y), (b, yl), (tb, yl), *tpoly[2:], (ta, yl),
+                         (a, yl), (a, y), (x0, y)]
         elif w.metadata["side"] == "width":
             nm = f"{w.name}_top"
             # clear of the tuck, which comes down inside the second L panel
@@ -154,15 +188,19 @@ def generate(
         else:
             path += [(x1, y), (x0, y)]
     pat.panels.extend(new_panels)
-    pat.edges.extend(path_edges(path))
+    for run in [*runs, path]:
+        pat.edges.extend(path_edges(run))
+    pat.edges.extend(arcs)
 
     m["stages"] = ["body", "joint", *_snaplock.STAGES, "dust", "tuck", "lid"]
-    m["lid"] = {"depth": Ld, "tuck_length": Tl, "tuck_corner": k, "dust_flap_length": Dd}
+    m["lid"] = {"depth": Ld, "tuck_length": Tl, "tuck_corner": k, "tuck_corners": tuck_corners,
+                "dust_flap_length": Dd}
     m["unconfirmed"] = [*m["unconfirmed"], "tuck_length", "tuck_corner", "dust_flap_length"]
     params = dict(m["params"])
     params.pop("flap_gap", None)
     m.pop("flap_gap", None)
-    params.update(lid_depth=Ld, tuck_length=Tl, tuck_corner=k, dust_flap_length=Dd)
+    params.update(lid_depth=Ld, tuck_length=Tl, tuck_corner=k, tuck_corners=tuck_corners,
+                  dust_flap_length=Dd)
     m["params"] = params
     return pat
 
@@ -174,9 +212,12 @@ LID_PARAMS = (
     Param("tuck_length", "Tuck flap length",
           tooltip="Depth of the lid's tuck flap", auto="0.15 x W, at most H/2",
           unconfirmed=True),
-    Param("tuck_corner", "Tuck corner cut",
-          tooltip="45 degree cut at each corner of the tuck flap",
-          auto="0.3 x tuck length", unconfirmed=True),
+    Param("tuck_corners", "Tuck corners", kind="choice", default="round",
+          choices=("round", "cut"),
+          tooltip="Rounded corners as the 12th edition draws them, or 45 degree cuts"),
+    Param("tuck_corner", "Tuck corner size",
+          tooltip="Radius of each rounded tuck corner, or the size of each 45 degree cut",
+          auto="0.25 x tuck length (round), 0.3 x (cut)", unconfirmed=True),
     Param("dust_flap_length", "Dust flap length",
           tooltip="Depth of the dust flaps on the W panels, under the lid",
           auto="0.36 x W, at most L/2 - T", unconfirmed=True),

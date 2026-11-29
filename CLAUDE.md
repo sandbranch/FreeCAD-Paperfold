@@ -897,3 +897,18 @@ comparatively mechanical once the math is right.
   labels stay per style. Test in `test_i18n.py` (the set of differing
   options equals SHARED_LABELS; App::Property translation = the neutral
   label's), GUI i18n asserts "Antal låsflikar". 1003 Swedish texts.
+- 2026-11-29: piece 4 (part): FEFCO 0215 tuck corners rounded as drawn
+  (p. 22 zoomed: radius about 0.23 of the tuck depth): `tuck_corners`
+  "round" (default; radius 0.25 x tuck length, exact arcs, sampled panel
+  polygon) / "cut" (old 45 degree cuts, 0.3 x). The property TuckCorners
+  already existed (0421/0427), so absence cannot date a document: Boxes
+  now carry hidden `PaperFoldFormat` (core.legacy FORMAT = 1, absent = 0;
+  set at creation and after restore), and STEPS accept an int key (format
+  that introduced the change; `legacy.applies()`). New fixture
+  `legacy_0f1625c.FCStd` (the commit before, with TuckCorners present);
+  only that fixture was added (the old six restored from git, not
+  regenerated). Test helpers now reset choice values outside the choices
+  to the default, as sync_options does. Tests in test_fefco_snaplock
+  (arcs, radius, analytic area vs cut, fold check), legacy tests, FreeCAD
+  legacy/feature/styles checks OK, 756 pytest on 3.11. Not done: 0427.1
+  two-piece variant, ear lead-in tapers, 0711 W flap rounded corners.

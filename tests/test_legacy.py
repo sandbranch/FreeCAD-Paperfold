@@ -12,7 +12,7 @@ import os
 import pytest
 
 from freecad.paperfold.core import SCHEMAS, get_style
-from freecad.paperfold.core.legacy import STEPS, legacy_updates
+from freecad.paperfold.core.legacy import FORMAT, FORMAT_PROP, STEPS, applies, legacy_updates
 
 from legacy_fixtures import (DATA, FIXTURES, dims_of, edge_set, kwargs_from, read_boxes,
                              restored_values)
@@ -39,6 +39,8 @@ def _plain_restore(style, saved):
     values = dict(saved)
     for prm in get_schema(style).params:
         values.setdefault(prm.prop_name, prm.default if not prm.is_auto else 0.0)
+        if prm.kind == "choice" and values[prm.prop_name] not in prm.choices:
+            values[prm.prop_name] = prm.default
         if prm.is_auto:
             values.setdefault(prm.prop_name + "Auto", True)
     return values
@@ -50,7 +52,8 @@ def _without_fold(edges, fixed):
 
 def test_fixtures_present():
     commits = {c for c, _ in BOXES}
-    assert {"95e8963", "56005ad", "aeef340", "9508a89", "9f6ae42", "da56c73"} <= commits
+    assert {"95e8963", "56005ad", "aeef340", "9508a89", "9f6ae42", "da56c73",
+            "0f1625c"} <= commits
     assert len(BOXES) > 80
 
 
@@ -91,11 +94,12 @@ def test_edition_2022_changes_an_old_box(commit, box):
 def test_every_step_matters():
     """Negative control: dropping each step's updates changes at least one
     fixture blank, so every step is exercised by a real old document."""
-    for prop, styles, fn, note in STEPS:
+    for step in STEPS:
+        fn, note = step[2], step[3]
         hit = False
         for _c, box in BOXES:
             p = box["props"]
-            if prop in p or p["Style"] not in styles:
+            if not applies(step, p["Style"], p):
                 continue
             values = restored_values(p["Style"], p)
             for k in fn(p["Style"], p):
@@ -132,7 +136,9 @@ def test_current_document_needs_no_updates():
             values[p.prop_name + "Auto"] = True
         # the union of every style's options, as a current Box carries
         for prop, *_ in STEPS:
-            values.setdefault(prop, 0)
+            if isinstance(prop, str):
+                values.setdefault(prop, 0)
+        values[FORMAT_PROP] = FORMAT
         assert legacy_updates(style, values) == {}, style
 
 

@@ -29,8 +29,8 @@ if pkg not in freecad.__path__:
 
 import FreeCAD as App  # noqa: E402
 
-from freecad.paperfold.core.legacy import STEPS  # noqa: E402
-from freecad.paperfold.fc import make_parametric_box  # noqa: E402
+from freecad.paperfold.core.legacy import FORMAT, STEPS  # noqa: E402
+from freecad.paperfold.fc import make_parametric_box, pattern_of  # noqa: E402
 from freecad.paperfold.fc.feature import child_sketches, is_box  # noqa: E402
 from legacy_fixtures import FIXTURES, edge_set  # noqa: E402
 
@@ -77,6 +77,9 @@ try:
                 assert new != saved[b.Name]
             else:
                 assert new == saved[b.Name], (commit, b.Label)
+            assert b.PaperFoldFormat == FORMAT, (commit, b.Label)
+            if b.Style == "FEFCO 0215":
+                assert b.TuckCorners == "cut", (commit, b.Label)
             if b.Style in EDITION_STYLES:
                 assert b.Edition == ("2007" if pre_edition else "2022"), (commit, b.Label)
         # switching an old box to the 12th edition changes it
@@ -118,6 +121,9 @@ try:
     assert box.Edition == "2022" and box.LockTabCountAuto and box.LockTabCount == 2
     box = make_parametric_box("0421", 300, 200, 150, 4, doc=doc)
     assert box.TuckCorners == "cut"
+    box = make_parametric_box("0215", 300, 200, 150, 4, doc=doc)
+    assert box.TuckCorners == "round" and box.PaperFoldFormat == FORMAT
+    assert any(e.is_arc for e in pattern_of(box).edges)
     print(f"{n_boxes} boxes, {n_edition} switched to 2022")
     print("PAPERFOLD-LEGACY-OK")
 except Exception:  # noqa: BLE001

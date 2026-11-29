@@ -61,6 +61,8 @@ def restored_values(style: str, saved: dict) -> dict:
     for p in schema.params:
         if p.prop_name not in values:
             values[p.prop_name] = p.default if not p.is_auto else 0.0
+        elif p.kind == "choice" and values[p.prop_name] not in p.choices:
+            values[p.prop_name] = p.default  # as sync_options does
         if p.is_auto and p.prop_name + "Auto" not in values:
             values[p.prop_name + "Auto"] = True
     values.update(legacy_updates(style, saved))
