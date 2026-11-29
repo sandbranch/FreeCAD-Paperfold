@@ -699,11 +699,11 @@ style. Per style:
 | 0320 | panel order L, W, L, W with the tab at the left (11th: W, L, W, L, tab right); same box | nothing (a mirror of the drawing) |
 | 0409 | erection M/A (was M); lid and its front flap drawn longer than the base, their end creases outside the base's | `edition` (default "2022"): erection M/A, `lid_end_offset` 2T (end flaps then hinge right over their place outside the end walls) |
 | 0410 | end flaps on the front panel, none on the lid's front flap ("v"), lid longer as for 0409; the 11th edition's drawing, as read before, had them the other way round | `edition` "2022": front panel end flaps, plain front flap, lid offset 2T; "2007" keeps the old blank |
-| 0421 | the 11th edition's end walls were unreadable, the 12th settles them | built from the 12th edition (no change) |
+| 0421 | the 11th edition's end walls were unreadable, the 12th settles them | built from the 12th edition, ear lead-ins as drawn |
 | 0426 | three lock tabs and slots (11th: two) | `lock_tab_count` (auto 3 for "2022", 2 for "2007"), tabs at 0.21, 0.5, 0.79 L |
-| 0427 | two locking tabs and slots per end (11th: one); 0427.1 (two-piece variant) is new, built as its own style | `lock_tab_count` auto 2 for "2022", 1 for "2007" |
+| 0427 | two locking tabs and slots per end (11th: one); ears with a lead-in at the tip; 0427.1 (two-piece variant) is new, built as its own style | `lock_tab_count` auto 2 for "2022", 1 for "2007" |
 | 0601 | the 12th edition settles the end pieces | built from the 12th edition (no change) |
-| 0711 | drawn mirrored (L, W, L, W, tab on the first L); notch chamfer the full notch depth, shallower lead-in, L flap outer side tapered | `edition` "2022": cut-detail profile `fefco2022`; panel order kept |
+| 0711 | drawn mirrored (L, W, L, W, tab on the first L); notch chamfer the full notch depth, shallower lead-in, L flap outer side tapered, W flap free-edge corners rounded | `edition` "2022": cut-detail profile `fefco2022`; panel order kept |
 | 0215, 0216 | 12th pp. 22 to 23: clean vector drawings of the snap-lock bottom (the 11th edition's were too coarse; no hooks, a notch and a tongue) | built from the 12th edition |
 
 Old behaviour stays reachable: `edition="2007"` gives exactly the blanks
@@ -724,15 +724,17 @@ with Auto off, nick = corner clearance), the older ECMA tuck end dust
 flap and seam clearances (explicit values) and `TuckCorners` "cut" on
 0215. That last change reuses a property 0421 and 0427 already had, so
 its absence cannot date a document; a Box now carries a hidden
-`PaperFoldFormat` number (absent = 0), and later steps are keyed by it. New Boxes get the current
+`PaperFoldFormat` number (absent = 0), and later steps are keyed by it:
+format 2 turns the ear lead-ins off (0421, 0427, 0427.1; explicit 0) and
+the 0711 B flap corner radius (explicit 0) for documents saved before. New Boxes get the current
 defaults. Switch `Edition` to "2022" (or turn an option's Auto back on) to
 take the newer drawing. Options added without a geometry change
 (`grain`, `flute_direction`) need nothing. A 0427 saved with an explicit
 `LockTabCount` other than 1 keeps it (Auto off).
 
 Checked against real old documents: `tests/data/legacy_<commit>.FCStd`,
-saved by FreeCAD running seven older commits (`tools/make_legacy_fixtures.sh`
-makes them from git worktrees), 181 Boxes over every style each version
+saved by FreeCAD running eight older commits (`tools/make_legacy_fixtures.sh`
+makes them from git worktrees), 229 Boxes over every style each version
 had. `tests/test_legacy.py` (pure Python, reads Document.xml) and
 `tests/freecad_legacy_check.py` (FreeCAD: open, recompute, compare with
 the saved PatternJSON, switch to 2022, resave and reopen) both find every
@@ -809,6 +811,15 @@ inside the lid side flaps (`fold_layer` -1, layer -4 from the outer end
 panel), so the clear length near the front top is L - 4T; the negative
 control (ear on the lid flaps' layer) shows the interference.
 `tuck_ears="no"` gives the plain rounded tuck (`tuck_corner_radius`).
+Ear lead-in (12th edition, p. 53 and p. 51 for 0421, read from the vector
+paths): where the ear's base-side edge passes the outer end panel's top,
+it steps back to 0.1 H from the base crease and slants out to the tip,
+which ends `ear_lead_in_width` from the base crease (0.2 H on 0427 and
+0427.1 over the last quarter of the ear, `ear_lead_in_depth`; 0421 0.15 H
+over the last third), so the ear slides past the base into the end wall.
+The 11th edition's ears are plain (`edition="2007"`: width 0); a width of
+T or less gives the plain ear. The lid piece's ears on 0427.1 are drawn
+plain and stay so.
 
 **0427.1** (new in the 12th edition, p. 53, read from the page's vector
 paths with `pdftocairo -svg`): two blanks. The body is 0427 without the
@@ -962,7 +973,11 @@ along; the glue area's corner is cut off square to the diagonal),
 `crash_notch_chamfer` (45 degrees on the glue side of the notch at the
 free edge), `crash_lead_in_width` / `crash_lead_in_depth` (the notch's
 other side slants out to the free edge to guide the other flap in) and
-`crash_l_flap_taper` (outer side set back at the free edge). Defaults are
+`crash_l_flap_taper` (outer side set back at the free edge) and
+`crash_b_corner_radius` (the B flap's two free-edge corners rounded; the
+12th edition draws a radius of 0.066 x the B flap depth, read from the
+page's vector paths: 1.94 pt on a 29.26 pt flap; the 11th edition and
+ECMA draw them sharp, so it is 0 there). Defaults are
 proportions read off each drawing: FEFCO nick 0.13 x flap depth, chamfer
 0.45 x notch width, lead-in 1.05 x 0.45 notch widths, no taper; ECMA nick
 0.16 x depth, chamfer the full notch depth (it continues the diagonal),

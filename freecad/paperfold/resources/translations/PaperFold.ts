@@ -179,7 +179,7 @@
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../gui/_schema_strings.py" line="+407"/>
+        <location filename="../../gui/_schema_strings.py" line="+420"/>
         <source>Added to L to get the score-to-score length panels</source>
         <translation type="unfinished"></translation>
     </message>
@@ -909,7 +909,7 @@
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location line="+1"/>
+        <location line="+9"/>
         <source>Depth of the lid&apos;s front tuck flap</source>
         <translation type="unfinished"></translation>
     </message>
@@ -929,12 +929,12 @@
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location line="+52"/>
+        <location line="+54"/>
         <source>Derive tuck corner radius automatically: 0.6 x tuck length</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location line="-50"/>
+        <location line="-52"/>
         <source>Tuck Corner Radius Auto</source>
         <translation type="unfinished"></translation>
     </message>
@@ -954,7 +954,7 @@
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location line="-104"/>
+        <location line="-112"/>
         <source>Tuck Corners</source>
         <translation type="unfinished"></translation>
     </message>
@@ -974,7 +974,47 @@
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location line="+102"/>
+        <location line="+95"/>
+        <source>How far in from the base crease each ear&apos;s tip edge ends, its base side slanting out to there (T or less: plain ear)</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>Ear Lead In Width</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>Derive ear lead-in width automatically: 0.15 x height (as drawn, p. 51)</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>Ear Lead In Width Auto</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>How far back from the ear&apos;s tip the lead-in slant starts</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>Ear Lead In Depth</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>Derive ear lead-in depth automatically: 0.33 x ear length</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>Ear Lead In Depth Auto</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location line="+8"/>
         <source>With cut corners: how far in from each end the tuck&apos;s free edge starts</source>
         <translation type="unfinished"></translation>
     </message>
@@ -1185,6 +1225,16 @@
     </message>
     <message>
         <location line="+1"/>
+        <source>Derive ear lead-in width automatically: 0.2 x height (12th edition), 0 (11th)</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>Derive ear lead-in depth automatically: 0.25 x ear length</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location line="+1"/>
         <source>Derive lid side flap length automatically: 0.5 x height</source>
         <translation type="unfinished"></translation>
     </message>
@@ -1296,6 +1346,11 @@
     <message>
         <location line="+1"/>
         <source>Lid Wall Ear Length Auto</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>Derive ear lead-in width automatically: 0.2 x height</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
@@ -1606,6 +1661,26 @@
     <message>
         <location line="+1"/>
         <source>Crash LFlap Taper Auto</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>Radius of the short-side flap&apos;s two free-edge corners</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>Crash BCorner Radius</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>Derive crash b flap corner radius automatically: 0.066 x B flap depth (12th edition), 0 (11th)</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>Crash BCorner Radius Auto</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
@@ -2050,6 +2125,11 @@
     </message>
     <message>
         <location line="+1"/>
+        <source>Derive crash b flap corner radius automatically: 0 (square corners)</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location line="+1"/>
         <source>crease: A, B, H crease centre to crease centre (the ECMA convention); inside: inner dimensions of the tray</source>
         <translation type="unfinished"></translation>
     </message>
@@ -2344,7 +2424,7 @@
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../gui/_schema_strings.py" line="-392"/>
+        <location filename="../../gui/_schema_strings.py" line="-408"/>
         <source>Derive {label} automatically: {rule}</source>
         <translation type="unfinished"></translation>
     </message>
@@ -3092,7 +3172,7 @@
 <context>
     <name>PaperFoldStyle</name>
     <message>
-        <location filename="../../gui/_schema_strings.py" line="-385"/>
+        <location filename="../../gui/_schema_strings.py" line="-398"/>
         <source>Half slotted container (HSC)</source>
         <translation type="unfinished"></translation>
     </message>
@@ -3622,7 +3702,7 @@
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location line="+24"/>
+        <location line="+30"/>
         <source>min(0.2 B, 30) for two tabs</source>
         <translation type="unfinished"></translation>
     </message>
@@ -3642,7 +3722,7 @@
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location line="-28"/>
+        <location line="-34"/>
         <source>Inside length, along the lid&apos;s hinge</source>
         <translation type="unfinished"></translation>
     </message>
@@ -3657,27 +3737,27 @@
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location line="+27"/>
+        <location line="+33"/>
         <source>T (single end walls)</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location line="-25"/>
+        <location line="-31"/>
         <source>Added to B for the base width between the wall creases</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location line="+26"/>
+        <location line="+32"/>
         <source>3T (double front wall)</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location line="-25"/>
+        <location line="-31"/>
         <source>Added to H for the wall height</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location line="+26"/>
+        <location line="+32"/>
         <source>Front ear length</source>
         <translation type="unfinished"></translation>
     </message>
@@ -3752,12 +3832,12 @@
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location line="-134"/>
+        <location line="-140"/>
         <source>Tuck flap length</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location line="+97"/>
+        <location line="+103"/>
         <source>Depth of the lid&apos;s front tuck flap</source>
         <translation type="unfinished"></translation>
     </message>
@@ -3832,7 +3912,7 @@
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location line="-51"/>
+        <location line="-57"/>
         <source>5T (double end walls, 2.5T per end)</source>
         <translation type="unfinished"></translation>
     </message>
@@ -3852,7 +3932,7 @@
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location line="+48"/>
+        <location line="+56"/>
         <source>0.5 x height</source>
         <translation type="unfinished"></translation>
     </message>
@@ -3917,17 +3997,17 @@
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location line="-50"/>
+        <location line="-52"/>
         <source>Inner end panels lock into slots in the base</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location line="+51"/>
+        <location line="+53"/>
         <source>min(0.3 B, 40)</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location line="+23"/>
+        <location line="+24"/>
         <source>Crash-lock bottom case</source>
         <translation type="unfinished"></translation>
     </message>
@@ -4077,7 +4157,7 @@
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location line="+19"/>
+        <location line="+22"/>
         <source>0</source>
         <translation type="unfinished"></translation>
     </message>
@@ -4217,12 +4297,12 @@
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location line="-253"/>
+        <location line="-265"/>
         <source>Lid depth</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location line="+254"/>
+        <location line="+266"/>
         <source>Depth of the lid from its hinge to the tuck flap crease</source>
         <translation type="unfinished"></translation>
     </message>
@@ -4277,12 +4357,12 @@
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location line="-251"/>
+        <location line="-263"/>
         <source>Dust flap length</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location line="+252"/>
+        <location line="+264"/>
         <source>Depth of the dust (side) flaps</source>
         <translation type="unfinished"></translation>
     </message>
@@ -4337,7 +4417,7 @@
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location line="-68"/>
+        <location line="-71"/>
         <source>Rigid box, body with lid and two end pieces</source>
         <translation type="unfinished"></translation>
     </message>
@@ -4347,7 +4427,7 @@
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location line="-218"/>
+        <location line="-227"/>
         <source>Width W (inside)</source>
         <translation type="unfinished"></translation>
     </message>
@@ -4527,7 +4607,7 @@
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location line="+63"/>
+        <location line="+69"/>
         <source>0.5 x height (cut corners, as drawn), height - 2T (round)</source>
         <translation type="unfinished"></translation>
     </message>
@@ -4537,17 +4617,17 @@
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location line="-98"/>
+        <location line="-104"/>
         <source>Tuck corners</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location line="+99"/>
+        <location line="+105"/>
         <source>Cut corners as the 12th edition draws them (sides slanting in from the hinge ends, rounded into the free edge), or round corners</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location line="-97"/>
+        <location line="-103"/>
         <source>round</source>
         <translation type="unfinished"></translation>
     </message>
@@ -4577,7 +4657,37 @@
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location line="+94"/>
+        <location line="+88"/>
+        <source>Ear lead-in width</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>How far in from the base crease each ear&apos;s tip edge ends, its base side slanting out to there (T or less: plain ear)</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>0.15 x height (as drawn, p. 51)</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>Ear lead-in depth</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>How far back from the ear&apos;s tip the lead-in slant starts</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>0.33 x ear length</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location line="+7"/>
         <source>Tuck corner inset</source>
         <translation type="unfinished"></translation>
     </message>
@@ -4612,7 +4722,17 @@
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location line="+12"/>
+        <location line="+2"/>
+        <source>0.2 x height (12th edition), 0 (11th)</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>0.25 x ear length</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location line="+11"/>
         <source>Without tuck ears: round corners, or cut corners (sides slanting in from the hinge ends, rounded into the free edge) as the 12th edition draws 0421</source>
         <translation type="unfinished"></translation>
     </message>
@@ -4644,6 +4764,11 @@
     <message>
         <location line="+1"/>
         <source>min(0.35 x (B + T), ear length)</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>0.2 x height</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
@@ -4734,6 +4859,21 @@
     <message>
         <location line="+3"/>
         <source>0.09 x L flap depth (12th edition), 0 (11th)</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>Crash B flap corner radius</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>Radius of the short-side flap&apos;s two free-edge corners</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>0.066 x B flap depth (12th edition), 0 (11th)</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
@@ -4924,6 +5064,11 @@
     <message>
         <location line="+1"/>
         <source>0.1 x L flap depth</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>0 (square corners)</source>
         <translation type="unfinished"></translation>
     </message>
     <message>

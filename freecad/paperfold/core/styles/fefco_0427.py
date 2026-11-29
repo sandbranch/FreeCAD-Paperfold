@@ -67,6 +67,7 @@ from ..pattern import (
     Panel,
     PanelKind,
     arc_points,
+    polygon_area,
     rect,
     simplify_ring,
 )
@@ -186,6 +187,8 @@ def _build(
     width_allowance: float | None = None,
     height_allowance: float | None = None,
     ear_length: float | None = None,
+    ear_lead_in_width: float | None = None,
+    ear_lead_in_depth: float | None = None,
     lid_flap_length: float | None = None,
     lid_flap_taper: float | None = None,
     tuck_length: float | None = None,
@@ -217,6 +220,13 @@ def _build(
     ear_length
         How far the ears on the front and rear walls reach into the end
         walls.
+    ear_lead_in_width, ear_lead_in_depth
+        The lead-in at each ear's tip, as the 12th edition draws it (p. 51
+        and p. 53): the ear's edge on the base side steps back to
+        min(0.1 H, width) (at least the clearance T) at ``depth`` from the
+        tip, then slants out to ``width`` from the base crease at the tip,
+        so the ear slides past the base into the end wall. Width T or less:
+        no lead-in (the 11th edition's plain ear).
     lid_flap_length, lid_flap_taper
         Depth of the lid's side flaps and how far each side is cut back at
         the tip.
@@ -283,6 +293,17 @@ def _build(
     aH = pick(height_allowance, T)
     Lp, Bp, Hp = L + aL, W + aB, H + aH
     El = pick(ear_length, Bp / 2 - T)
+    # ear lead-in as drawn: 0427 and 0427.1 (p. 53) tip 0.2 H in over the
+    # last quarter of the ear, 0421 (p. 51) 0.15 H over the last third;
+    # the 11th edition's ears are plain
+    if _variant == "0421":
+        wl_auto, ld_auto = 0.15 * Hp, 0.33 * El
+    else:
+        wl_auto, ld_auto = (0.2 * Hp if edition == "2022" else 0.0), 0.25 * El
+    wl = pick(ear_lead_in_width, wl_auto)
+    ld = pick(ear_lead_in_depth, ld_auto)
+    lead = wl > T + 1e-9 and ld > 1e-9
+    s1 = max(T, min(0.1 * Hp, wl))  # where the lead-in starts, from the base crease
     Fl = pick(lid_flap_length, 0.5 * Hp)
     d = pick(lid_flap_taper, 0.35 * Fl)
     Tl = pick(tuck_length, Hp - 2 * T)
@@ -334,6 +355,8 @@ def _build(
     checks = (
         ("allowances", min(Lp, Bp, Hp) > 0 and Hp > 3 * T),
         ("ear_length", 0 < El <= Bp / 2 - T / 2 + 1e-9),
+        ("ear_lead_in_width", 0 <= wl and (not lead or wl < (xR1 - xB1) - 2 * T)),
+        ("ear_lead_in_depth", 0 <= ld < El),
         ("lid_flap_length", not flaps or 0 < Fl < Hp - T),
         ("lid_flap_taper", not flaps or 0 <= d < (fb - fa) / 2),
         ("tuck_length", 0 < Tl < Hp - T / 2),
@@ -393,6 +416,18 @@ def _build(
 
     tuck_path = [] if two else add_lid(xR1, "rear")
 
+    def ear_floor(wall: str) -> list:
+        """A body ear's edge on the base side, (x, v) from the hinge (v =
+        -e) to the tip (v = El - e), v measured out from the end crease."""
+        xf, dirn = (xF1, -1.0) if wall == "front" else (xB1, 1.0)
+        pts = [(xf + dirn * T, -e)]
+        if lead:
+            pts += [(xf + dirn * T, El - e - ld), (xf + dirn * s1, El - e - ld),
+                    (xf + dirn * wl, El - e)]
+        else:
+            pts += [(xf + dirn * T, El - e)]
+        return pts
+
     # Per end: ears, double end wall, lid side flap ------------------------------
     for end, y0, s in (("end_1", 0.0, -1.0), ("end_2", Lp, 1.0)):
         def Y(v):
@@ -407,7 +442,15 @@ def _build(
             # 0427.1: hinged where the shortened wall ends, two calipers in
             # (inside the lid piece's ears); 0427: on the end crease line,
             # one caliper in
-            panels.append(Panel(nm, PanelKind.FLAP, box(xa, -e, xb, El - e),
+            if lead:
+                top = xa if wall == "front" else xb
+                epoly = [(x, Y(v)) for x, v in ear_floor(wall)] + [(top, Y(El - e)),
+                                                                   (top, Y(-e))]
+                if polygon_area(epoly) < 0:
+                    epoly.reverse()
+            else:
+                epoly = box(xa, -e, xb, El - e)
+            panels.append(Panel(nm, PanelKind.FLAP, epoly,
                                 {"role": "ear", "closure": end, "parent": wall,
                                  "fold_layer": 0.0 if two else -1.0, "fold_stage": "ears"}))
             crease((xa, Y(-e)), (xb, Y(-e)), EdgeRole.FLAP_CREASE, wall, nm)
@@ -468,24 +511,26 @@ def _build(
         vi = He + rim_w + Hi
         if two:
             w = Y(-e)  # where the shortened walls end
-            pts = [(xF0, w), (xF0 + 2 * T, w), (xF0 + 2 * T, Y(El - e)),
-                   (xF1 - T, Y(El - e)), (xF1 - T, w), (xF1, w), (xF1, y0),
-                   (xF1 + c, y0), (xF1 + c, Y(vi))]
+            pts = [(xF0, w), (xF0 + 2 * T, w), (xF0 + 2 * T, Y(El - e))]
+            pts += [(x, Y(v)) for x, v in reversed(ear_floor("front"))]
+            pts += [(xF1, w), (xF1, y0), (xF1 + c, y0), (xF1 + c, Y(vi))]
             for t in (tab_x if tabs else ()):
                 pts += [(t - wt / 2, Y(vi)), (t - wt / 2, Y(vi + Tt)),
                         (t + wt / 2, Y(vi + Tt)), (t + wt / 2, Y(vi))]
-            pts += [(xB1 - c, Y(vi)), (xB1 - c, y0), (xB1, y0), (xB1, w), (xB1 + T, w),
-                    (xB1 + T, Y(El - e)), (xR1 - 2 * T, Y(El - e)), (xR1 - 2 * T, w),
-                    (xR1, w)]
+            pts += [(xB1 - c, Y(vi)), (xB1 - c, y0), (xB1, y0), (xB1, w)]
+            pts += [(x, Y(v)) for x, v in ear_floor("rear")]
+            pts += [(xR1 - 2 * T, Y(El - e)), (xR1 - 2 * T, w), (xR1, w)]
             return pts
-        pts = [(xF0, y0), (xF0 + 2 * T, y0), (xF0 + 2 * T, Y(El)), (xF1 - T, Y(El)),
-               (xF1 - T, y0), (xF1 + c, y0), (xF1 + c, Y(vi))]
+        pts = [(xF0, y0), (xF0 + 2 * T, y0), (xF0 + 2 * T, Y(El))]
+        pts += [(x, Y(v)) for x, v in reversed(ear_floor("front"))]
+        pts += [(xF1 + c, y0), (xF1 + c, Y(vi))]
         if tabs:
             for t in tab_x:
                 pts += [(t - wt / 2, Y(vi)), (t - wt / 2, Y(vi + Tt)),
                         (t + wt / 2, Y(vi + Tt)), (t + wt / 2, Y(vi))]
-        pts += [(xB1 - c, Y(vi)), (xB1 - c, y0), (xB1 + T, y0), (xB1 + T, Y(El)),
-                (xR1 - 2 * T, Y(El)), (xR1 - 2 * T, y0)]
+        pts += [(xB1 - c, Y(vi)), (xB1 - c, y0)]
+        pts += [(x, Y(v)) for x, v in ear_floor("rear")]
+        pts += [(xR1 - 2 * T, Y(El)), (xR1 - 2 * T, y0)]
         if flaps:
             pts += [(fa, y0), (fa + d, Y(Fl)), (fb - d, Y(Fl)), (fb, y0)]
         pts += [(xL1, y0)]
@@ -591,6 +636,8 @@ def _build(
             "width_allowance": aB,
             "height_allowance": aH,
             "ear_length": El,
+            "ear_lead_in_width": wl,
+            "ear_lead_in_depth": ld,
             "lid_flap_length": Fl,
             "lid_flap_taper": d,
             "tuck_length": Tl,
@@ -675,6 +722,13 @@ SCHEMA = StyleSchema(
         Param("ear_length", "Ear length",
               tooltip="How far the front and rear walls' ears reach into the "
                       "end walls", auto="B/2 - T", unconfirmed=True),
+        Param("ear_lead_in_width", "Ear lead-in width",
+              tooltip="How far in from the base crease each ear's tip edge ends, "
+                      "its base side slanting out to there (T or less: plain ear)",
+              auto="0.2 x height (12th edition), 0 (11th)", unconfirmed=True),
+        Param("ear_lead_in_depth", "Ear lead-in depth",
+              tooltip="How far back from the ear's tip the lead-in slant starts",
+              auto="0.25 x ear length", unconfirmed=True),
         Param("lid_flap_length", "Lid side flap length",
               tooltip="Depth of the lid's side flaps", auto="0.5 x height",
               unconfirmed=True),

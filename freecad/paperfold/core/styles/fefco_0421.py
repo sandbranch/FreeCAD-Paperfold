@@ -50,7 +50,8 @@ _DROP = ("lid_flap_length", "lid_flap_taper", "tuck_ears", "tuck_ear_length",
 
 
 def generate(length, width, height, board_thickness, *, length_allowance=None,
-             width_allowance=None, height_allowance=None, ear_length=None,
+             width_allowance=None, height_allowance=None, ear_length=None, ear_lead_in_width=None,
+             ear_lead_in_depth=None,
              tuck_length=None, tuck_corner_radius=None, tuck_corners="cut",
              tuck_corner_inset=None, lock_tabs="yes",
              lock_tab_width=None, lock_tab_count=2, arc_segments=16) -> FlatPattern:
@@ -63,6 +64,8 @@ def generate(length, width, height, board_thickness, *, length_allowance=None,
     return _m._build(length, width, height, board_thickness,
                      length_allowance=length_allowance, width_allowance=width_allowance,
                      height_allowance=height_allowance, ear_length=ear_length,
+                     ear_lead_in_width=ear_lead_in_width,
+                     ear_lead_in_depth=ear_lead_in_depth,
                      tuck_length=tuck_length, tuck_corner_radius=tuck_corner_radius,
                      tuck_ears="no", tuck_corners=tuck_corners,
                      tuck_corner_inset=tuck_corner_inset, lock_tabs=lock_tabs, lock_tab_width=lock_tab_width,
@@ -88,6 +91,10 @@ def _params():
         if p.name == "tuck_corner_radius":
             p = type(p)(**{**p.__dict__, "auto": "0.27 x tuck length (cut corners), "
                                                  "0.6 x (round)"})
+        if p.name == "ear_lead_in_width":
+            p = type(p)(**{**p.__dict__, "auto": "0.15 x height (as drawn, p. 51)"})
+        if p.name == "ear_lead_in_depth":
+            p = type(p)(**{**p.__dict__, "auto": "0.33 x ear length"})
         if p.name == "lock_tab_count":
             p = type(p)(**{**p.__dict__, "default": 2, "auto": ""})
         out.append(p)

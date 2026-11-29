@@ -56,10 +56,11 @@ def test_0427_editions_and_tab_count():
     g = get_style("0427")
     one = g(200, 150, 60, 3, edition="2007")  # the 11th edition: one tab per end
     assert len(one.cut_loop_edges()) == 3 and one.metadata["params"]["lock_tab_count"] == 1
-    assert g(200, 150, 60, 3, lock_tab_count=1).to_dict()["edges"] == one.to_dict()["edges"]
+    assert g(200, 150, 60, 3, lock_tab_count=1,
+             ear_lead_in_width=0).to_dict()["edges"] == one.to_dict()["edges"]
     two = g(200, 150, 60, 3)  # the 12th edition (default): two per end
     assert len(two.cut_loop_edges()) == 5 and fold.is_ok(fold.check(two))
-    other = g(200, 150, 60, 3, edition="2007", lock_tab_count=2)
+    other = g(200, 150, 60, 3, edition="2007", lock_tab_count=2, ear_lead_in_width=0.2 * 63)
     assert two.to_dict()["edges"] == other.to_dict()["edges"]
     with pytest.raises(ValueError):
         g(200, 150, 60, 3, edition="2016")

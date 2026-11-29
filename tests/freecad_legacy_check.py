@@ -36,6 +36,7 @@ from legacy_fixtures import FIXTURES, edge_set  # noqa: E402
 
 EDITION_STYLES = dict((s[0], s[1]) for s in STEPS)["Edition"]
 FOLD_FIXES = {("95e8963", "0201 extra0")}  # see tests/test_legacy.py
+FORMAT1 = {"7fb612d"}  # fixtures saved with PaperFoldFormat 1
 
 
 def edges(box):
@@ -78,9 +79,17 @@ try:
             else:
                 assert new == saved[b.Name], (commit, b.Label)
             assert b.PaperFoldFormat == FORMAT, (commit, b.Label)
-            if b.Style == "FEFCO 0215":
+            if b.Style == "FEFCO 0215" and commit not in FORMAT1:
                 assert b.TuckCorners == "cut", (commit, b.Label)
-            if b.Style in EDITION_STYLES:
+            # every fixture predates format 2 (ear lead-ins, 0711 B corners)
+            if b.Style in ("FEFCO 0421", "FEFCO 0427", "FEFCO 0427.1"):
+                assert not b.EarLeadInWidthAuto and b.EarLeadInWidth.Value == 0, \
+                    (commit, b.Label)
+            if b.Style == "FEFCO 0711":
+                assert not b.CrashBCornerRadiusAuto and b.CrashBCornerRadius.Value == 0, \
+                    (commit, b.Label)
+            if b.Style in EDITION_STYLES and (pre_edition or "extra" not in b.Label):
+                # (later fixtures' extras may be saved with Edition 2007 on purpose)
                 assert b.Edition == ("2007" if pre_edition else "2022"), (commit, b.Label)
         # switching an old box to the 12th edition changes it
         changed = {}
@@ -124,6 +133,12 @@ try:
     box = make_parametric_box("0215", 300, 200, 150, 4, doc=doc)
     assert box.TuckCorners == "round" and box.PaperFoldFormat == FORMAT
     assert any(e.is_arc for e in pattern_of(box).edges)
+    for st in ("0427", "0421", "0427.1"):
+        box = make_parametric_box(st, 300, 200, 150, 4, doc=doc)
+        assert box.EarLeadInWidthAuto and box.EarLeadInWidth.Value > 4, st
+    box = make_parametric_box("0711", 300, 200, 150, 4, doc=doc)
+    assert box.CrashBCornerRadiusAuto and box.CrashBCornerRadius.Value > 0
+    assert sum(e.is_arc for e in pattern_of(box).edges) == 4
     print(f"{n_boxes} boxes, {n_edition} switched to 2022")
     print("PAPERFOLD-LEGACY-OK")
 except Exception:  # noqa: BLE001

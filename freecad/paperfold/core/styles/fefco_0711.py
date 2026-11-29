@@ -79,6 +79,7 @@ def generate(
     crash_lead_in_width: float | None = None,
     crash_lead_in_depth: float | None = None,
     crash_l_flap_taper: float | None = None,
+    crash_b_corner_radius: float | None = None,
     edition: str = "2022",
 ) -> "FlatPattern":  # noqa: F821
     """Flat blank of a FEFCO 0711 from inside L x B x H.
@@ -87,8 +88,8 @@ def generate(
     is fixed to ``"width"``), plus the crash-lock bottom: L flap depth,
     B flap depth, lock notch width and offset from the diagonal's corner,
     corner clearance, the B flap's taper, and the cut details as drawn on
-    p. 61 (corner nick, notch chamfer, lead-in slant, L flap taper; see
-    ``_crashlock``). ``edition`` picks the cut details' defaults: the
+    p. 61 (corner nick, notch chamfer, lead-in slant, L flap taper) and
+    p. 92 (rounded B flap corners; see ``_crashlock``). ``edition`` picks the cut details' defaults: the
     12th edition's drawing (``"2022"``, p. 92) or the 11th's (``"2007"``,
     p. 61).
     """
@@ -117,7 +118,7 @@ def generate(
         corner_clearance=crash_corner_clearance, b_flap_taper=crash_b_flap_taper,
         corner_nick=crash_corner_nick, notch_chamfer=crash_notch_chamfer,
         lead_in_width=crash_lead_in_width, lead_in_depth=crash_lead_in_depth,
-        l_flap_taper=crash_l_flap_taper,
+        l_flap_taper=crash_l_flap_taper, b_corner_radius=crash_b_corner_radius,
         profile="fefco2022" if edition == "2022" else "fefco")
 
     walls = [p for p in pat.panels if p.kind is PanelKind.PANEL]
@@ -137,7 +138,7 @@ def generate(
     pat.panels.extend(panels)
     pat.edges.extend(creases)
     pat.edges.extend(path_edges(path))
-    assert abs(path[-1][0] - x_end) < 1e-9
+    assert abs(path[-1][0][0] - x_end) < 1e-9
 
     m = pat.metadata
     m["erection"] = "M"
@@ -196,6 +197,11 @@ def crash_params(profile: str) -> tuple:
                       "free edge",
               auto="0.09 x L flap depth (12th edition), 0 (11th)" if fefco
               else "0.1 x L flap depth",
+              unconfirmed=True),
+        Param("crash_b_corner_radius", "Crash B flap corner radius",
+              tooltip="Radius of the short-side flap's two free-edge corners",
+              auto="0.066 x B flap depth (12th edition), 0 (11th)" if fefco
+              else "0 (square corners)",
               unconfirmed=True),
     )
 

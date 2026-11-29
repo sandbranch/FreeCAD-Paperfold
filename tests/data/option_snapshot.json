@@ -82,6 +82,7 @@
  ],
  "ECMA A60.20.00.03": [
   "arc_segments",
+  "crash_b_corner_radius",
   "crash_b_depth",
   "crash_b_flap_taper",
   "crash_corner_clearance",
@@ -257,6 +258,8 @@
  ],
  "FEFCO 0421": [
   "arc_segments",
+  "ear_lead_in_depth",
+  "ear_lead_in_width",
   "ear_length",
   "flute_direction",
   "height_allowance",
@@ -291,6 +294,8 @@
  ],
  "FEFCO 0427": [
   "arc_segments",
+  "ear_lead_in_depth",
+  "ear_lead_in_width",
   "ear_length",
   "edition",
   "flute_direction",
@@ -312,6 +317,8 @@
  ],
  "FEFCO 0427.1": [
   "arc_segments",
+  "ear_lead_in_depth",
+  "ear_lead_in_width",
   "ear_length",
   "flute_direction",
   "height_allowance",
@@ -342,6 +349,7 @@
   "width_allowance"
  ],
  "FEFCO 0711": [
+  "crash_b_corner_radius",
   "crash_b_depth",
   "crash_b_flap_taper",
   "crash_corner_clearance",

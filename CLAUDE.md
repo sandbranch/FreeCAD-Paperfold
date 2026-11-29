@@ -936,3 +936,28 @@ comparatively mechanical once the math is right.
   renders looked at. Not followed from the drawing: the 12th edition
   draws the lid side flaps about H deep with rounded corners (on 0427 too);
   ours keep 0427's 0.5 H tapered flaps.
+- 2026-11-29: 12th edition details (piece 2), read from the vector paths
+  (`pdftocairo -svg` of pp. 51, 53, 92; coordinates in pt). Ear lead-in
+  on 0427 / 0427.1 body ears (p. 53): the ear's base-side edge runs on the
+  base crease line up to the outer end panel's top, steps back 0.1 H,
+  slants to 0.2 H at the tip over the last quarter of the ear; 0421 (p.
+  51): step 0.1 H, tip 0.15 H over the last third. Model: edge at T as
+  before, step to max(T, min(0.1 Hp, width)) at `ear_lead_in_depth` from
+  the tip, slant to `ear_lead_in_width` (auto 0.2 Hp / 0.15 Hp, 0 for
+  0427 edition "2007": the 11th edition's ears are plain; width <= T =
+  plain). 0711 (p. 92): W flap free-edge corners filleted, radius 1.94 pt
+  on a 29.26 pt flap, so `crash_b_corner_radius` auto 0.066 x B flap depth
+  in profile `fefco2022`, 0 for "fefco"/"ecma" (also an option on ECMA
+  A60, default 0). `_crashlock.bottom` now returns the path as (point,
+  tag) pairs with arcs (orientation from the mapped geometry, so the
+  mirrored ECMA spans work), `pattern.path_edges` takes tagged entries.
+  Legacy: FORMAT 2, two int-keyed steps (ear lead-in explicit 0 on
+  0421/0427/0427.1, B corner radius explicit 0 on 0711); new fixture
+  `legacy_7fb612d.FCStd` (format 1, with 0427.1 and extras incl. 0427 /
+  0711 edition 2007); `freecad_legacy_check.py` knows format-1 fixtures and
+  asserts the new values (PAPERFOLD-LEGACY-OK, 229 boxes). Tests
+  `test_fefco12_details.py` (14: ear areas analytic, tip at the width,
+  0427.1 lid ears plain, fillets tangent and the analytic area loss
+  r^2 (tan(t/2) - t/2) per corner, ECMA mirrored arcs). 29 Swedish texts.
+  831 pytest (3.14), 834 (3.11), PAPERFOLD-STYLES-OK, -FEATURE-OK; blanks
+  of 0427 and 0711 rendered and compared with the drawings.

@@ -446,19 +446,31 @@ def ring_edges(ring: list[tuple[Point, Any]], role: "EdgeRole" = None) -> list["
     return out
 
 
-def path_edges(points: list[Point], role: "EdgeRole" = None) -> list["Edge"]:
+def path_edges(points: list, role: "EdgeRole" = None) -> list["Edge"]:
     """Cut edges along an open polyline, skipping repeated points and
-    merging collinear runs."""
+    merging collinear runs. Entries are points, or ``(point, tag)`` pairs
+    as for :func:`ring_edges` (tag ``None``: a line to the next point;
+    ``(centre, clockwise)``: an arc)."""
     role = EdgeRole.OUTLINE if role is None else role
-    pts: list[Point] = []
-    for p in points:
-        if pts and _close(pts[-1], p):
+    tagged = [q if isinstance(q[0], tuple) else (q, None) for q in points]
+    pts: list[tuple[Point, Any]] = []
+    for p, tag in tagged:
+        if pts and _close(pts[-1][0], p):
+            pts[-1] = (pts[-1][0], tag)
             continue
-        if len(pts) >= 2 and _collinear(pts[-2], pts[-1], p):
-            pts[-1] = p
+        if (len(pts) >= 2 and pts[-2][1] is None and pts[-1][1] is None
+                and _collinear(pts[-2][0], pts[-1][0], p)):
+            pts[-1] = (p, tag)
             continue
-        pts.append(p)
-    return [Edge(a, b, LineType.CUT, role=role) for a, b in zip(pts, pts[1:])]
+        pts.append((p, tag))
+    out = []
+    for (a, tag), (b, _) in zip(pts, pts[1:]):
+        if tag is None:
+            out.append(Edge(a, b, LineType.CUT, role=role))
+        else:
+            cen, cw = tag
+            out.append(Edge(a, b, LineType.CUT, role=role, center=cen, clockwise=cw))
+    return out
 
 
 def _inside(p: Point, poly: list[Point]) -> bool:

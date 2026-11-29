@@ -56,7 +56,8 @@ _DROP = ("edition", "flute_direction")
 
 
 def generate(length, width, height, board_thickness, *, length_allowance=None,
-             width_allowance=None, height_allowance=None, ear_length=None,
+             width_allowance=None, height_allowance=None, ear_length=None, ear_lead_in_width=None,
+             ear_lead_in_depth=None,
              lid_wall_ear_length=None, lid_flap_length=None, lid_flap_taper=None,
              tuck_length=None, tuck_corner_radius=None, tuck_ears="yes",
              tuck_corners="round", tuck_corner_inset=None, tuck_ear_length=None,
@@ -67,6 +68,8 @@ def generate(length, width, height, board_thickness, *, length_allowance=None,
     return _m._build(length, width, height, board_thickness,
                      length_allowance=length_allowance, width_allowance=width_allowance,
                      height_allowance=height_allowance, ear_length=ear_length,
+                     ear_lead_in_width=ear_lead_in_width,
+                     ear_lead_in_depth=ear_lead_in_depth,
                      lid_flap_length=lid_flap_length, lid_flap_taper=lid_flap_taper,
                      tuck_length=tuck_length, tuck_corner_radius=tuck_corner_radius,
                      tuck_ears=tuck_ears, tuck_corners=tuck_corners,
@@ -85,6 +88,10 @@ def _params():
         if p.name == "length_allowance":
             p = type(p)(**{**p.__dict__, "auto": "7T (double end walls with two ear "
                                                  "layers, 3.5T per end)"})
+        if p.name == "ear_lead_in_width":
+            p = type(p)(**{**p.__dict__, "auto": "0.2 x height"})
+        if p.name == "ear_lead_in_depth":
+            p = type(p)(**{**p.__dict__, "auto": "0.25 x ear length"})
         if p.name == "lock_tab_count":
             p = type(p)(**{**p.__dict__, "default": 2, "auto": ""})
         out.append(p)

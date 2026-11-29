@@ -25,4 +25,5 @@ aeef340
 9f6ae42 [["0427", {"lock_tab_count": 2}], ["0426", {}], ["0421", {"lock_tab_count": 1}]]
 da56c73
 0f1625c [["0215", {"tuck_corner": 5}]]
+7fb612d [["0427", {"ear_length": 80}], ["0427", {"edition": "2007"}], ["0421", {"ear_length": 70}], ["0427.1", {"lid_wall_ear_length": 60}], ["0711", {"edition": "2007"}], ["0711", {"crash_b_depth": 120}]]
 LIST

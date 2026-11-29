@@ -44,7 +44,7 @@ def test_info_with_params(capsys):
                     "--json")
     data = json.loads(out)
     assert code == 0 and data["params"]["lock_tabs"] == "no"
-    assert data["counts"] == {"cut": 44, "crease": 18, "perforation": 0}
+    assert data["counts"] == {"cut": 52, "crease": 18, "perforation": 0}  # ear lead-ins
     code, out = run(capsys, "info", "0201", "300", "200", "150", "4", "-p", "glue-flap-width=40")
     assert "glue_flap_width" in out and " 40" in out
 

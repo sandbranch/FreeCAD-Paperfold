@@ -34,8 +34,9 @@ from typing import Any, Callable
 
 #: Hidden integer property of a Box: the format its document was saved in.
 FORMAT_PROP = "PaperFoldFormat"
-#: The current format. 1: 0215 tuck corners round by default.
-FORMAT = 1
+#: The current format. 1: 0215 tuck corners round by default. 2: ear
+#: lead-ins on 0421/0427/0427.1, rounded B flap corners on 0711.
+FORMAT = 2
 
 #: (property whose absence dates the document, or the format number that
 #: introduced the change; styles it applies to; function (style, values)
@@ -108,6 +109,16 @@ def _tuck_corners_0215(style: str, v: dict) -> dict:
     return {"TuckCorners": "cut"}
 
 
+def _ear_lead_in(style: str, v: dict) -> dict:
+    # Before format 2 the 0421 / 0427 / 0427.1 ears were plain rectangles.
+    return {"EarLeadInWidthAuto": False, "EarLeadInWidth": 0.0}
+
+
+def _b_corners(style: str, v: dict) -> dict:
+    # Before format 2 the 0711 B flaps had square corners.
+    return {"CrashBCornerRadiusAuto": False, "CrashBCornerRadius": 0.0}
+
+
 STEPS: tuple[Step, ...] = (
     ("DustFlapTuckClearance", ("ECMA A20.20.03.01",), _dust_flap_tuck,
      "56005ad, 2026-11-28, fold preview"),
@@ -123,6 +134,10 @@ STEPS: tuple[Step, ...] = (
      "e447cfe, 2026-11-29, 0421 cut tuck corners"),
     (1, ("FEFCO 0215",), _tuck_corners_0215,
      "format 1, 2026-11-29, 0215 tuck corners round as drawn"),
+    (2, ("FEFCO 0421", "FEFCO 0427", "FEFCO 0427.1"), _ear_lead_in,
+     "format 2, 2026-11-29, ear lead-ins as the 12th edition draws them"),
+    (2, ("FEFCO 0711",), _b_corners,
+     "format 2, 2026-11-29, 0711 B flap corners rounded as drawn"),
 )
 
 

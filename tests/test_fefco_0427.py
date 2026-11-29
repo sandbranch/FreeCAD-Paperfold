@@ -48,7 +48,7 @@ def test_double_end_walls(mailer):
 def test_all_creases_inward(mailer):
     creases = mailer.edges_of(LineType.CREASE)
     assert all(e.fold.value == "valley" and e.angle == 90 for e in creases)
-    assert mailer.counts() == {"cut": 76, "crease": 22, "perforation": 0}
+    assert mailer.counts() == {"cut": 84, "crease": 22, "perforation": 0}  # ear lead-ins
     old = get_style("0427")(L, B, H, T, edition="2007")  # one tab per end
     assert old.counts() == {"cut": 60, "crease": 20, "perforation": 0}
     plain = get_style("0427")(L, B, H, T, tuck_ears="no", edition="2007")
@@ -58,7 +58,7 @@ def test_all_creases_inward(mailer):
 def test_without_lock_tabs():
     p = get_style("0427")(L, B, H, T, lock_tabs="no")
     assert len(p.cut_loops()) == 1
-    assert p.counts() == {"cut": 44, "crease": 18, "perforation": 0}
+    assert p.counts() == {"cut": 52, "crease": 18, "perforation": 0}
     assert check(p)["ok"]
 
 
