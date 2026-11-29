@@ -63,13 +63,20 @@ def generate(
     crash_lock_offset: float | None = None,
     crash_corner_clearance: float | None = None,
     crash_b_flap_taper: float | None = None,
+    crash_corner_nick: float | None = None,
+    crash_notch_chamfer: float | None = None,
+    crash_lead_in_width: float | None = None,
+    crash_lead_in_depth: float | None = None,
+    crash_l_flap_taper: float | None = None,
 ) -> "FlatPattern":  # noqa: F821
     """Flat blank of a FEFCO 0711 from inside L x B x H.
 
     The 0201 parameters as in :func:`fefco_0201.generate` (``joint_panel``
     is fixed to ``"width"``), plus the crash-lock bottom: L flap depth,
     B flap depth, lock notch width and offset from the diagonal's corner,
-    corner clearance, and the B flap's taper (see ``_crashlock``).
+    corner clearance, the B flap's taper, and the cut details as drawn on
+    p. 61 (corner nick, notch chamfer, lead-in slant, L flap taper; see
+    ``_crashlock``).
     """
     L, W, H, T = (float(v) for v in (length, width, height, board_thickness))
     _slotted.check_dims(length=L, width=W, height=H, board_thickness=T)
@@ -91,7 +98,10 @@ def generate(
     r = _crashlock.resolve(
         Lp - joint_gap, Wp, T, l_depth=crash_l_depth, b_depth=crash_b_depth,
         lock_width=crash_lock_width, lock_offset=crash_lock_offset,
-        corner_clearance=crash_corner_clearance, b_flap_taper=crash_b_flap_taper)
+        corner_clearance=crash_corner_clearance, b_flap_taper=crash_b_flap_taper,
+        corner_nick=crash_corner_nick, notch_chamfer=crash_notch_chamfer,
+        lead_in_width=crash_lead_in_width, lead_in_depth=crash_lead_in_depth,
+        l_flap_taper=crash_l_flap_taper, profile="fefco")
 
     walls = [p for p in pat.panels if p.kind is PanelKind.PANEL]
     spans = []
@@ -120,7 +130,8 @@ def generate(
     m["expected_overlaps"] = expected
     m["crash_lock"] = r.as_params()
     m["unconfirmed"] = ["slot_width", "glue_flap_width", "glue_tab_taper",
-                        "crash_l_depth", "crash_lock_width", "crash_b_flap_taper"]
+                        "crash_l_depth", "crash_lock_width", "crash_b_flap_taper",
+                        *_crashlock.DETAILS]
     m["params"] = {
         "length_allowance": aL,
         "width_allowance": aW,
@@ -134,6 +145,36 @@ def generate(
         **r.as_params(),
     }
     return pat
+
+
+def crash_params(profile: str) -> tuple:
+    """The crash-lock parameters, with the detail defaults of ``profile``."""
+    fefco = profile == "fefco"
+    return CRASH_PARAMS + (
+        Param("crash_corner_nick", "Crash corner nick",
+              tooltip="The diagonal starts as a cut from the corner and becomes a "
+                      "crease this far along; the glue area's corner is cut off "
+                      "square to the diagonal (= corner clearance: plain corner)",
+              auto="0.13 x L flap depth" if fefco else "0.16 x L flap depth",
+              unconfirmed=True),
+        Param("crash_notch_chamfer", "Notch chamfer",
+              tooltip="45 degree chamfer on the glue side of the lock notch, at "
+                      "the free edge", auto="0.45 x notch width" if fefco
+              else "notch depth (continues the diagonal)", unconfirmed=True),
+        Param("crash_lead_in_width", "Notch lead-in width",
+              tooltip="How far along the free edge the notch's other side slants "
+                      "out (guides the other flap in)",
+              auto="1.05 x notch width" if fefco else "notch width",
+              unconfirmed=True),
+        Param("crash_lead_in_depth", "Notch lead-in depth",
+              tooltip="How deep the lead-in slant reaches into the notch",
+              auto="0.45 x notch width" if fefco else "notch width",
+              unconfirmed=True),
+        Param("crash_l_flap_taper", "Crash L flap taper",
+              tooltip="How far the long-side flap's outer side is set back at its "
+                      "free edge", auto="0" if fefco else "0.1 x L flap depth",
+              unconfirmed=True),
+    )
 
 
 CRASH_PARAMS = (
@@ -164,7 +205,7 @@ def _params():
     out = [p for p in fefco_0201.SCHEMA.params if p.name != "joint_panel"]
     out = [replace(p, auto="2T (two layers per closure, as 0201)")
            if p.name == "height_allowance" else p for p in out]
-    return tuple(out) + CRASH_PARAMS
+    return tuple(out) + crash_params("fefco")
 
 
 SCHEMA = replace(fefco_0201.SCHEMA, code=STYLE, name=NAME, params=_params())

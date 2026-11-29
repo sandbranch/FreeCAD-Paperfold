@@ -38,7 +38,9 @@ from dataclasses import replace
 from ..params import Dimension
 from ..pattern import Edge, FlatPattern, Fold, LineType, Panel, path_edges, rect
 from . import _crashlock, ecma_a20_20_03_01 as _rte
-from .fefco_0711 import CRASH_PARAMS
+from .fefco_0711 import crash_params
+
+CRASH_PARAMS = crash_params("ecma")
 
 STYLE = "ECMA A60.20.00.03"
 NAME = "Crash-lock bottom carton, tuck top"
@@ -99,7 +101,8 @@ def generate(length, width, height, board_thickness, **kwargs) -> FlatPattern:
     x4 = xs[4]
     edges.append(Edge((x4, 0.0), (x4, Hp), LineType.CUT, role=edges[-1].role))
 
-    r = _crashlock.resolve(Ap, Bp, T, **{k[len("crash_"):]: v for k, v in crash.items()})
+    r = _crashlock.resolve(Ap, Bp, T, profile="ecma",
+                           **{k[len("crash_"):]: v for k, v in crash.items()})
     spans = [_crashlock.Span(f"panel_{k}", "L" if k in (1, 3) else "B",
                              xs[k - 1], xs[k], "right") for k in (1, 2, 3, 4)]
     cpanels, creases, path, expected = _crashlock.bottom(spans, 0.0, r, Fold.MOUNTAIN)
@@ -117,7 +120,7 @@ def generate(length, width, height, board_thickness, **kwargs) -> FlatPattern:
         "expected_overlaps": expected,
         "crash_lock": r.as_params(),
         "unconfirmed": m["unconfirmed"] + ["crash_l_depth", "crash_lock_width",
-                                           "crash_b_flap_taper"],
+                                           "crash_b_flap_taper", *_crashlock.DETAILS],
         "params": {**m["params"], **r.as_params()},
     })
     return FlatPattern(STYLE, panels, edges, meta)

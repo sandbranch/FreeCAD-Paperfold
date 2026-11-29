@@ -675,6 +675,20 @@ top closure is the reverse tuck end's bottom closure (tuck on panel 3)
 reflected to the top, so its clearances carry over; its diagonals are on
 the A panels' right-hand corners, the mirror image of 0711's, because
 ECMA draws the outside.
+Cut details as both drawings show them (FEFCO p. 61 read at 800 dpi,
+ECMA p. 29 at 900 dpi), each a parameter: `crash_corner_nick` (the
+diagonal starts as a cut from the corner and becomes a crease this far
+along; the glue area's corner is cut off square to the diagonal),
+`crash_notch_chamfer` (45 degrees on the glue side of the notch at the
+free edge), `crash_lead_in_width` / `crash_lead_in_depth` (the notch's
+other side slants out to the free edge to guide the other flap in) and
+`crash_l_flap_taper` (outer side set back at the free edge). Defaults are
+proportions read off each drawing: FEFCO nick 0.13 x flap depth, chamfer
+0.45 x notch width, lead-in 1.05 x 0.45 notch widths, no taper; ECMA nick
+0.16 x depth, chamfer the full notch depth (it continues the diagonal),
+lead-in 45 degrees one notch width each way, taper 0.1 x depth. Setting the
+nick to the corner clearance and the rest to 0 gives the plain outline.
+They only take board off the L flaps; the fold check is unchanged.
 
 **B40.20.00.00**: base A x B, four single walls H, a corner glue flap at
 each end of the two A walls (40 "glued tray with 4 single walls", 20

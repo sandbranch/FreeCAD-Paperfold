@@ -123,3 +123,70 @@ def test_a60_closes(dims):
     a, b, h, t = dims
     assert rep["inside"]["x"] == approx(a - t) and rep["inside"]["z"] == approx(b - t)
     assert not math.isnan(rep["inside"]["y"])
+
+
+# Cut details (corner nick, notch chamfer, lead-in, L flap taper) ----------
+
+PLAIN = {"crash_corner_nick": T, "crash_notch_chamfer": 0, "crash_lead_in_width": 0,
+         "crash_lead_in_depth": 0, "crash_l_flap_taper": 0}
+
+
+def test_0711_details_as_drawn(case):
+    """FEFCO p. 61: the diagonal starts as a cut, the glue side of the notch
+    is chamfered, the main side slants out (lead-in), the flap side is
+    straight."""
+    cl = case.metadata["crash_lock"]
+    DL, w, Dd = cl["crash_l_depth"], cl["crash_lock_width"], cl["crash_lock_offset"]
+    assert cl["crash_corner_nick"] == approx(0.13 * DL)
+    assert cl["crash_notch_chamfer"] == approx(0.45 * w)
+    assert (cl["crash_lead_in_width"], cl["crash_lead_in_depth"]) == approx((1.05 * w, 0.45 * w))
+    assert cl["crash_l_flap_taper"] == 0
+    k = cl["crash_corner_nick"]
+    x0, y0, _, _ = case.panel("length_1").bbox
+    (d,) = [e for e in diagonals(case) if min(e.start[0], e.end[0]) < x0 + Dd + 1]
+    assert min(d.start[0], d.end[0]) == approx(x0 + k)  # crease starts at the nick
+    glue = case.panel("length_1_bottom_glue")
+    assert len(glue.polygon) == 6
+    assert sum(p.area for p in case.panels) == approx(case.blank_area())
+
+
+def test_0711_plain_outline_is_the_old_one():
+    plain = get_style("0711")(L, B, H, T, **PLAIN)
+    assert len(plain.panel("length_1_bottom_glue").polygon) == 4
+    assert len(plain.panel("length_1_bottom").polygon) == 7
+    det = get_style("0711")(L, B, H, T)
+    # the details only take board away, and only from the L flaps
+    assert det.blank_area() < plain.blank_area()
+    for n in ("width_1_bottom", "width_2_bottom"):
+        assert det.panel(n).polygon == plain.panel(n).polygon
+    assert check(plain)["ok"]
+
+
+def test_a60_details_as_drawn(carton):
+    """ECMA p. 29: the notch chamfer runs the full notch depth, the lead-in
+    is 45 degrees, the A flap's outer side is tapered."""
+    cl = carton.metadata["crash_lock"]
+    DL, w, Dd = cl["crash_l_depth"], cl["crash_lock_width"], cl["crash_lock_offset"]
+    assert cl["crash_notch_chamfer"] == approx(min(DL - Dd, Dd - cl["crash_corner_clearance"]))
+    assert cl["crash_lead_in_width"] == approx(cl["crash_lead_in_depth"])
+    assert cl["crash_l_flap_taper"] == approx(0.1 * DL)
+    # rel: the tuck's arcs are sampled in its panel polygon
+    assert sum(p.area for p in carton.panels) == approx(carton.blank_area(), rel=1e-4)
+
+
+@pytest.mark.parametrize("style,dims", [("0711", (400, 300, 250, 5)),
+                                        ("0711", (250, 240, 100, 4)),
+                                        ("A60.20.00.03", (80, 50, 150, 0.6))])
+def test_details_keep_the_fold_check_clean(style, dims):
+    rep = check(get_style(style)(*dims))
+    assert rep["ok"] and split_interferences(rep)[0] == []
+
+
+@pytest.mark.parametrize("kw", [{"crash_corner_nick": 1.0},  # less than the clearance
+                                {"crash_notch_chamfer": 500.0},
+                                {"crash_lead_in_width": 500.0},
+                                {"crash_lead_in_width": 10.0, "crash_lead_in_depth": 0.0},
+                                {"crash_l_flap_taper": -1.0}])
+def test_details_reject_bad_input(kw):
+    with pytest.raises(ValueError):
+        get_style("0711")(L, B, H, T, **kw)

@@ -570,3 +570,12 @@ comparatively mechanical once the math is right.
   for the lower half, then stepping back to inside the creases); taken
   literally it sits inside the walls' ends and the end crease runs on
   across it, so not settled; not built (README says what was read).
+- 2026-11-29: crash-lock cut details (`_crashlock.py`), read from FEFCO
+  p. 61 at 800 dpi and ECMA p. 29 at 900 dpi: corner nick (diagonal
+  starts as a cut, glue corner cut square to it), 45 degree notch chamfer
+  on the glue side, lead-in slant on the main side, L flap side taper
+  (ECMA only). Per-standard defaults via `resolve(profile=...)`
+  ("fefco"/"ecma", `PROFILES`), schema `fefco_0711.crash_params(profile)`
+  (A60 uses "ecma"). Plain outline = nick at clearance, rest 0 (test
+  checks the old polygons come back). 345 pytest, PAPERFOLD-STYLES-OK,
+  renders of both bottoms compared with the zoomed drawings.
