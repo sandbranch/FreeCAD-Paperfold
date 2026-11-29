@@ -460,9 +460,10 @@ def to_svg(pattern_or_sheet, **kw) -> str:
         else:
             (x, y), = p.pts
             rot = f' transform="rotate({-p.angle:.1f} {x:.3f} {y:.3f})"' if p.angle else ""
+            weight = ' font-weight="bold"' if p.bold else ""
             out.append(f'<text x="{x:.3f}" y="{y:.3f}" font-family="Helvetica, Arial, '
                        f'sans-serif" font-size="{p.size:.2f}" text-anchor="{p.anchor}" '
-                       f'fill="{col(p.color)}"{" font-weight=\"bold\"" if p.bold else ""}'
+                       f'fill="{col(p.color)}"{weight}'
                        f'{rot}>{_esc_xml(p.text)}</text>')
     out.append("</svg>")
     return "\n".join(out) + "\n"
