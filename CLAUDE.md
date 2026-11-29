@@ -775,3 +775,18 @@ comparatively mechanical once the math is right.
   real FreeCAD settings are never touched. `tools/ts_fill.py` fills
   unfinished .ts entries from a TSV. 469 pytest (3.14 and 3.11), all 5
   headless + taskpanel/styles/i18n GUI markers OK.
+- 2026-11-29: FEFCO 0215 and 0216 (piece 2), settled by the 12th edition
+  (pp. 22 to 23, vector, 330 dpi): no hooks; first L flap notched, second
+  L flap tapers to a tongue (notch depth = tongue length, notch = tongue
+  + 2T), W flaps full depth on the half towards L2, slanted on the other
+  half. "1-2-3": W flaps outermost (+1), L1 (0), L2 innermost (-1), tongue
+  under L1. Default L flap depth W/2 + tongue (0.625 W; drawn 0.63) puts
+  L2's shoulders exactly on L1's notch bottom, so the tongue reaches one
+  tongue length under L1; `_snaplock.lock_report()` measures it in plan
+  (the slab model cannot dip the tongue, so no expected overlap is needed).
+  `styles/_snaplock.py`, `fefco_0216.py` (0201 top; shared `build()`),
+  `fefco_0215.py` (lid on L1, depth W + aW - T so the tuck lies against
+  L2, dust flaps -0.5 and 1.5T clear of the tuck side, L2 bare). aH 2.5T.
+  Tests `test_fefco_snaplock.py` (15, negative controls); 492 pytest (3.14
+  and 3.11); PAPERFOLD-STYLES-OK and -GUISTYLES-OK (20 styles), blank and
+  fold renders looked at against the drawing. 33 Swedish texts added.

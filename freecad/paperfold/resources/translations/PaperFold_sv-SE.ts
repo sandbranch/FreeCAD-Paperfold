@@ -54,7 +54,7 @@
         <translation>Hela FlatPattern som JSON</translation>
     </message>
     <message>
-        <location line="+65"/>
+        <location line="+66"/>
         <source>The Box this sketch shows</source>
         <translation>Lådan som skissen visar</translation>
     </message>
@@ -627,7 +627,7 @@
         <translation>ytterflikarnas längd</translation>
     </message>
     <message>
-        <location line="+1"/>
+        <location line="+38"/>
         <source>Telescope box, tray and lid with corner flaps</source>
         <translation>Teleskoplåda, tråg och lock med hörnflikar</translation>
     </message>
@@ -672,12 +672,12 @@
         <translation>Totalt spel mellan underdel och lock längs varje horisontell axel</translation>
     </message>
     <message>
-        <location line="+1"/>
+        <location line="-20"/>
         <source>T</source>
         <translation>T</translation>
     </message>
     <message>
-        <location line="+1"/>
+        <location line="+21"/>
         <source>Body corner flap length</source>
         <translation>Underdelens hörnfliklängd</translation>
     </message>
@@ -897,7 +897,7 @@
         <translation>Vikask med dubbla gavlar och enkelt instickslock</translation>
     </message>
     <message>
-        <location line="+22"/>
+        <location line="+21"/>
         <source>min(0.2 B, 30) for two tabs</source>
         <translation>min(0,2 B; 30) för två flikar</translation>
     </message>
@@ -917,7 +917,7 @@
         <translation>Vikask med dubbel framvägg, gavlar med öron och instickslock</translation>
     </message>
     <message>
-        <location line="-26"/>
+        <location line="-25"/>
         <source>Inside length, along the lid&apos;s hinge</source>
         <translation>Invändig längd, längs lockets gångjärnsbigg</translation>
     </message>
@@ -932,27 +932,27 @@
         <translation>Läggs till L för bottnens längd mellan gavelbiggarna</translation>
     </message>
     <message>
-        <location line="+25"/>
+        <location line="+24"/>
         <source>T (single end walls)</source>
         <translation>T (enkla gavlar)</translation>
     </message>
     <message>
-        <location line="-23"/>
+        <location line="-22"/>
         <source>Added to B for the base width between the wall creases</source>
         <translation>Läggs till B för bottnens bredd mellan väggbiggarna</translation>
     </message>
     <message>
-        <location line="+24"/>
+        <location line="+23"/>
         <source>3T (double front wall)</source>
         <translation>3T (dubbel framvägg)</translation>
     </message>
     <message>
-        <location line="-23"/>
+        <location line="-22"/>
         <source>Added to H for the wall height</source>
         <translation>Läggs till H för vägghöjden</translation>
     </message>
     <message>
-        <location line="+24"/>
+        <location line="+23"/>
         <source>Front ear length</source>
         <translation>Främre örats längd</translation>
     </message>
@@ -1027,12 +1027,12 @@
         <translation>0,6 x fliklängd</translation>
     </message>
     <message>
-        <location line="-33"/>
+        <location line="-126"/>
         <source>Tuck flap length</source>
         <translation>Insticksflikens längd</translation>
     </message>
     <message>
-        <location line="+1"/>
+        <location line="+94"/>
         <source>Depth of the lid&apos;s front tuck flap</source>
         <translation>Djup på lockets främre insticksflik</translation>
     </message>
@@ -1107,7 +1107,7 @@
         <translation>Vikask med dubbla gavlar och instickslock (postlåda)</translation>
     </message>
     <message>
-        <location line="-48"/>
+        <location line="-47"/>
         <source>5T (double end walls, 2.5T per end)</source>
         <translation>5T (dubbla gavlar, 2,5T per gavel)</translation>
     </message>
@@ -1127,7 +1127,7 @@
         <translation>B/2 - T</translation>
     </message>
     <message>
-        <location line="+44"/>
+        <location line="+43"/>
         <source>0.5 x height</source>
         <translation>0,5 x höjd</translation>
     </message>
@@ -1492,12 +1492,12 @@
         <translation>Hur långt lockbiggarna ligger bortom sidoflikarnas biggar</translation>
     </message>
     <message>
-        <location line="+1"/>
+        <location line="-238"/>
         <source>Lid depth</source>
         <translation>Lockdjup</translation>
     </message>
     <message>
-        <location line="+1"/>
+        <location line="+239"/>
         <source>Depth of the lid from its hinge to the tuck flap crease</source>
         <translation>Lockets djup från gångjärnsbiggen till insticksflikens bigg</translation>
     </message>
@@ -1552,12 +1552,12 @@
         <translation>insticksflikens sidospel + T</translation>
     </message>
     <message>
-        <location line="+1"/>
+        <location line="-240"/>
         <source>Dust flap length</source>
         <translation>Dammflikens längd</translation>
     </message>
     <message>
-        <location line="+1"/>
+        <location line="+241"/>
         <source>Depth of the dust (side) flaps</source>
         <translation>Djup på dammflikarna (sidoflikarna)</translation>
     </message>
@@ -1607,7 +1607,7 @@
         <translation>0,25 x biggens längd</translation>
     </message>
     <message>
-        <location line="-40"/>
+        <location line="-38"/>
         <source>Width of the glue flap</source>
         <translation>Limflikens bredd</translation>
     </message>
@@ -1622,7 +1622,7 @@
         <translation>Invändig längd, mellan gavelstyckena</translation>
     </message>
     <message>
-        <location line="-172"/>
+        <location line="-207"/>
         <source>Width W (inside)</source>
         <translation>Bredd W (invändig)</translation>
     </message>
@@ -1632,7 +1632,172 @@
         <translation>Invändig bredd vid öppningen (FEFCO W; B i 11:e upplagan)</translation>
     </message>
     <message>
-        <location line="+151"/>
+        <location line="+50"/>
+        <source>Slotted case with a tuck-in lid and a snap-lock bottom</source>
+        <translation>Amerikanerlåda med instickslock och snäpplåsbotten</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>2.5T (three layers in the bottom, dust flaps T/2 in)</source>
+        <translation>2,5T (tre lager i botten, dammflikar T/2 in)</translation>
+    </message>
+    <message>
+        <location line="+2"/>
+        <source>Depth of the lid from its hinge to the tuck crease</source>
+        <translation>Lockets djup från gångjärnet till insticksflikens bigning</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>W + allowance - T (the tuck lies against the far wall)</source>
+        <translation>W + tillägg - T (insticksfliken ligger mot den bortre väggen)</translation>
+    </message>
+    <message>
+        <location line="+2"/>
+        <source>Depth of the lid&apos;s tuck flap</source>
+        <translation>Djup på lockets insticksflik</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>0.15 x W, at most H/2</source>
+        <translation>0,15 x W, högst H/2</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>Tuck corner cut</source>
+        <translation>Insticksflikens hörnavskärning</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>45 degree cut at each corner of the tuck flap</source>
+        <translation>45 graders avskärning i varje hörn av insticksfliken</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>0.3 x tuck length</source>
+        <translation>0,3 x insticksflikens längd</translation>
+    </message>
+    <message>
+        <location line="+2"/>
+        <source>Depth of the dust flaps on the W panels, under the lid</source>
+        <translation>Djup på dammflikarna på W-panelerna, under locket</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>0.36 x W, at most L/2 - T</source>
+        <translation>0,36 x W, högst L/2 - T</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>Snap lock L flap depth</source>
+        <translation>Snäpplåsets L-flikdjup</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>Depth of the two long-side bottom flaps (across W)</source>
+        <translation>Djup på de två bottenflikarna på långsidorna (tvärs W)</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>W/2 + tongue length (the tongue&apos;s shoulders on the notch bottom)</source>
+        <translation>W/2 + tungans längd (tungans skuldror mot urtagets botten)</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>Snap lock tongue length</source>
+        <translation>Snäpplåsets tunglängd</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>Length of the second L flap&apos;s tongue, which goes under the first L flap; also the depth of the first L flap&apos;s notch</source>
+        <translation>Längd på den andra L-flikens tunga, som går in under den första L-fliken; också djupet på den första L-flikens urtag</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>0.125 x W</source>
+        <translation>0,125 x W</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>Snap lock tongue width</source>
+        <translation>Snäpplåsets tungbredd</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>Width of the second L flap&apos;s tongue (the notch is wider by twice the notch clearance)</source>
+        <translation>Bredd på den andra L-flikens tunga (urtaget är bredare med två gånger urtagets spel)</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>0.36 x L</source>
+        <translation>0,36 x L</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>Snap lock notch clearance</source>
+        <translation>Snäpplåsets urtagsspel</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>Clearance on each side of the tongue&apos;s neck in the notch</source>
+        <translation>Spel på var sida om tungans hals i urtaget</translation>
+    </message>
+    <message>
+        <location line="+2"/>
+        <source>Snap lock W flap depth</source>
+        <translation>Snäpplåsets W-flikdjup</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>Depth of the short-side bottom flaps (along L)</source>
+        <translation>Djup på bottenflikarna på kortsidorna (längs L)</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>L flap depth, at most L/2 - T</source>
+        <translation>L-flikdjup, högst L/2 - T</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>Snap lock W flap tongue width</source>
+        <translation>Snäpplåsets tungbredd på W-fliken</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>Width of the full-depth part of each short-side flap, on the side towards the second L panel</source>
+        <translation>Bredd på den fulldjupa delen av varje kortsidesflik, på sidan mot den andra L-panelen</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>W/2</source>
+        <translation>W/2</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>Snap lock W flap shoulder</source>
+        <translation>Snäpplåsets skuldra på W-fliken</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>Depth of the short-side flap where its slanted edge meets the full-depth part</source>
+        <translation>Kortsidesflikens djup där den sneda kanten möter den fulldjupa delen</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>2/3 x W flap depth</source>
+        <translation>2/3 x W-flikdjup</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>Slotted case with a snap-lock bottom</source>
+        <translation>Amerikanerlåda med snäpplåsbotten</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>2.5T (three layers in the bottom, two at the top)</source>
+        <translation>2,5T (tre lager i botten, två upptill)</translation>
+    </message>
+    <message>
+        <location line="+100"/>
         <source>Distance from each base end to the outer locking tabs&apos; centres</source>
         <translation>Avstånd från varje bottengavel till de yttre låsflikarnas mitt</translation>
     </message>
@@ -1782,7 +1947,7 @@
         <translation>Fiberriktning (maskinriktning) på ämnet som det är ritat: lodrät går längs H. ECMA anger symbolen, ingen regel</translation>
     </message>
     <message>
-        <location line="+34"/>
+        <location line="+32"/>
         <source>Reverse tuck end carton</source>
         <translation>Kartong med omvänd insticksförslutning</translation>
     </message>

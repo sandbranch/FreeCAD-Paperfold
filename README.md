@@ -4,8 +4,9 @@ A FreeCAD workbench (in progress) for parametric structural packaging
 dielines from the FEFCO (corrugated) and ECMA (folding carton) style codes.
 
 Status: milestones 1 to 6 of the plan in `CLAUDE.md`, milestone 7
-prepared but not submitted. The pure-Python geometry core has eighteen
-styles: FEFCO 0200, 0201, 0203 (slotted cases), 0301 (telescope box of
+prepared but not submitted. The pure-Python geometry core has twenty
+styles: FEFCO 0200, 0201, 0203 (slotted cases), 0215 and 0216 (slotted
+cases with a snap-lock bottom), 0301 (telescope box of
 two cornered trays), 0320 (full telescope, body and lid), 0409 and 0410 (wrap-arounds), 0421, 0426 and 0427
 (die-cut folders with a tuck-in lid), 0601 (rigid box with two end
 pieces), 0711 (crash-lock bottom) and ECMA A01.01.00.00 (sleeve), A20.20.01.01 and
@@ -631,6 +632,8 @@ mountains.
 | FEFCO 0200 | Half slotted container | FEFCO code 12th ed. (2022) p. 18; 11th ed. (2007) p. 26 | inside exact (H to the open edge), no unexpected interference |
 | FEFCO 0201 | Regular slotted container | 12th p. 18; 11th p. 26; converter tables (below) | inside exact |
 | FEFCO 0203 | Full overlap container | 12th p. 19; 11th p. 27 | inside exact for L >= 2W; shorter cases stack the inner flaps |
+| FEFCO 0215 | Slotted case with a tuck-in lid and a snap-lock bottom | 12th p. 22 (11th p. 29 too coarse) | inside exact, tuck against the far wall, dust flaps T/2 clear, lock engaged by the tongue length |
+| FEFCO 0216 | Slotted case with a snap-lock bottom | 12th p. 23 (11th p. 30 too coarse) | inside exact, lock engaged by the tongue length |
 | FEFCO 0301 | Telescope box, tray and lid with corner flaps | 12th p. 32; 11th p. 33 | inside exact, lid walls and flaps T/2 off the body all round, no interference |
 | FEFCO 0320 | Full telescope half slotted box | 12th p. 36; 11th p. 36 | lid lands over the body, inside exact |
 | FEFCO 0409 | Wrap-around blank with front panel end flaps | 12th p. 47 (default); 11th p. 41 | inside exact, front flap glued outside, no interference |
@@ -685,7 +688,7 @@ style. Per style:
 | 0427 | two locking tabs and slots per end (11th: one); 0427.1 (two-piece variant) is new | `lock_tab_count` auto 2 for "2022", 1 for "2007" |
 | 0601 | the 12th edition settles the end pieces | built from the 12th edition (no change) |
 | 0711 | drawn mirrored (L, W, L, W, tab on the first L); notch chamfer the full notch depth, shallower lead-in, L flap outer side tapered | `edition` "2022": cut-detail profile `fefco2022`; panel order kept |
-| 0215, 0216 | 12th pp. 22 to 23: clean vector drawings of the snap-lock bottom | not built yet |
+| 0215, 0216 | 12th pp. 22 to 23: clean vector drawings of the snap-lock bottom (the 11th edition's were too coarse; no hooks, a notch and a tongue) | built from the 12th edition |
 
 Old behaviour stays reachable: `edition="2007"` gives exactly the blanks
 the earlier versions made (checked edge for edge against the previous
@@ -818,10 +821,34 @@ short of the wall tops; the front ledge stops T short of each end
 (min(0.15 x wall height, 30)). Negative controls: end piece in the flaps'
 plane, front ledge raised into the lid.
 
-**Not implemented, and why**: 0215 / 0216 (snap-lock "1-2-3" bottoms; no
-public source explains how the hooks and tongue lock, and vendor
-descriptions contradict each other; the 12th edition was not checked for
-them).
+**0215 / 0216** (snap-lock "1-2-3" bottom, shared `styles/_snaplock.py`):
+from the 12th edition's vector drawings (pp. 22 to 23 at 330 dpi), which
+settle what the 11th edition's left open. Panels L, W, L, W from the
+joint (tab on the first L panel, `joint_panel` fixed). Bottom: the first
+L flap is a full-depth rectangle with a notch in the middle of its free
+edge; the second L flap tapers from the full width at the crease to a
+tongue in the middle, as long as the notch is deep and a little narrower;
+each W flap is full depth only on the half towards the second L panel,
+the other half cut back by a slant from the corner. All four flaps are
+drawn the same depth, about 0.63 W. Closing, "1-2-3": the W flaps first
+(outermost, `fold_layer` +1), the first L flap over them (0), the second
+L flap last and innermost (-1) with its tongue pushed under the first.
+First principles from the proportions: with L flap depth = W/2 + tongue
+length (0.625 W) the tongue's shoulders sit exactly on the notch's bottom,
+so the neck passes through the notch and the tongue reaches one tongue
+length under the first flap; `_snaplock.lock_report()` measures that in
+plan (the slab model keeps the second flap flat on the inner layer, so the
+tongue's dip under the first flap is not seen as interference). Notch
+= tongue + 2T. 0216's top is 0201's (1/2 W flaps); 0215's is a lid on the
+first L panel with a tuck that goes down inside the second L panel (lid
+depth W + allowance - T: tuck against the wall), dust flaps on the W
+panels T/2 under the crease line and T/2 clear of the tuck, nothing on the
+second L panel. Allowances T, T, 2.5T (bottom 1.5T thick inside).
+Deviation: the tuck's rounded corners are 45 degree cuts. Unconfirmed:
+every proportion (tongue 0.125 W long and 0.36 L wide, W flaps' tongue W/2
+with the shoulder at 2/3 depth, dust flaps 0.36 W, tuck 0.15 W).
+Negative controls: second L flap on the first's layer, a W flap on the L
+layer, a lid one caliper too deep.
 
 **A20.20.01.01**: the reverse tuck generator with the bottom closure on
 panel 1 (former code A2320); same clearances and unconfirmed parameters.
