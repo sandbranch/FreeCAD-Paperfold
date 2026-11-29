@@ -179,6 +179,15 @@
   "length_allowance",
   "width_allowance"
  ],
+ "ECMA B40.22.00.61": [
+  "corner_flap_clearance",
+  "corner_flap_length",
+  "dimensions",
+  "grain",
+  "height_allowance",
+  "length_allowance",
+  "width_allowance"
+ ],
  "FEFCO 0200": [
   "flap_gap",
   "flute_direction",

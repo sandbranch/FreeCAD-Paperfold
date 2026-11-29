@@ -4,7 +4,7 @@ A FreeCAD workbench (in progress) for parametric structural packaging
 dielines from the FEFCO (corrugated) and ECMA (folding carton) style codes.
 
 Status: milestones 1 to 6 of the plan in `CLAUDE.md`, milestone 7
-prepared but not submitted. The pure-Python geometry core has 24
+prepared but not submitted. The pure-Python geometry core has 25
 styles: FEFCO 0200, 0201, 0203 (slotted cases), 0215 and 0216 (slotted
 cases with a snap-lock bottom), 0301 (telescope box of
 two cornered trays), 0320 (full telescope, body and lid), 0409 and 0410 (wrap-arounds), 0421, 0426, 0427 and 0427.1
@@ -14,8 +14,9 @@ pieces), 0711 (crash-lock bottom) and ECMA A01.01.00.00 (sleeve), A10.10.03.03
 A20.20.03.01 (straight and reverse tuck end cartons), A20.21.03.03 (tuck
 end carton with a hanging tab and euro slot), A55.20.01.03 (snap lock bottom carton),
 A60.20.00.03 (crash-lock bottom carton),
-B20.01.00.50 (tray with nib-locked fold-over ends and a tuck-in lid) and
-B40.20.00.00 (glued four-corner tray). In FreeCAD, the PaperFold
+B20.01.00.50 (tray with nib-locked fold-over ends and a tuck-in lid),
+B40.20.00.00 (glued four-corner tray) and B40.22.00.61 (collapsible glued
+tray with a hinged cover tray). In FreeCAD, the PaperFold
 workbench makes a parametric Box from a task panel with live preview,
 folds it into 3D with a slider and checks the closed box (interference,
 gaps, inside dimensions), nests blanks on a sheet with the material
@@ -680,6 +681,7 @@ mountains.
 | ECMA A55.20.01.03 | Lock bottom (snap lock) carton, tuck top | ECMA code p. 27 (400 dpi), closures p. 18, coding p. 17 | tuck lands inside; tongue under panel 3's flap one tongue length; no interference |
 | ECMA A60.20.00.03 | Crash-lock bottom carton, tuck top | ECMA code p. 29, coding p. 17 | tuck lands in panel 1; interlock expected |
 | ECMA B20.01.00.50 | Tray with nib-locked fold-over ends and tuck-in lid | ECMA code p. 39 (vector paths, 600 dpi), coding pp. 34 to 35, dimension rule p. 7 | inside exact in both modes; end wall, corner flaps, fold-over touch in order; nibs reach the base's outer face; tuck lands inside the front wall; no interference |
+| ECMA B40.22.00.61 | Collapsible glued tray with hinged cover tray | ECMA code p. 42 (vector paths, 400 dpi blank and 3D), coding pp. 34 to 35 | inside exact in both modes; squares flat on the panels they are glued to; cover walls one caliper outside the body's; only the triangles' corners on their creases (expected) |
 | ECMA B40.20.00.00 | Glued four-corner tray | ECMA code p. 41, coding pp. 34 to 35 | corner flaps glued inside the end walls, no interference |
 
 Two editions of the FEFCO code were read, both FEFCO's own PDFs: the
@@ -1082,6 +1084,31 @@ reach (min(H, B/2 - T); drawn H on a base whose B is 2H) and slant
 tuck length and radius. Negative controls in the test: fold-over on the
 corner flaps' layer, corner flaps on the end wall's or the fold-over's
 layer, the base without slots (the nibs run into it).
+
+**B40.22.00.61** (ECMA p. 42, read from the vector paths): 40 glued tray
+with four single walls, 22 "glued corner/panel, not webbed, downfoldable
+inwards", 00, 61 "complete flap cover 2 point preglued". One blank in
+three columns (H, A, H): body front wall, base, rear wall, cover and the
+cover's front wall down the middle; at the sides the body's end walls
+(one 45 degree diagonal crease from the front corner), the cover's end
+walls (diagonals from both corners) and H x H squares on the three walls'
+ends. Read with the codes and the 3D sketch: the front squares are glued
+to the triangles their end walls' diagonals cut off (the end walls fold
+down inwards, a collapsible corner); the rear wall's squares are glued to
+the cover end walls' rear triangles (the two preglued points), so opening
+the cover folds its end walls along those diagonals; closed, the cover's
+walls hang outside the body's. First principles: body front and end walls
+H - T (the cover rests on the rear wall), cover A + 4T by B + T with H
+walls, so its front wall lies one caliper outside the body's and its end
+walls two (rear and cover squares between them and the body's end walls,
+front squares inside the body's); squares T clear of the crease at their
+hinge end and T under the cover. The diagonals are 0 degree creases
+closed, which needs B >= 2H (the cover's two diagonals) and B - 2T >= H -
+T; taller trays raise a clear error. The fold check shows a tiny overlap
+where each triangle's corner touches the crease of its own wall (the slab
+model splits one board there); it is listed as expected. Unconfirmed:
+the squares' reach (min(H, B/2 - T); drawn H). The fold report now names
+each glued square's own target (`glued_to`), not just the nearest panel.
 
 **A01.01.00.00** (sleeve): closures 01 "without flaps" at both ends.
 Panels B, A, B, A from the left as drawn, glue flap on the right hand A

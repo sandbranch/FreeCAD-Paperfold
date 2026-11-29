@@ -463,6 +463,9 @@ STRINGS = (
     QT_TRANSLATE_NOOP("PaperFoldStyle", "Corner flap clearance"),
     QT_TRANSLATE_NOOP("PaperFoldStyle", "How far each corner flap stops short of the base crease, so it clears the base inside the end wall"),
     QT_TRANSLATE_NOOP("PaperFoldStyle", "Fibre (machine) direction on the blank as drawn: vertical runs along A. ECMA gives the symbol, not a rule"),
+    QT_TRANSLATE_NOOP("PaperFoldStyle", "Collapsible glued tray with hinged cover tray"),
+    QT_TRANSLATE_NOOP("PaperFoldStyle", "How far each glued corner square reaches along its end wall"),
+    QT_TRANSLATE_NOOP("PaperFoldStyle", "How far each corner square stops short of the crease next to its hinge"),
 )
 
 
@@ -934,4 +937,8 @@ PROPERTY_TEXTS = (
     QT_TRANSLATE_NOOP("App::Property", "Derive corner flap clearance automatically: T"),
     QT_TRANSLATE_NOOP("App::Property", "Glue Flap Clearance Auto"),
     QT_TRANSLATE_NOOP("App::Property", "Fibre (machine) direction on the blank as drawn: vertical runs along A. ECMA gives the symbol, not a rule"),
+    QT_TRANSLATE_NOOP("App::Property", "How far each glued corner square reaches along its end wall"),
+    QT_TRANSLATE_NOOP("App::Property", "How far each corner square stops short of the crease next to its hinge"),
+    QT_TRANSLATE_NOOP("App::Property", "Corner Flap Clearance"),
+    QT_TRANSLATE_NOOP("App::Property", "Corner Flap Clearance Auto"),
 )

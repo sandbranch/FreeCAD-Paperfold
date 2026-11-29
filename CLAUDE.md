@@ -1035,3 +1035,21 @@ comparatively mechanical once the math is right.
   on three layers and the slots). 48 Swedish texts. 948 pytest (3.14),
   PAPERFOLD-STYLES-OK and -GUISTYLES-OK (B20 renders looked at against the
   p. 39 3D sketch, blank SVG against the layout).
+- 2026-11-29: ECMA B40.22.00.61 (piece 2, second tray with lid), p. 42
+  from the vector paths (`.refs/ecma/p42.svg`) and 400 dpi crops
+  (`z_b402261*.png`): one blank, body + rear wall + cover tray; front
+  squares glued to the body end walls' front triangles (22, collapsible),
+  rear squares glued to the cover end walls' rear triangles (61, two
+  points preglued), cover walls outside the body's (cover A + 4T, B + T).
+  Diagonals are 0 degree creases (triangles as separate PANELs), so B >= 2H
+  is required (clear out_of_range("height") otherwise); the triangle
+  corners touching their walls' creases give a T^3-sized slab artefact,
+  listed in `expected_overlaps`. `fold.joint_report` now prefers a tab's
+  `metadata["glued_to"]` when that panel is parallel (it picked the
+  nearest panel, wrong at a corner with several at the same distance;
+  B40.20's report unchanged). Test helpers (test_params, test_lang,
+  styles check) use 200 x 150 x 50 for ECMA B trays; the styles check's
+  style switch falls back to the style's sample size when the generator
+  rejects the current one. Tests `test_ecma_b40_22_00_61.py` (11, negative
+  controls on four layers). 6 Swedish texts. 953 pytest, -STYLES-OK,
+  -GUISTYLES-OK, renders looked at against the p. 42 3D sketch.

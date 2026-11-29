@@ -31,6 +31,8 @@ from freecad.paperfold.fc.feature import line_sketches, set_style  # noqa: E402
 
 
 def dims(code):
+    if code.startswith("ECMA B"):  # trays
+        return (200, 150, 50, 0.5)
     return (60, 30, 120, 0.5) if code.startswith("ECMA") else (300, 200, 150, 4)
 
 
@@ -79,6 +81,10 @@ try:
     for code in STYLES:
         set_style(box, code)
         box.BoardThickness = dims(code)[3]
+        try:
+            STYLES[code](box.Length.Value, box.Width.Value, box.Height.Value, dims(code)[3])
+        except ValueError:  # B40.22.00.61 cannot be taller than half its depth
+            box.Length, box.Width, box.Height = dims(code)[:3]
         doc.recompute()
         bad = [o.Label for o in doc.Objects if "Invalid" in o.State]
         assert not bad, (code, bad)

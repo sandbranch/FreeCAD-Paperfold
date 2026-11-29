@@ -179,7 +179,7 @@
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../gui/_schema_strings.py" line="+474"/>
+        <location filename="../../gui/_schema_strings.py" line="+477"/>
         <source>Added to L to get the score-to-score length panels</source>
         <translation type="unfinished"></translation>
     </message>
@@ -2409,7 +2409,27 @@
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location line="-27"/>
+        <location line="+15"/>
+        <source>How far each glued corner square reaches along its end wall</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>How far each corner square stops short of the crease next to its hinge</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>Corner Flap Clearance</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>Corner Flap Clearance Auto</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location line="-45"/>
         <source>Added to A to get the base length on the blank</source>
         <translation type="unfinished"></translation>
     </message>
@@ -3293,6 +3313,11 @@
     </message>
     <message>
         <location line="+1"/>
+        <source>the triangle&apos;s corner sits on the crease its wall hinges on: one board with the wall, which the slab model splits at the diagonal</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location line="+1"/>
         <source>open_end must be &apos;top&apos; or &apos;bottom&apos;</source>
         <translation type="unfinished"></translation>
     </message>
@@ -3501,7 +3526,7 @@
 <context>
     <name>PaperFoldStyle</name>
     <message>
-        <location filename="../../gui/_schema_strings.py" line="-452"/>
+        <location filename="../../gui/_schema_strings.py" line="-455"/>
         <source>Half slotted container (HSC)</source>
         <translation type="unfinished"></translation>
     </message>
@@ -5521,7 +5546,22 @@
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location line="-11"/>
+        <location line="+49"/>
+        <source>Collapsible glued tray with hinged cover tray</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>How far each glued corner square reaches along its end wall</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>How far each corner square stops short of the crease next to its hinge</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location line="-62"/>
         <source>ECMA H: height between the bottom and top creases</source>
         <translation type="unfinished"></translation>
     </message>

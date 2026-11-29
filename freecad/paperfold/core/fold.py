@@ -785,7 +785,12 @@ def joint_report(folded: Folded) -> list[dict]:
         n = fp.normal
         o = fp.mid_points()[0]
         best = None
-        for other in folded.panels.values():
+        named = folded.panels.get(fp.panel.metadata.get("glued_to"))
+        if named is not None and _parallel(named.normal, n):
+            # the style says where the tab is glued (several panels may lie
+            # at the same distance, as at a glued corner)
+            best = (named, abs(_dot(_sub(named.mid_points()[0], o), n)))
+        for other in ([] if best else folded.panels.values()):
             if (other.panel.kind is not PanelKind.PANEL or other is fp
                     or frozenset((fp.name, other.name)) in adj
                     or not _parallel(other.normal, n)):

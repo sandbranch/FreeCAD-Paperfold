@@ -12,6 +12,8 @@ class _Dims(dict):
     cartons in mm of paperboard."""
 
     def __missing__(self, code):
+        if code.startswith("ECMA B"):  # trays
+            return (200, 150, 50, 0.5)
         return (60, 30, 120, 0.5) if code.startswith("ECMA") else (300, 200, 150, 4)
 
 

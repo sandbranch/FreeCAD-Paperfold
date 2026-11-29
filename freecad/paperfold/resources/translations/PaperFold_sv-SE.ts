@@ -179,7 +179,7 @@
         <translation>Rapporten som meddelandemallar och argument (JSON), för översättning</translation>
     </message>
     <message>
-        <location filename="../../gui/_schema_strings.py" line="+474"/>
+        <location filename="../../gui/_schema_strings.py" line="+477"/>
         <source>Added to L to get the score-to-score length panels</source>
         <translation>Läggs till L för längdpanelernas mått bigg till bigg</translation>
     </message>
@@ -2409,7 +2409,27 @@
         <translation>bigg till bigg: A, B, H från biggmitt till biggmitt (ECMA:s konvention); invändigt: trågets invändiga mått</translation>
     </message>
     <message>
-        <location line="-27"/>
+        <location line="+15"/>
+        <source>How far each glued corner square reaches along its end wall</source>
+        <translation>Hur långt varje limmad hörnruta når längs sin gavel</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>How far each corner square stops short of the crease next to its hinge</source>
+        <translation>Hur långt före biggen intill sitt gångjärn varje hörnruta slutar</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>Corner Flap Clearance</source>
+        <translation>Hörnflikens spel</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>Corner Flap Clearance Auto</source>
+        <translation>Hörnflikens spel (auto)</translation>
+    </message>
+    <message>
+        <location line="-45"/>
         <source>Added to A to get the base length on the blank</source>
         <translation>Läggs till A för bottnens längd på ämnet</translation>
     </message>
@@ -3293,6 +3313,11 @@
     </message>
     <message>
         <location line="+1"/>
+        <source>the triangle&apos;s corner sits on the crease its wall hinges on: one board with the wall, which the slab model splits at the diagonal</source>
+        <translation>triangelns hörn ligger på biggen som dess vägg viker kring: samma kartong som väggen, som skivmodellen delar vid diagonalen</translation>
+    </message>
+    <message>
+        <location line="+1"/>
         <source>open_end must be &apos;top&apos; or &apos;bottom&apos;</source>
         <translation>open_end måste vara &apos;top&apos; eller &apos;bottom&apos;</translation>
     </message>
@@ -3501,7 +3526,7 @@
 <context>
     <name>PaperFoldStyle</name>
     <message>
-        <location filename="../../gui/_schema_strings.py" line="-452"/>
+        <location filename="../../gui/_schema_strings.py" line="-455"/>
         <source>Half slotted container (HSC)</source>
         <translation>Halv amerikanerlåda (HSC)</translation>
     </message>
@@ -5521,7 +5546,22 @@
         <translation>Kartong med automatbotten, instick upptill</translation>
     </message>
     <message>
-        <location line="-11"/>
+        <location line="+49"/>
+        <source>Collapsible glued tray with hinged cover tray</source>
+        <translation>Hopfällbart limmat tråg med gångjärnsförsett locktråg</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>How far each glued corner square reaches along its end wall</source>
+        <translation>Hur långt varje limmad hörnruta når längs sin gavel</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>How far each corner square stops short of the crease next to its hinge</source>
+        <translation>Hur långt före biggen intill sitt gångjärn varje hörnruta slutar</translation>
+    </message>
+    <message>
+        <location line="-62"/>
         <source>ECMA H: height between the bottom and top creases</source>
         <translation>ECMA H: höjd mellan botten- och toppbiggarna</translation>
     </message>

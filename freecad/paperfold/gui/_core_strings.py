@@ -125,6 +125,7 @@ STRINGS = (
     QT_TRANSLATE_NOOP("PaperFoldCore", "dimensions must be 'crease' or 'inside'"),
     QT_TRANSLATE_NOOP("PaperFoldCore", "allowances leave no panel"),
     QT_TRANSLATE_NOOP("PaperFoldCore", "dust flap clearance leaves no dust flap"),
+    QT_TRANSLATE_NOOP("PaperFoldCore", "the triangle's corner sits on the crease its wall hinges on: one board with the wall, which the slab model splits at the diagonal"),
     QT_TRANSLATE_NOOP("PaperFoldCore", "open_end must be 'top' or 'bottom'"),
     QT_TRANSLATE_NOOP("PaperFoldCore", "flap_gap must not be negative"),
     QT_TRANSLATE_NOOP("PaperFoldCore", "flap_gap leaves no flap"),

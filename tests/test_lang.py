@@ -75,6 +75,8 @@ def test_sheet_english_unchanged(folder):
 @pytest.mark.parametrize("code", sorted(STYLES))
 def test_every_style_sheet_has_no_english_label(code):
     dims = (60, 30, 120, 0.5) if code.startswith("ECMA") else (300, 200, 150, 4)
+    if code.startswith("ECMA B"):  # trays
+        dims = (200, 150, 50, 0.5)
     sh = layout(get_style(code)(*dims), sheet="A4", lang=SV)
     t = texts(sh)
     assert "sida 1 av 2" in "\n".join(t) and "Anmärkningar" in t
