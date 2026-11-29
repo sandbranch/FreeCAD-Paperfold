@@ -121,6 +121,11 @@ class Resolved:
 PROFILES = {
     "fefco": {"nick": 0.13, "chamfer": ("w", 0.45), "lead_w": 1.05, "lead_d": 0.45,
               "taper": 0.0},
+    # FEFCO Code 12th edition (2022), p. 92, read at 330 dpi: the chamfer
+    # runs the full notch depth, the lead-in is shallower, the L flap's
+    # outer side tapers
+    "fefco2022": {"nick": 0.13, "chamfer": ("depth", 1.0), "lead_w": 1.0, "lead_d": 0.57,
+                  "taper": 0.09},
     "ecma": {"nick": 0.16, "chamfer": ("depth", 1.0), "lead_w": 1.0, "lead_d": 1.0,
              "taper": 0.1},
 }

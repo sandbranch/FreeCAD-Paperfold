@@ -39,16 +39,19 @@ def test_double_end_walls(mailer):
         assert rim.height == approx(2 * T)  # ears sandwiched between the panels
         assert inner.height == approx(H + T - 1.5 * T + T)  # plus locking tab
         assert outer.width == approx(B + T - 2 * T)
-    # two slots, each a closed interior cut loop, plus the outline
+    # two slots per end (12th edition), each a closed interior cut loop,
+    # plus the outline
     loops = mailer.cut_loops()
-    assert len(loops) == 3 and all(lp[0] == approx(lp[-1]) for lp in loops)
+    assert len(loops) == 5 and all(lp[0] == approx(lp[-1]) for lp in loops)
 
 
 def test_all_creases_inward(mailer):
     creases = mailer.edges_of(LineType.CREASE)
     assert all(e.fold.value == "valley" and e.angle == 90 for e in creases)
-    assert mailer.counts() == {"cut": 60, "crease": 20, "perforation": 0}
-    plain = get_style("0427")(L, B, H, T, tuck_ears="no")
+    assert mailer.counts() == {"cut": 76, "crease": 22, "perforation": 0}
+    old = get_style("0427")(L, B, H, T, edition="2007")  # one tab per end
+    assert old.counts() == {"cut": 60, "crease": 20, "perforation": 0}
+    plain = get_style("0427")(L, B, H, T, tuck_ears="no", edition="2007")
     assert plain.counts() == {"cut": 58, "crease": 18, "perforation": 0}
 
 
@@ -115,7 +118,7 @@ def test_rejects_bad_input():
 
 
 def test_blank_area_takes_the_slots_off(mailer):
-    slots = 2 * (min(0.3 * (B + T), 40) + T) * 3 * T
+    slots = 4 * (min(0.2 * (B + T), 30) + T) * 3 * T  # two per end
     assert mailer.blank_area() == approx(abs(mailer.outline_area()) - slots)
     # the panels tile the blank (arcs sampled in the tuck ear polygons)
     assert sum(p.area for p in mailer.panels) == approx(mailer.blank_area(), rel=1e-4)

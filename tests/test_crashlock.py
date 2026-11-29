@@ -131,22 +131,34 @@ PLAIN = {"crash_corner_nick": T, "crash_notch_chamfer": 0, "crash_lead_in_width"
          "crash_lead_in_depth": 0, "crash_l_flap_taper": 0}
 
 
-def test_0711_details_as_drawn(case):
-    """FEFCO p. 61: the diagonal starts as a cut, the glue side of the notch
-    is chamfered, the main side slants out (lead-in), the flap side is
-    straight."""
+@pytest.mark.parametrize("edition", ["2022", "2007"])
+def test_0711_details_as_drawn(edition):
+    """FEFCO 11th edition p. 61: the diagonal starts as a cut, the glue side
+    of the notch is chamfered, the main side slants out (lead-in), the flap
+    side is straight. 12th edition p. 92: the chamfer runs the full notch
+    depth, the lead-in is shallower, the flap side tapers."""
+    case = get_style("0711")(L, B, H, T, edition=edition)
     cl = case.metadata["crash_lock"]
     DL, w, Dd = cl["crash_l_depth"], cl["crash_lock_width"], cl["crash_lock_offset"]
     assert cl["crash_corner_nick"] == approx(0.13 * DL)
-    assert cl["crash_notch_chamfer"] == approx(0.45 * w)
-    assert (cl["crash_lead_in_width"], cl["crash_lead_in_depth"]) == approx((1.05 * w, 0.45 * w))
-    assert cl["crash_l_flap_taper"] == 0
+    if edition == "2007":
+        assert cl["crash_notch_chamfer"] == approx(0.45 * w)
+        assert (cl["crash_lead_in_width"], cl["crash_lead_in_depth"]) == approx(
+            (1.05 * w, 0.45 * w))
+        assert cl["crash_l_flap_taper"] == 0
+    else:
+        assert cl["crash_notch_chamfer"] == approx(min(DL - Dd, Dd - cl["crash_corner_clearance"]))
+        assert (cl["crash_lead_in_width"], cl["crash_lead_in_depth"]) == approx(
+            (w, min(0.57 * w, DL - Dd)))
+        assert cl["crash_l_flap_taper"] == approx(0.09 * DL)
+        assert check(case)["ok"]
     k = cl["crash_corner_nick"]
     x0, y0, _, _ = case.panel("length_1").bbox
     (d,) = [e for e in diagonals(case) if min(e.start[0], e.end[0]) < x0 + Dd + 1]
     assert min(d.start[0], d.end[0]) == approx(x0 + k)  # crease starts at the nick
     glue = case.panel("length_1_bottom_glue")
-    assert len(glue.polygon) == 6
+    # a full-depth chamfer (12th edition) meets the free edge's corner
+    assert len(glue.polygon) == (6 if edition == "2007" else 5)
     assert sum(p.area for p in case.panels) == approx(case.blank_area())
 
 

@@ -382,17 +382,7 @@
         <translation>Invändig längd, den längre sidan vid öppningen (FEFCO L)</translation>
     </message>
     <message>
-        <location line="+1"/>
-        <source>Width B (inside)</source>
-        <translation>Bredd B (invändig)</translation>
-    </message>
-    <message>
-        <location line="+1"/>
-        <source>Inside width at the opening (FEFCO B)</source>
-        <translation>Invändig bredd vid öppningen (FEFCO B)</translation>
-    </message>
-    <message>
-        <location line="+1"/>
+        <location line="+3"/>
         <source>Height H (inside)</source>
         <translation>Höjd H (invändig)</translation>
     </message>
@@ -853,6 +843,41 @@
     </message>
     <message>
         <location line="+1"/>
+        <source>Lid end crease offset</source>
+        <translation>Lockets gavelbigningsförskjutning</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>How far the end creases of the lid and its front flap lie outside the base&apos;s, so their end flaps hinge right over their place outside the end walls</source>
+        <translation>Hur långt utanför bottnens gavelbigningar lockets och framflikens gavelbigningar ligger, så att deras gavelflikar viks precis över sin plats utanför gavelväggarna</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>2T (12th edition), 0 (11th)</source>
+        <translation>2T (12:e upplagan), 0 (11:e)</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>FEFCO Code edition</source>
+        <translation>Upplaga av FEFCO-koden</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>Which edition&apos;s drawing sets the defaults that differ: 2022 (12th) or 2007 (11th)</source>
+        <translation>Vilken upplagas ritning som ger de standardvärden som skiljer sig: 2022 (12:e) eller 2007 (11:e)</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>2022</source>
+        <translation>2022</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>2007</source>
+        <translation>2007</translation>
+    </message>
+    <message>
+        <location line="+1"/>
         <source>End flap clearance</source>
         <translation>Gavelflikarnas spel</translation>
     </message>
@@ -1067,17 +1092,7 @@
         <translation>Låsflikens läge</translation>
     </message>
     <message>
-        <location line="+1"/>
-        <source>Distance from each base end to a locking tab&apos;s centre</source>
-        <translation>Avstånd från varje bottenände till låsflikens mitt</translation>
-    </message>
-    <message>
-        <location line="+1"/>
-        <source>0.16 L</source>
-        <translation>0,16 L</translation>
-    </message>
-    <message>
-        <location line="-24"/>
+        <location line="-22"/>
         <source>Arc samples</source>
         <translation>Punkter per båge</translation>
     </message>
@@ -1087,12 +1102,12 @@
         <translation>Punkter per båge i panelpolygonerna (skärkanterna behåller exakta bågar)</translation>
     </message>
     <message>
-        <location line="+24"/>
+        <location line="+26"/>
         <source>Folder with double end walls and tuck-in lid (mailer)</source>
         <translation>Vikask med dubbla gavlar och instickslock (postlåda)</translation>
     </message>
     <message>
-        <location line="-46"/>
+        <location line="-48"/>
         <source>5T (double end walls, 2.5T per end)</source>
         <translation>5T (dubbla gavlar, 2,5T per gavel)</translation>
     </message>
@@ -1112,7 +1127,7 @@
         <translation>B/2 - T</translation>
     </message>
     <message>
-        <location line="+42"/>
+        <location line="+44"/>
         <source>0.5 x height</source>
         <translation>0,5 x höjd</translation>
     </message>
@@ -1132,12 +1147,12 @@
         <translation>0,35 x lockfliklängd</translation>
     </message>
     <message>
-        <location line="-39"/>
+        <location line="-41"/>
         <source>0.6 x tuck length</source>
         <translation>0,6 x instickslängd</translation>
     </message>
     <message>
-        <location line="+40"/>
+        <location line="+42"/>
         <source>Tuck ears</source>
         <translation>Insticksöron</translation>
     </message>
@@ -1177,12 +1192,12 @@
         <translation>min(räckvidd; instickslängd - T)</translation>
     </message>
     <message>
-        <location line="-45"/>
+        <location line="-47"/>
         <source>Inner end panels lock into slots in the base</source>
         <translation>De inre gavelpanelerna låses i slitsar i bottnen</translation>
     </message>
     <message>
-        <location line="+46"/>
+        <location line="+48"/>
         <source>min(0.3 B, 40)</source>
         <translation>min(0,3 B; 40)</translation>
     </message>
@@ -1307,12 +1322,7 @@
         <translation>45-gradersfas på låsurtagets limsida, vid den fria kanten</translation>
     </message>
     <message>
-        <location line="+1"/>
-        <source>0.45 x notch width</source>
-        <translation>0,45 x urtagsbredd</translation>
-    </message>
-    <message>
-        <location line="+1"/>
+        <location line="+2"/>
         <source>Notch lead-in width</source>
         <translation>Urtagets införingsbredd</translation>
     </message>
@@ -1322,12 +1332,7 @@
         <translation>Hur långt längs den fria kanten urtagets andra sida lutar ut (styr in den andra fliken)</translation>
     </message>
     <message>
-        <location line="+1"/>
-        <source>1.05 x notch width</source>
-        <translation>1,05 x urtagsbredd</translation>
-    </message>
-    <message>
-        <location line="+1"/>
+        <location line="+2"/>
         <source>Notch lead-in depth</source>
         <translation>Urtagets införingsdjup</translation>
     </message>
@@ -1337,7 +1342,7 @@
         <translation>Hur djupt införingens lutning når in i urtaget</translation>
     </message>
     <message>
-        <location line="+1"/>
+        <location line="+2"/>
         <source>Crash L flap taper</source>
         <translation>Avsmalning för L-sidans bottenflik</translation>
     </message>
@@ -1347,12 +1352,12 @@
         <translation>Hur långt långsidesflikens yttre sida är indragen vid den fria kanten</translation>
     </message>
     <message>
-        <location line="+1"/>
+        <location line="+19"/>
         <source>0</source>
         <translation>0</translation>
     </message>
     <message>
-        <location line="+1"/>
+        <location line="-17"/>
         <source>Sleeve</source>
         <translation>Hylsa</translation>
     </message>
@@ -1392,7 +1397,7 @@
         <translation>Läggs till H för panelhöjden på ämnet</translation>
     </message>
     <message>
-        <location line="+9"/>
+        <location line="+10"/>
         <source>Straight tuck end carton</source>
         <translation>Kartong med rak insticksförslutning</translation>
     </message>
@@ -1407,12 +1412,12 @@
         <translation>ECMA A: panellängd längs lockets gångjärnsbigg</translation>
     </message>
     <message>
-        <location line="-24"/>
+        <location line="-25"/>
         <source>B</source>
         <translation>B</translation>
     </message>
     <message>
-        <location line="+25"/>
+        <location line="+26"/>
         <source>ECMA B: the other base dimension</source>
         <translation>ECMA B: det andra bottenmåttet</translation>
     </message>
@@ -1427,17 +1432,17 @@
         <translation>ECMA H: höjd mellan sidoflikarnas biggar</translation>
     </message>
     <message>
-        <location line="-23"/>
+        <location line="-24"/>
         <source>Dimensions are</source>
         <translation>Måtten är</translation>
     </message>
     <message>
-        <location line="+24"/>
+        <location line="+25"/>
         <source>crease: A, B, H crease centre to crease centre (the ECMA convention); inside: inner dimensions of the carton</source>
         <translation>bigg till bigg: A, B, H från biggmitt till biggmitt (ECMA:s konvention); invändigt: kartongens invändiga mått</translation>
     </message>
     <message>
-        <location line="-22"/>
+        <location line="-23"/>
         <source>crease</source>
         <translation>bigg till bigg</translation>
     </message>
@@ -1472,7 +1477,7 @@
         <translation>H-tillägg</translation>
     </message>
     <message>
-        <location line="+17"/>
+        <location line="+18"/>
         <source>Added to H to get the panel size on the blank</source>
         <translation>Läggs till H för panelens mått på ämnet</translation>
     </message>
@@ -1607,7 +1612,7 @@
         <translation>Limflikens bredd</translation>
     </message>
     <message>
-        <location line="-67"/>
+        <location line="-68"/>
         <source>Rigid box, body with lid and two end pieces</source>
         <translation>Styv låda, stomme med lock och två gavelstycken</translation>
     </message>
@@ -1617,12 +1622,42 @@
         <translation>Invändig längd, mellan gavelstyckena</translation>
     </message>
     <message>
-        <location line="+1"/>
+        <location line="-172"/>
         <source>Width W (inside)</source>
         <translation>Bredd W (invändig)</translation>
     </message>
     <message>
         <location line="+1"/>
+        <source>Inside width at the opening (FEFCO W; B in the 11th edition)</source>
+        <translation>Invändig bredd vid öppningen (FEFCO W; B i 11:e upplagan)</translation>
+    </message>
+    <message>
+        <location line="+151"/>
+        <source>Distance from each base end to the outer locking tabs&apos; centres</source>
+        <translation>Avstånd från varje bottengavel till de yttre låsflikarnas mitt</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>0.21 L with three tabs, 0.16 L with two</source>
+        <translation>0,21 L med tre flikar, 0,16 L med två</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>Locking tabs on the inner front panel: 2 or 3 (the third in the middle)</source>
+        <translation>Låsflikar på den inre frampanelen: 2 eller 3 (den tredje i mitten)</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>3 (12th edition), 2 (11th edition)</source>
+        <translation>3 (12:e upplagan), 2 (11:e upplagan)</translation>
+    </message>
+    <message>
+        <location line="+15"/>
+        <source>2 (12th edition), 1 (11th edition)</source>
+        <translation>2 (12:e upplagan), 1 (11:e upplagan)</translation>
+    </message>
+    <message>
+        <location line="+3"/>
         <source>Inside width, front wall to rear wall</source>
         <translation>Invändig bredd, framvägg till bakvägg</translation>
     </message>
@@ -1692,7 +1727,27 @@
         <translation>Avstånd mellan stommen och gavelstyckena på ritningen</translation>
     </message>
     <message>
-        <location line="+52"/>
+        <location line="+25"/>
+        <source>notch depth (12th edition), 0.45 x notch width (11th)</source>
+        <translation>urtagsdjup (12:e upplagan), 0,45 x urtagsbredd (11:e)</translation>
+    </message>
+    <message>
+        <location line="+3"/>
+        <source>notch width (12th edition), 1.05 x notch width (11th)</source>
+        <translation>urtagsbredd (12:e upplagan), 1,05 x urtagsbredd (11:e)</translation>
+    </message>
+    <message>
+        <location line="+3"/>
+        <source>0.57 x notch width (12th edition), 0.45 x (11th)</source>
+        <translation>0,57 x urtagsbredd (12:e upplagan), 0,45 x (11:e)</translation>
+    </message>
+    <message>
+        <location line="+3"/>
+        <source>0.09 x L flap depth (12th edition), 0 (11th)</source>
+        <translation>0,09 x L-flikdjup (12:e upplagan), 0 (11:e)</translation>
+    </message>
+    <message>
+        <location line="+20"/>
         <source>min(15, B/2)</source>
         <translation>min(15; B/2)</translation>
     </message>

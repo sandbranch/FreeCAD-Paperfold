@@ -1,6 +1,11 @@
 """FEFCO 0426: one-piece folder with a double front wall, ears on the end
 walls and a tuck-in lid with rounded side flaps.
 
+FEFCO Code 12th edition (2022), p. 53, read at 330 dpi, the default: the
+same layout with three lock tabs and slots instead of two (centres read
+off the drawing at 0.21, 0.5 and 0.79 of L); ``edition="2007"`` or
+``lock_tab_count=2`` gives the 11th edition's two.
+
 Read from the FEFCO code (International Fibreboard Case Code, 11th ed.,
 2007, p. 44, layout 0426, erection M), zoomed to 500 dpi: one blank, no
 manufacturer's joint. Across the layout, left to right: an inner front
@@ -60,7 +65,7 @@ from __future__ import annotations
 
 from .. import grain as _grain
 
-from ..params import Dimension, Param, StyleSchema
+from ..params import FEFCO_EDITIONS, Dimension, Param, StyleSchema
 from ..pattern import (
     Edge,
     EdgeRole,
@@ -119,6 +124,8 @@ def generate(
     lock_tabs: str = "yes",
     lock_tab_width: float | None = None,
     lock_tab_offset: float | None = None,
+    lock_tab_count: int | None = None,
+    edition: str = "2022",
     arc_segments: int = 16,
 ) -> FlatPattern:
     """Flat blank of a 0426 folder from inside L x B x H.
@@ -140,10 +147,14 @@ def generate(
         Depth of the lid's side flaps and the radii of their two corners.
     tuck_length, tuck_corner_radius
         Depth of the lid's tuck and the radius of its corners.
-    lock_tabs, lock_tab_width, lock_tab_offset
-        ``"yes"``: the inner front panel ends in two lock tabs that go into
-        slots in the base, each ``lock_tab_offset`` (centre) from a base
-        end; ``"no"``: plain inner panel, no slots.
+    lock_tabs, lock_tab_width, lock_tab_offset, lock_tab_count
+        ``"yes"``: the inner front panel ends in lock tabs that go into
+        slots in the base, the outer two each ``lock_tab_offset`` (centre)
+        from a base end, a third (``lock_tab_count`` 3) in the middle;
+        ``"no"``: plain inner panel, no slots.
+    edition
+        FEFCO Code edition whose drawing sets the defaults: ``"2022"``
+        (12th, p. 53: three lock tabs) or ``"2007"`` (11th, p. 44: two).
     arc_segments
         Points per arc in panel polygons (cut edges keep exact arcs).
     """
@@ -151,6 +162,11 @@ def generate(
     _slotted.check_dims(length=L, width=W, height=H, board_thickness=T)
     if lock_tabs not in ("yes", "no"):
         raise ValueError("lock_tabs must be 'yes' or 'no'")
+    if edition not in FEFCO_EDITIONS:
+        raise ValueError("edition must be '2022' or '2007'")
+    ntab = (3 if edition == "2022" else 2) if lock_tab_count is None else int(lock_tab_count)
+    if ntab not in (2, 3):
+        raise ValueError("lock_tab_count out of range")
 
     def pick(v, default):
         return default if v is None else float(v)
@@ -175,7 +191,7 @@ def generate(
     rt = pick(tuck_corner_radius, 0.45 * Tl)
     tabs = lock_tabs == "yes"
     wt = pick(lock_tab_width, min(0.12 * Lp, 40.0))
-    po = pick(lock_tab_offset, 0.16 * Lp)
+    po = pick(lock_tab_offset, (0.21 if ntab == 3 else 0.16) * Lp)
     ty0, ty1 = 2 * T, Lp - 2 * T  # tuck extent along L
 
     # x stations across the blank, left to right
@@ -201,7 +217,8 @@ def generate(
         ("tuck_corner_radius", 0 <= rt <= Tl + 1e-9 and 2 * rt <= ty1 - ty0 + 1e-9),
         ("lock_tab_width", not tabs or wt > 0),
         ("lock_tab_offset", not tabs or (po - sw / 2 >= c + T - 1e-9
-                                         and po + sw / 2 <= Lp / 2 - T / 2 + 1e-9)),
+                                         and po + sw / 2 <= Lp / 2 - T / 2 + 1e-9
+                                         and (ntab == 2 or po + sw + T <= Lp / 2 + 1e-9))),
         ("length", Lp > 4 * T and ty1 > ty0),
         ("arc_segments", arc_segments >= 1),
     )
@@ -215,15 +232,15 @@ def generate(
     def crease(p, q, role, a, b):
         edges.append(Edge(p, q, LineType.CREASE, Fold.VALLEY, FOLD_ANGLE, role, (a, b)))
 
-    tab_ys = [(po - wt / 2, po + wt / 2), (Lp - po - wt / 2, Lp - po + wt / 2)]
-    slot_ys = [(po - sw / 2, po + sw / 2), (Lp - po - sw / 2, Lp - po + sw / 2)]
+    centres = [po, Lp / 2, Lp - po] if ntab == 3 else [po, Lp - po]
+    tab_ys = [(m - wt / 2, m + wt / 2) for m in centres]
+    slot_ys = [(m - sw / 2, m + sw / 2) for m in centres]
 
     # Base (first, so the fold preview keeps it put) ---------------------------
     if tabs:
-        (a0, a1), (b0, b1) = slot_ys
-        base_poly = [(xF1, 0.0), (xB1, 0.0), (xB1, Lp), (xF1, Lp),
-                     (xF1, b1), (xF1 + Ds, b1), (xF1 + Ds, b0), (xF1, b0),
-                     (xF1, a1), (xF1 + Ds, a1), (xF1 + Ds, a0), (xF1, a0)]
+        base_poly = [(xF1, 0.0), (xB1, 0.0), (xB1, Lp), (xF1, Lp)]
+        for s0, s1 in reversed(slot_ys):
+            base_poly += [(xF1, s1), (xF1 + Ds, s1), (xF1 + Ds, s0), (xF1, s0)]
     else:
         base_poly = rect(xF1, 0.0, xB1, Lp)
     panels.append(Panel("base", PanelKind.PANEL, base_poly, {"side": "base"}))
@@ -389,6 +406,8 @@ def generate(
             "lock_tabs": lock_tabs,
             "lock_tab_width": wt,
             "lock_tab_offset": po,
+            "lock_tab_count": ntab,
+            "edition": edition,
             "arc_segments": int(arc_segments),
         },
     }
@@ -400,7 +419,7 @@ SCHEMA = StyleSchema(
     name=NAME,
     standard="FEFCO",
     length=Dimension("Length L (inside)", "Inside length, along the lid's hinge"),
-    width=Dimension("Width B (inside)", "Inside depth, front wall to rear wall"),
+    width=Dimension("Width W (inside)", "Inside depth, front wall to rear wall"),
     height=Dimension("Height H (inside)", "Inside height, base to lid"),
     params=(
         Param("length_allowance", "Length allowance",
@@ -439,8 +458,16 @@ SCHEMA = StyleSchema(
               tooltip="Width of each locking tab", auto="min(0.12 L, 40)",
               unconfirmed=True),
         Param("lock_tab_offset", "Locking tab position",
-              tooltip="Distance from each base end to a locking tab's centre",
-              auto="0.16 L", unconfirmed=True),
+              tooltip="Distance from each base end to the outer locking tabs' centres",
+              auto="0.21 L with three tabs, 0.16 L with two", unconfirmed=True),
+        Param("lock_tab_count", "Locking tabs", kind="int", minimum=2,
+              auto="3 (12th edition), 2 (11th edition)",
+              tooltip="Locking tabs on the inner front panel: 2 or 3 (the third "
+                      "in the middle)"),
+        Param("edition", "FEFCO Code edition", kind="choice", default="2022",
+              choices=FEFCO_EDITIONS,
+              tooltip="Which edition's drawing sets the defaults that differ: "
+                      "2022 (12th) or 2007 (11th)"),
         Param("arc_segments", "Arc samples", kind="int", default=16, minimum=1,
               tooltip="Points per arc in panel polygons (the cut edges keep "
                       "exact arcs)"),

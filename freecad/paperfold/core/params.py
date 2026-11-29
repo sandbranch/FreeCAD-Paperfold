@@ -16,6 +16,12 @@ from dataclasses import dataclass, field
 from typing import Any, Callable
 
 
+#: FEFCO Code editions a style can take its drawing from (``edition``
+#: parameter of the styles whose drawing changed between them): the 12th
+#: edition (2022) and the 11th (2007).
+FEFCO_EDITIONS = ("2022", "2007")
+
+
 @dataclass(frozen=True)
 class Param:
     """One optional keyword argument of a style generator.

@@ -192,7 +192,7 @@ SCHEMA = StyleSchema(
     name=NAME,
     standard="FEFCO",
     length=Dimension("Length L (inside)", "Inside length of the body tray"),
-    width=Dimension("Width B (inside)", "Inside width of the body tray"),
+    width=Dimension("Width W (inside)", "Inside width of the body tray"),
     height=Dimension("Height H (inside)", "Inside height of the body tray"),
     params=(
         Param("lid_height", "Lid height H+ (inside)",

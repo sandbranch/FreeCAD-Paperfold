@@ -39,7 +39,7 @@ STYLE = _m.STYLE_0421
 NAME = _m.NAME_0421
 
 _DROP = ("lid_flap_length", "lid_flap_taper", "tuck_ears", "tuck_ear_length",
-         "tuck_ear_radius")
+         "tuck_ear_radius", "edition")
 
 
 def generate(length, width, height, board_thickness, *, length_allowance=None,
@@ -65,7 +65,7 @@ def _params():
         if p.name == "lock_tab_width":
             p = type(p)(**{**p.__dict__, "auto": "min(0.2 B, 30) for two tabs"})
         if p.name == "lock_tab_count":
-            p = type(p)(**{**p.__dict__, "default": 2})
+            p = type(p)(**{**p.__dict__, "default": 2, "auto": ""})
         out.append(p)
     return tuple(out)
 

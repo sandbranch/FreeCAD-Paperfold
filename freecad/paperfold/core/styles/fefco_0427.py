@@ -1,6 +1,12 @@
 """FEFCO 0427: one-piece folder with double end walls and a tuck-in lid
 (the common die-cut mailer / e-commerce box).
 
+FEFCO Code 12th edition (2022), p. 53, read at 330 dpi, the default: the
+same layout with two locking tabs and slots per end (centred a quarter of
+B from each wall) instead of one; ``edition="2007"`` or
+``lock_tab_count=1`` gives the 11th edition's single tab. (0427.1, new in
+the 12th edition, is a two-piece variant and is not built.)
+
 Confirmed in the FEFCO code (International Fibreboard Case Code, 11th ed.,
 2007, p. 44, layout 0427, erection M): one blank, no manufacturer's joint.
 Across the layout: front wall H, base B, rear wall H, lid B and the lid's
@@ -48,7 +54,7 @@ from __future__ import annotations
 
 from .. import grain as _grain
 
-from ..params import Dimension, Param, StyleSchema
+from ..params import FEFCO_EDITIONS, Dimension, Param, StyleSchema
 from ..pattern import (
     Edge,
     EdgeRole,
@@ -69,6 +75,7 @@ STYLE_0421 = "FEFCO 0421"
 NAME_0421 = "Folder with double end walls and plain tuck-in lid"
 
 FOLD_ANGLE = 90.0
+EDITIONS = FEFCO_EDITIONS
 STAGES = ["body", "ears", "end", "rim", "inner", "lid_flaps", "lid"]
 
 
@@ -91,7 +98,8 @@ def _build(
     tuck_ear_radius: float | None = None,
     lock_tabs: str = "yes",
     lock_tab_width: float | None = None,
-    lock_tab_count: int = 1,
+    lock_tab_count: int | None = None,
+    edition: str = "2022",
     arc_segments: int = 16,
     _variant: str = "0427",
 ) -> FlatPattern:
@@ -128,8 +136,12 @@ def _build(
     lock_tab_width
         Width of each locking tab.
     lock_tab_count
-        Locking tabs per inner end panel: 1 (centred) or 2 (centred at a
-        quarter of B from each wall, as FEFCO's 12th edition draws 0421).
+        Locking tabs per inner end panel: 1 (centred, as the 11th edition
+        draws 0427) or 2 (centred at a quarter of B from each wall, as the
+        12th edition draws 0427 and 0421). Default from ``edition``.
+    edition
+        FEFCO Code edition whose drawing sets the defaults: ``"2022"``
+        (12th, two locking tabs per end) or ``"2007"`` (11th, one).
     arc_segments
         Points per arc in panel polygons (cut edges keep exact arcs).
     """
@@ -140,6 +152,10 @@ def _build(
     if tuck_ears not in ("yes", "no"):
         raise ValueError("tuck_ears must be 'yes' or 'no'")
     flaps = _variant == "0427"  # 0421: a plain lid, no side flaps
+    if edition not in EDITIONS:
+        raise ValueError("edition must be '2022' or '2007'")
+    if lock_tab_count is None:
+        lock_tab_count = 2 if edition == "2022" else 1
     if int(lock_tab_count) not in (1, 2):
         raise ValueError("lock_tab_count out of range")
     ntab = int(lock_tab_count)
@@ -426,6 +442,7 @@ def _build(
             "lock_tabs": lock_tabs,
             "lock_tab_width": wt,
             "lock_tab_count": ntab,
+            "edition": edition,
             "arc_segments": int(arc_segments),
         },
     }
@@ -435,7 +452,7 @@ def _build(
             metadata["lid"].pop(k, None)
         metadata["lid"]["tuck_ears"] = False
         for k in ("lid_flap_length", "lid_flap_taper", "tuck_ears", "tuck_ear_length",
-                  "tuck_ear_radius"):
+                  "tuck_ear_radius", "edition"):
             metadata["params"].pop(k)
         metadata["unconfirmed"] = [u for u in metadata["unconfirmed"]
                                    if not u.startswith("lid_flap")]
@@ -447,10 +464,14 @@ def generate(*args, **kwargs) -> FlatPattern:
     return _build(*args, **kwargs)
 
 
-LOCK_TAB_COUNT = Param("lock_tab_count", "Locking tabs per end", kind="int", default=1,
-                       minimum=1,
+LOCK_TAB_COUNT = Param("lock_tab_count", "Locking tabs per end", kind="int",
+                       minimum=1, auto="2 (12th edition), 1 (11th edition)",
                        tooltip="Locking tabs on each inner end panel: 1 (centred) or "
                                "2 (at a quarter of B from each wall)")
+EDITION = Param("edition", "FEFCO Code edition", kind="choice", default="2022",
+                choices=EDITIONS,
+                tooltip="Which edition's drawing sets the defaults that differ: "
+                        "2022 (12th) or 2007 (11th)")
 
 
 def _public_signature(fn, drop=()):
@@ -469,7 +490,7 @@ SCHEMA = StyleSchema(
     name=NAME,
     standard="FEFCO",
     length=Dimension("Length L (inside)", "Inside length, along the lid's hinge"),
-    width=Dimension("Width B (inside)", "Inside depth, front wall to rear wall"),
+    width=Dimension("Width W (inside)", "Inside depth, front wall to rear wall"),
     height=Dimension("Height H (inside)", "Inside height, base to lid"),
     params=(
         Param("length_allowance", "Length allowance",
@@ -514,6 +535,7 @@ SCHEMA = StyleSchema(
               tooltip="Width of each locking tab", auto="min(0.3 B, 40)",
               unconfirmed=True),
         LOCK_TAB_COUNT,
+        EDITION,
         Param("arc_segments", "Arc samples", kind="int", default=16, minimum=1,
               tooltip="Points per arc in panel polygons (the cut edges keep "
                       "exact arcs)"),

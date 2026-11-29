@@ -153,7 +153,7 @@ SCHEMA = StyleSchema(
     standard="FEFCO",
     length=Dimension("Length L (inside)",
                      "Inside length, the longer side at the opening (FEFCO L)"),
-    width=Dimension("Width B (inside)", "Inside width at the opening (FEFCO B)"),
+    width=Dimension("Width W (inside)", "Inside width at the opening (FEFCO W; B in the 11th edition)"),
     height=Dimension("Height H (inside)", "Inside depth of the case (FEFCO H)"),
     params=(
         Param("length_allowance", "Length allowance",

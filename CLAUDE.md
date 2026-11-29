@@ -753,3 +753,25 @@ comparatively mechanical once the math is right.
   CLI `--sheet A4`. Rendered and looked at: ECMA RTE A3 and A4 (both
   pages), 0711, 0427 (tiered 6 and 9 mm labels). 458 pytest (3.14 and
   3.11), PAPERFOLD-STYLES-OK, PAPERFOLD-TASKPANEL-OK.
+- 2026-11-29: CI for the push of 4ca430c green on the first try (run
+  46219503823: pytest 458 with poppler-utils/qpdf, all headless and GUI
+  markers including the Swedish GUI test; freecad job 3 min 50 s, so no
+  split into quick/nightly was needed). FEFCO 12th edition audit (piece
+  1): PDF now in `.refs/fefco12/` (gitignored), every implemented style
+  page compared with the 11th edition. Findings and changes: width is W
+  (FEFCO labels now "Width W"); 0200/0201/0203/0301 unchanged; 0320 and
+  0711 drawn mirrored (same boxes, order kept); 0409 erection M/A, lid
+  and front flap end creases outside the base's (`lid_end_offset` 2T);
+  0410 front panel has the end flaps, the front flap none (reverse of
+  the old reading); 0426 three lock tabs (was two; `lock_tab_count`,
+  centres 0.21/0.5/0.79 L); 0427 two lock tabs per end (was one); 0711
+  cut details (full-depth chamfer, lead-in 1.0 x 0.57 w, L flap taper
+  0.09 DL, profile `fefco2022`). New `edition` choice ("2022" default,
+  "2007") on 0409, 0410, 0426, 0427, 0711 (`params.FEFCO_EDITIONS`);
+  "2007" reproduces the previous commit's blanks edge for edge (checked
+  against a worktree of HEAD). Fix found by the styles check: auto int
+  properties (LockTabCount) were written back as float. `tests/run_freecad.sh`
+  now always passes a throwaway `-u/-s` config (renders/fccfg), so the
+  real FreeCAD settings are never touched. `tools/ts_fill.py` fills
+  unfinished .ts entries from a TSV. 469 pytest (3.14 and 3.11), all 5
+  headless + taskpanel/styles/i18n GUI markers OK.

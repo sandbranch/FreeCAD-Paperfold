@@ -307,7 +307,8 @@ class BoxFeature:
         for p in get_schema(key).params:
             if p.is_auto and getattr(obj, p.prop_name + "Auto", False) and p.name in resolved:
                 if abs(_length(getattr(obj, p.prop_name)) - float(resolved[p.name])) > 1e-9:
-                    setattr(obj, p.prop_name, float(resolved[p.name]))
+                    v = resolved[p.name]
+                    setattr(obj, p.prop_name, int(v) if p.kind == "int" else float(v))
         obj.Shape = blank_face(pattern)
 
     def pattern(self, obj) -> FlatPattern:

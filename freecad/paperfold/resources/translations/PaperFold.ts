@@ -382,17 +382,7 @@
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location line="+1"/>
-        <source>Width B (inside)</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location line="+1"/>
-        <source>Inside width at the opening (FEFCO B)</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location line="+1"/>
+        <location line="+3"/>
         <source>Height H (inside)</source>
         <translation type="unfinished"></translation>
     </message>
@@ -853,6 +843,41 @@
     </message>
     <message>
         <location line="+1"/>
+        <source>Lid end crease offset</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>How far the end creases of the lid and its front flap lie outside the base&apos;s, so their end flaps hinge right over their place outside the end walls</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>2T (12th edition), 0 (11th)</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>FEFCO Code edition</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>Which edition&apos;s drawing sets the defaults that differ: 2022 (12th) or 2007 (11th)</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>2022</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>2007</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location line="+1"/>
         <source>End flap clearance</source>
         <translation type="unfinished"></translation>
     </message>
@@ -1067,17 +1092,7 @@
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location line="+1"/>
-        <source>Distance from each base end to a locking tab&apos;s centre</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location line="+1"/>
-        <source>0.16 L</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location line="-24"/>
+        <location line="-22"/>
         <source>Arc samples</source>
         <translation type="unfinished"></translation>
     </message>
@@ -1087,12 +1102,12 @@
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location line="+24"/>
+        <location line="+26"/>
         <source>Folder with double end walls and tuck-in lid (mailer)</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location line="-46"/>
+        <location line="-48"/>
         <source>5T (double end walls, 2.5T per end)</source>
         <translation type="unfinished"></translation>
     </message>
@@ -1112,7 +1127,7 @@
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location line="+42"/>
+        <location line="+44"/>
         <source>0.5 x height</source>
         <translation type="unfinished"></translation>
     </message>
@@ -1132,12 +1147,12 @@
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location line="-39"/>
+        <location line="-41"/>
         <source>0.6 x tuck length</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location line="+40"/>
+        <location line="+42"/>
         <source>Tuck ears</source>
         <translation type="unfinished"></translation>
     </message>
@@ -1177,12 +1192,12 @@
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location line="-45"/>
+        <location line="-47"/>
         <source>Inner end panels lock into slots in the base</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location line="+46"/>
+        <location line="+48"/>
         <source>min(0.3 B, 40)</source>
         <translation type="unfinished"></translation>
     </message>
@@ -1307,12 +1322,7 @@
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location line="+1"/>
-        <source>0.45 x notch width</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location line="+1"/>
+        <location line="+2"/>
         <source>Notch lead-in width</source>
         <translation type="unfinished"></translation>
     </message>
@@ -1322,12 +1332,7 @@
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location line="+1"/>
-        <source>1.05 x notch width</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location line="+1"/>
+        <location line="+2"/>
         <source>Notch lead-in depth</source>
         <translation type="unfinished"></translation>
     </message>
@@ -1337,7 +1342,7 @@
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location line="+1"/>
+        <location line="+2"/>
         <source>Crash L flap taper</source>
         <translation type="unfinished"></translation>
     </message>
@@ -1347,12 +1352,12 @@
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location line="+1"/>
+        <location line="+19"/>
         <source>0</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location line="+1"/>
+        <location line="-17"/>
         <source>Sleeve</source>
         <translation type="unfinished"></translation>
     </message>
@@ -1392,7 +1397,7 @@
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location line="+9"/>
+        <location line="+10"/>
         <source>Straight tuck end carton</source>
         <translation type="unfinished"></translation>
     </message>
@@ -1407,12 +1412,12 @@
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location line="-24"/>
+        <location line="-25"/>
         <source>B</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location line="+25"/>
+        <location line="+26"/>
         <source>ECMA B: the other base dimension</source>
         <translation type="unfinished"></translation>
     </message>
@@ -1427,17 +1432,17 @@
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location line="-23"/>
+        <location line="-24"/>
         <source>Dimensions are</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location line="+24"/>
+        <location line="+25"/>
         <source>crease: A, B, H crease centre to crease centre (the ECMA convention); inside: inner dimensions of the carton</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location line="-22"/>
+        <location line="-23"/>
         <source>crease</source>
         <translation type="unfinished"></translation>
     </message>
@@ -1472,7 +1477,7 @@
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location line="+17"/>
+        <location line="+18"/>
         <source>Added to H to get the panel size on the blank</source>
         <translation type="unfinished"></translation>
     </message>
@@ -1607,7 +1612,7 @@
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location line="-67"/>
+        <location line="-68"/>
         <source>Rigid box, body with lid and two end pieces</source>
         <translation type="unfinished"></translation>
     </message>
@@ -1617,12 +1622,42 @@
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location line="+1"/>
+        <location line="-172"/>
         <source>Width W (inside)</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
         <location line="+1"/>
+        <source>Inside width at the opening (FEFCO W; B in the 11th edition)</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location line="+151"/>
+        <source>Distance from each base end to the outer locking tabs&apos; centres</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>0.21 L with three tabs, 0.16 L with two</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>Locking tabs on the inner front panel: 2 or 3 (the third in the middle)</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>3 (12th edition), 2 (11th edition)</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location line="+15"/>
+        <source>2 (12th edition), 1 (11th edition)</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location line="+3"/>
         <source>Inside width, front wall to rear wall</source>
         <translation type="unfinished"></translation>
     </message>
@@ -1692,7 +1727,27 @@
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location line="+52"/>
+        <location line="+25"/>
+        <source>notch depth (12th edition), 0.45 x notch width (11th)</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location line="+3"/>
+        <source>notch width (12th edition), 1.05 x notch width (11th)</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location line="+3"/>
+        <source>0.57 x notch width (12th edition), 0.45 x (11th)</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location line="+3"/>
+        <source>0.09 x L flap depth (12th edition), 0 (11th)</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location line="+20"/>
         <source>min(15, B/2)</source>
         <translation type="unfinished"></translation>
     </message>

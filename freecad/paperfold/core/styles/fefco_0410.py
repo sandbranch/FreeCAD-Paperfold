@@ -1,5 +1,10 @@
 """FEFCO 0410: wrap-around blank.
 
+FEFCO Code 12th edition (2022), p. 48 (the default): end flaps on the
+front panel and none on the lid's front flap, lid and front flap end
+creases 2T outside the base's (see ``_wrap``). ``edition="2007"`` gives
+the 11th edition's layout described next.
+
 Confirmed in the FEFCO code (11th ed., 2007, p. 41, layout 0410,
 erection M/A): one piece, drawn from the inside; across the blank a
 front panel, base B, rear wall H, lid B and the lid's front flap, each
@@ -40,15 +45,18 @@ def generate(
     lid_flap_length: float | None = None,
     front_end_flap_length: float | None = None,
     flap_clearance: float | None = None,
+    lid_end_offset: float | None = None,
+    edition: str = "2022",
 ) -> FlatPattern:
     """Flat blank of a FEFCO 0410 from inside L x B x H (see ``_wrap``)."""
     return _wrap.build(
-        STYLE, NAME, "M/A", False, float(length), float(width), float(height),
+        STYLE, NAME, "0410", float(length), float(width), float(height),
         float(board_thickness), length_allowance=length_allowance,
         width_allowance=width_allowance, height_allowance=height_allowance,
         front_height=front_height, front_flap_length=front_flap_length,
         inner_flap_length=inner_flap_length, lid_flap_length=lid_flap_length,
-        front_end_flap_length=front_end_flap_length, flap_clearance=flap_clearance)
+        front_end_flap_length=front_end_flap_length, flap_clearance=flap_clearance,
+        lid_end_offset=lid_end_offset, edition=edition)
 
 
 SCHEMA = StyleSchema(
@@ -56,7 +64,7 @@ SCHEMA = StyleSchema(
     name=NAME,
     standard="FEFCO",
     length=Dimension("Length L (inside)", "Inside length, along the creases"),
-    width=Dimension("Width B (inside)", "Inside depth, front to rear"),
+    width=Dimension("Width W (inside)", "Inside depth, front to rear"),
     height=Dimension("Height H (inside)", "Inside height, base to lid"),
     params=_wrap.PARAMS,
 )

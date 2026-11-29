@@ -628,18 +628,18 @@ mountains.
 
 | Code | Name | Checked against | Fold check (defaults) |
 |---|---|---|---|
-| FEFCO 0200 | Half slotted container | FEFCO code 11th ed. p. 26 | inside exact (H to the open edge), no unexpected interference |
-| FEFCO 0201 | Regular slotted container | p. 26 and converter tables (below) | inside exact |
-| FEFCO 0203 | Full overlap container | p. 27 | inside exact for L >= 2B; shorter cases stack the inner flaps |
-| FEFCO 0301 | Telescope box, tray and lid with corner flaps | p. 33 | inside exact, lid walls and flaps T/2 off the body all round, no interference |
-| FEFCO 0320 | Full telescope half slotted box | p. 36 | lid lands over the body, inside exact |
-| FEFCO 0409 | Wrap-around blank with front panel end flaps | p. 41 | inside exact, front flap glued outside, no interference |
-| FEFCO 0410 | Wrap-around blank | p. 41 | inside exact, front flap glued outside, no interference |
-| FEFCO 0421 | Folder with double end walls and plain tuck-in lid | FEFCO code 12th ed. (2022) p. 51 | inside exact, two tabs through two slots per end, no interference |
-| FEFCO 0426 | Folder with double front wall, eared end walls, tuck-in lid | p. 44 | inside exact, front ears between the front panels, no interference at all |
-| FEFCO 0427 | Folder with double end walls (mailer) | p. 44 | inside exact, tuck ears inside the lid flaps, no interference at all |
-| FEFCO 0601 | Rigid box, body with lid and two end pieces | 12th ed. p. 82 | inside exact, end pieces inside the flaps, ledges under the lid, no interference |
-| FEFCO 0711 | Crash-lock bottom case | p. 61 | inside exact; the L flaps' interlock is an expected overlap |
+| FEFCO 0200 | Half slotted container | FEFCO code 12th ed. (2022) p. 18; 11th ed. (2007) p. 26 | inside exact (H to the open edge), no unexpected interference |
+| FEFCO 0201 | Regular slotted container | 12th p. 18; 11th p. 26; converter tables (below) | inside exact |
+| FEFCO 0203 | Full overlap container | 12th p. 19; 11th p. 27 | inside exact for L >= 2W; shorter cases stack the inner flaps |
+| FEFCO 0301 | Telescope box, tray and lid with corner flaps | 12th p. 32; 11th p. 33 | inside exact, lid walls and flaps T/2 off the body all round, no interference |
+| FEFCO 0320 | Full telescope half slotted box | 12th p. 36; 11th p. 36 | lid lands over the body, inside exact |
+| FEFCO 0409 | Wrap-around blank with front panel end flaps | 12th p. 47 (default); 11th p. 41 | inside exact, front flap glued outside, no interference |
+| FEFCO 0410 | Wrap-around blank | 12th p. 48 (default); 11th p. 41 | inside exact, front flap glued outside, no interference |
+| FEFCO 0421 | Folder with double end walls and plain tuck-in lid | 12th p. 51; 11th p. 43 (unclear) | inside exact, two tabs through two slots per end, no interference |
+| FEFCO 0426 | Folder with double front wall, eared end walls, tuck-in lid | 12th p. 53 (default, three tabs); 11th p. 44 (two) | inside exact, front ears between the front panels, no interference at all |
+| FEFCO 0427 | Folder with double end walls (mailer) | 12th p. 53 (default, two tabs per end); 11th p. 44 (one) | inside exact, tuck ears inside the lid flaps, no interference at all |
+| FEFCO 0601 | Rigid box, body with lid and two end pieces | 12th p. 82; 11th p. 57 | inside exact, end pieces inside the flaps, ledges under the lid, no interference |
+| FEFCO 0711 | Crash-lock bottom case | 12th p. 92 (default cut details); 11th p. 61 | inside exact; the L flaps' interlock is an expected overlap |
 | ECMA A01.01.00.00 | Sleeve | ECMA code p. 19, closures pp. 17 to 18 | inside exact, open both ends (inside length = H) |
 | ECMA A20.20.01.01 | Straight tuck end | ECMA code p. 24, coding p. 17 | both tucks land in panel 3 |
 | ECMA A20.20.03.01 | Reverse tuck end | ECMA code pp. 6 to 8, 17, 25 | tucks land in panels 3 and 1 |
@@ -647,15 +647,52 @@ mountains.
 | ECMA A60.20.00.03 | Crash-lock bottom carton, tuck top | ECMA code p. 29, coding p. 17 | tuck lands in panel 1; interlock expected |
 | ECMA B40.20.00.00 | Glued four-corner tray | ECMA code p. 41, coding pp. 34 to 35 | corner flaps glued inside the end walls, no interference |
 
-The FEFCO code PDF is FEFCO's own: "International Fibreboard Case Code",
-11th edition (2007), fefco.org/sites/default/files/documents/FEFCO_Codes_of_Designs.pdf
-(a copy is kept in `.refs/fefco/`, gitignored). FEFCO's drawings are
+Two editions of the FEFCO code were read, both FEFCO's own PDFs: the
+"International Fibreboard Case Code", 11th edition (2007),
+fefco.org/sites/default/files/documents/FEFCO_Codes_of_Designs.pdf, and
+the "FEFCO Code, Design style library for corrugated board products",
+12th edition (2022, 145 pages, vector drawings), found on a converter's
+site as kindermann-wellpappen.de/downloads/2022-04-21_FEFCO%20Code_WEB_unprotected.pdf
+(local copies in `.refs/`, gitignored; neither is in the repository). The
+12th edition is the default wherever the two differ; see "FEFCO Code
+editions" below. FEFCO's drawings are
 generic: they give the topology (which panel carries what, the labels L,
 B, H, 1/2 B) and the line types, not proportions, so every other number is
 first-principles geometry or an unconfirmed parameter, as listed below
 and in each style module's docstring. Fold previews at 0, 50 and 100 %:
 `renders/styles/fold_<code>_<pct>.png` (from
 `tests/freecad_gui_styles.py`; README images in `docs/images`).
+
+### FEFCO Code editions
+
+Every style page of the 12th edition (2022) was compared with the 11th
+(2007) at 110 to 330 dpi. Common to all: the width is now called **W**
+(the 11th edition said B; the FEFCO field labels here now read "Width
+W"), drawings are vector, creases drawn red, and the line type symbols
+(p. 4) add tape and tear-away lines, which no style here uses. Joints may
+sit left or right of any panel (p. 5), so a mirrored layout is the same
+style. Per style:
+
+| Style | 12th vs 11th edition | What changed here |
+|---|---|---|
+| 0200, 0201, 0203 | same layout and flap sizes (1/2 W; 0203 W), tab at the left of the first L panel in both | nothing |
+| 0301 | same: body flaps on the end walls, lid flaps on the long walls | nothing |
+| 0320 | panel order L, W, L, W with the tab at the left (11th: W, L, W, L, tab right); same box | nothing (a mirror of the drawing) |
+| 0409 | erection M/A (was M); lid and its front flap drawn longer than the base, their end creases outside the base's | `edition` (default "2022"): erection M/A, `lid_end_offset` 2T (end flaps then hinge right over their place outside the end walls) |
+| 0410 | end flaps on the front panel, none on the lid's front flap ("v"), lid longer as for 0409; the 11th edition's drawing, as read before, had them the other way round | `edition` "2022": front panel end flaps, plain front flap, lid offset 2T; "2007" keeps the old blank |
+| 0421 | the 11th edition's end walls were unreadable, the 12th settles them | built from the 12th edition (no change) |
+| 0426 | three lock tabs and slots (11th: two) | `lock_tab_count` (auto 3 for "2022", 2 for "2007"), tabs at 0.21, 0.5, 0.79 L |
+| 0427 | two locking tabs and slots per end (11th: one); 0427.1 (two-piece variant) is new | `lock_tab_count` auto 2 for "2022", 1 for "2007" |
+| 0601 | the 12th edition settles the end pieces | built from the 12th edition (no change) |
+| 0711 | drawn mirrored (L, W, L, W, tab on the first L); notch chamfer the full notch depth, shallower lead-in, L flap outer side tapered | `edition` "2022": cut-detail profile `fefco2022`; panel order kept |
+| 0215, 0216 | 12th pp. 22 to 23: clean vector drawings of the snap-lock bottom | not built yet |
+
+Old behaviour stays reachable: `edition="2007"` gives exactly the blanks
+the earlier versions made (checked edge for edge against the previous
+commit for 0409, 0410, 0426, 0427, 0711), and the single parameters
+(`lock_tab_count`, `lid_end_offset`, the crash details) can be set on
+their own. Documents saved before carry no Edition property, so they take
+the 2022 defaults on their next recompute.
 
 **0200**: 0201 without top flaps; flaps 1/2 B on one end (`open_end`).
 Height allowance T (one closure stacks, the other end is a plain edge).
@@ -687,7 +724,8 @@ defaults to H; the lid's top rests on the body's walls. Unconfirmed:
 `lid_clearance` (T), flap reach (as drawn: the wall height, at most half
 the wall the flap lies on less T).
 
-**0409 / 0410** (wrap-around, shared `styles/_wrap.py`): front panel,
+**0409 / 0410** (wrap-around, shared `styles/_wrap.py`; the 12th
+edition's changes are in the editions table above): front panel,
 base, rear wall, lid and the lid's front flap across, end flaps on each
 along L (0409 also on the front panel). The base's end flaps are the end
 walls; the 3D sketches show the rear wall's end flaps folded in before the

@@ -59,9 +59,17 @@ def test_end_walls_carry_the_ears(folder):
 def test_counts_and_creases(folder):
     creases = folder.edges_of(LineType.CREASE)
     assert all(e.fold.value == "valley" and e.angle == 90 for e in creases)
-    assert folder.counts() == {"cut": 58, "crease": 16, "perforation": 0}
+    assert folder.counts() == {"cut": 66, "crease": 17, "perforation": 0}
     loops = folder.cut_loops()
-    assert len(loops) == 3  # outline and the two slots
+    assert len(loops) == 4  # outline and three slots (12th edition, p. 53)
+    old = get_style("0426")(L, B, H, T, edition="2007")  # two slots (11th, p. 44)
+    assert old.counts() == {"cut": 58, "crease": 16, "perforation": 0}
+    assert len(old.cut_loops()) == 3 and check(old)["ok"]
+    assert old.metadata["params"]["lock_tab_offset"] == approx(0.16 * Lp)
+    same = get_style("0426")(L, B, H, T, lock_tab_count=2, lock_tab_offset=0.16 * Lp)
+    assert same.to_dict()["edges"] == old.to_dict()["edges"]
+    mids = sorted((lp[0][1] + lp[2][1]) / 2 for lp in loops if len(lp) == 5)
+    assert mids == approx([0.21 * Lp, Lp / 2, 0.79 * Lp])
     arcs = [e for e in folder.edges if e.is_arc]
     assert len(arcs) == 6  # two per lid side flap, two on the tuck
 
@@ -148,7 +156,7 @@ def test_rejects_bad_input():
 
 
 def test_blank_area_takes_the_slots_off(folder):
-    slots = 2 * (min(0.12 * Lp, 40) + T) * 3 * T
+    slots = 3 * (min(0.12 * Lp, 40) + T) * 3 * T
     assert folder.blank_area() == approx(abs(folder.outline_area()) - slots)
     assert sum(p.area for p in folder.panels) == approx(folder.blank_area(), rel=1e-3)
 
