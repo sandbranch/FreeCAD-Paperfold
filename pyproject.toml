@@ -1,8 +1,24 @@
+[build-system]
+requires = ["setuptools>=61"]
+build-backend = "setuptools.build_meta"
+
 [project]
 name = "freecad.paperfold"
 version = "0.1.0.dev0"
 description = "Parametric FEFCO/ECMA packaging dielines for FreeCAD"
+readme = "README.md"
+license = {text = "LGPL-2.1-or-later"}
 requires-python = ">=3.10"
+
+[project.scripts]
+paperfold = "freecad.paperfold.cli:main"
+
+[tool.setuptools.packages.find]
+include = ["freecad.paperfold*"]
+namespaces = true
+
+[tool.setuptools.package-data]
+"freecad.paperfold" = ["resources/icons/*.svg"]
 
 [tool.pytest.ini_options]
 pythonpath = ["."]

@@ -7,3 +7,5 @@ __pycache__/
 renders/
 .venv*/
 squashfs-root
+build/
+*.egg-info/

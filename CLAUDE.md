@@ -594,3 +594,14 @@ comparatively mechanical once the math is right.
   positions and sum to the blank, xref offsets, escaping, ASCII);
   PAPERFOLD-STYLES-OK writes spec PDF/SVG headless; PAPERFOLD-TASKPANEL-OK
   drives the command. Sheets of 0426 and ECMA RTE rendered and looked at.
+- 2026-11-29: `paperfold` CLI (`freecad/paperfold/cli.py`, argparse, pure
+  Python): styles, schema, info, export (.dxf/.svg/.cf2, --face,
+  --layers), spec (.pdf/.svg, title block fields), check (exit 1 on
+  PROBLEMS), layout (--sheet WxH, --gutter, --margin, --common-line,
+  --no-pairs, -o); `-p name=value` typed by the schema; `--json`; errors
+  exit 2 with "paperfold: ...". pyproject: build-system setuptools,
+  `[project.scripts] paperfold = "freecad.paperfold.cli:main"`, namespace
+  package find (`freecad.paperfold*`), icons as package data. Verified:
+  non-editable `uv pip install` into a fresh 3.11 venv, `paperfold`
+  runs, `freecad/` has no `__init__.py`, icons present. Tests
+  `test_cli.py` (16, incl. the 0320 negative control for exit 1).

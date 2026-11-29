@@ -109,6 +109,7 @@ freecad/                       namespace package (no __init__.py)
       spec.py                  write_spec_sheet(obj, path)
     gui/                       workbench commands, task panel, view providers
     init_gui.py                registers the workbench (FreeCAD imports it)
+    cli.py                     the paperfold command line tool
     resources/icons/           SVG icons
 macros/PaperFold_MakeBox.FCMacro   bare macro, values at the top
 package.xml                    Addon Manager manifest
@@ -126,6 +127,32 @@ rsc.counts()        # {'cut': 34, 'crease': 12, 'perforation': 0}
 rsc.blank_size      # (1045.0, 362.0)
 rsc.to_dict()       # plain data for other tools
 ```
+
+### Command line: `paperfold`
+
+`pip install .` (or `pip install -e .`) from the checkout installs the
+`paperfold` command (entry point `freecad.paperfold.cli:main`; pure
+Python, no FreeCAD, no dependencies). From a checkout without installing:
+`python3 -m freecad.paperfold.cli`.
+
+```
+paperfold styles                                   # list the styles
+paperfold schema 0427                              # parameters, defaults, * = unconfirmed
+paperfold info 0427 300 200 100 3 -p lock_tabs=no  # blank size, counts, every value used
+paperfold export 0201 300 200 150 4 -o rsc.dxf     # dieline: .dxf .svg .cf2 [--face] [--layers simple]
+paperfold spec 0426 300 200 100 3 -o spec.pdf --board "C flute" --customer "Example AB"
+paperfold check 0320 300 200 150 4                 # fold check; exit status 1 on PROBLEMS
+paperfold layout 0427 200 150 60 3 --sheet 1600x1200 --common-line -o sheet.dxf
+```
+
+Dimensions are L B H T in mm, read as the style reads them (FEFCO inside
+L x B x H; ECMA A x B x H crease to crease unless `-p dimensions=inside`).
+Any style parameter goes in as `-p name=value` (repeatable, `-` or `_` in
+names). `--json` gives machine readable output for styles, schema, info,
+check and layout. Errors (unknown style or parameter, a value out of
+range, a blank that does not fit the sheet) print `paperfold: ...` and
+exit with status 2. Verified installed into a fresh Python 3.11 venv with
+uv (non-editable): the script runs and the icons are packaged.
 
 Preview a blank:
 
