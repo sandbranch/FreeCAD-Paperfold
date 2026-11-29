@@ -824,3 +824,14 @@ comparatively mechanical once the math is right.
   variable `cut` shadowed the builder's `cut()` helper. Tests in
   `test_fefco_0421.py` (tangency, angle, inset, fold check over 3 sizes).
   PAPERFOLD-STYLES-OK, -GUISTYLES-OK, blank looked at against the drawing.
+- 2026-11-29: style browser (piece 5). `gui/style_browser.py`:
+  `StyleBrowser` (QListWidget, icon mode, two rows, scrolls) with one
+  thumbnail per style drawn at run time with QPainter from the real
+  generator at a sample size per standard (cut dark, creases red,
+  perforation green; no QtSvg needed), cached per session. In the box
+  task panel under the style combo, a "Style browser" toggle (open for a
+  new box, built lazily); clicking a thumbnail sets the combo, the combo
+  moves the selection. Panel min width stays 390 (379 in Swedish).
+  Taskpanel GUI test exercises it (20 items, click 0427, combo back to
+  0201, collapse), PAPERFOLD-TASKPANEL-OK and -I18N-OK;
+  `docs/images/style_browser.png`. 3 Swedish texts (949 total).

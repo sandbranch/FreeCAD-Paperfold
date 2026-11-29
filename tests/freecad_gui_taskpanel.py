@@ -91,6 +91,27 @@ try:
     assert [panel.dim_labels[i].text() for i in range(3)][0].startswith("Length L")
     shot("new_0201")
 
+    # 1b. style browser: open for a new box, one thumbnail per style;
+    # clicking one switches the style, and the combo moves the selection
+    from freecad.paperfold.core import STYLES
+
+    br = panel.browser
+    assert br is not None and br.isVisible() and br.count() == len(STYLES), br
+    assert not br.item(0).icon().isNull()
+    say("browser items", br.count(), "panel min width", panel.form.minimumSizeHint().width())
+    assert panel.form.minimumSizeHint().width() <= 420
+    i427 = next(i for i in range(br.count()) if br.item(i).text() == "FEFCO 0427")
+    br.itemClicked.emit(br.item(i427))
+    pump(0.6)
+    assert box.Style == "FEFCO 0427", box.Style
+    shot("browser_0427")
+    panel.form.grab().save(os.path.join(out, "panel_browser_form.png"))
+    panel.style.setCurrentIndex(panel.style.findData("FEFCO 0201"))
+    pump(0.6)
+    assert box.Style == "FEFCO 0201" and br.currentItem().text() == "FEFCO 0201"
+    panel.browse_toggle.setChecked(False)
+    assert not br.isVisible()
+
     # 2. live preview: typing a height updates the Box after the delay
     len0 = cut.Shape.Length
     panel.height.setValue(180)

@@ -2239,7 +2239,17 @@
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location line="+3"/>
+        <location line="+6"/>
+        <source>Style browser</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>Pick a style from a thumbnail of its blank</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location line="+12"/>
         <source>Dimensions</source>
         <translation type="unfinished"></translation>
     </message>
@@ -2249,7 +2259,7 @@
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location line="+63"/>
+        <location line="+82"/>
         <source>(default not backed by a published source; see README)</source>
         <translation type="unfinished"></translation>
     </message>
@@ -2264,7 +2274,7 @@
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location line="+101"/>
+        <location line="+103"/>
         <source>Not applied: {error}</source>
         <translation type="unfinished"></translation>
     </message>
@@ -2301,6 +2311,12 @@
     <message>
         <location filename="../../gui/_schema_strings.py" line="-386"/>
         <source>Derive {label} automatically: {rule}</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../../gui/style_browser.py" line="+114"/>
+        <source>Click a blank to use that style</source>
+        <extracomment>sample inside dimensions (L, W, H, T) tried in turn per standard: FEFCO corrugated sizes, ECMA folding carton sizes (a tray needs a low one)</extracomment>
         <translation type="unfinished"></translation>
     </message>
 </context>

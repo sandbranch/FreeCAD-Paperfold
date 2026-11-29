@@ -42,15 +42,21 @@ FEFCO 0320 telescope box, body and lid folded, then the lid placed:
    appear: New box, Edit box, Fold preview, Sheet layout, Export dieline,
    Specification sheet.
 2. **Make a box.** *New box* opens the task panel with a FEFCO 0201.
-   Choose the style from the dropdown, then enter the dimensions the way
+   Choose the style from the dropdown or from the *Style browser* (open
+   for a new box: a thumbnail of every style's blank, drawn from the
+   generators themselves; click one), then enter the dimensions the way
    that standard gives them: FEFCO styles take the *inside* length,
-   breadth and height (L x B x H) and the board caliper T; ECMA styles
+   width and height (L x W x H; the 11th edition called the width B)
+   and the board caliper T; ECMA styles
    take A x B x H *crease centre to crease centre* (switch "Dimensions
    are" to inside if you measure the product). The blank redraws as you
    type. The Advanced section holds every other parameter; an "auto" box
    means the value is derived (its field shows the value used) and a `*`
    marks a default no published source backs, so check it with your
    converter. OK keeps the box; double click it later to edit.
+
+   ![Style browser in the task panel](docs/images/style_browser.png)
+
 3. **Check it folds.** Select the box and run *Fold preview*: drag the
    slider from flat to closed. At 100 % the panel shows the structural
    check: inside dimensions, glue joint gaps and overlaps, flap gaps,
@@ -101,6 +107,8 @@ freecad/                       namespace package (no __init__.py)
       styles/ecma_b40_20_00_00.py   glued four-corner tray
       styles/fefco_0711.py, ecma_a60_20_00_03.py, _crashlock.py   crash-lock bottoms
       styles/fefco_0409.py, fefco_0410.py, _wrap.py   wrap-around blanks
+      styles/fefco_0215.py, fefco_0216.py, _snaplock.py   snap-lock bottoms
+      messages.py              translatable messages (Msg: English text + template)
       params.py                declared parameter schema (labels, tooltips, defaults)
       export.py                production DXF (R12), SVG and CFF2 export
       fold.py                  fold kinematics and the structural check
@@ -115,7 +123,8 @@ freecad/                       namespace package (no __init__.py)
       preview.py               3D fold preview: make_fold_preview(box)
       layout.py                sheet layout Part: make_sheet_layout(box, w, h)
       spec.py                  write_spec_sheet(obj, path)
-    gui/                       workbench commands, task panel, view providers
+    gui/                       workbench commands, task panel, view providers,
+                               style browser (thumbnails), i18n helpers
     init_gui.py                registers the workbench (FreeCAD imports it)
     cli.py                     the paperfold command line tool
     resources/icons/           SVG icons
@@ -125,7 +134,8 @@ package.xml                    Addon Manager manifest
 docs/images/                   README screenshots
 tests/                         pytest (no FreeCAD needed), plus FreeCAD scripts
 tools/                         generators for checked-in data (Helvetica widths,
-                               schema texts) and the translation update script
+                               schema and core message texts), the translation
+                               update script and .ts fill helpers
 ```
 
 ## Use

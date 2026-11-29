@@ -94,6 +94,22 @@ class BoxTaskPanel:
         top.addRow(translate("PaperFold", "Style"), self.style)
         lay.addLayout(top)
 
+        # thumbnails of every style, built when first shown
+        self.browser = None
+        self.browse_toggle = QtWidgets.QToolButton()
+        self.browse_toggle.setText(translate("PaperFold", "Style browser"))
+        self.browse_toggle.setToolTip(translate("PaperFold",
+                                                "Pick a style from a thumbnail of its blank"))
+        self.browse_toggle.setCheckable(True)
+        self.browse_toggle.setToolButtonStyle(QtCore.Qt.ToolButtonTextBesideIcon)
+        self.browse_toggle.setArrowType(QtCore.Qt.RightArrow)
+        self.browse_toggle.setStyleSheet("QToolButton { border: none; font-weight: bold; }")
+        self.browse_toggle.toggled.connect(self._toggle_browser)
+        lay.addWidget(self.browse_toggle)
+        self.browser_box = QtWidgets.QVBoxLayout()
+        self.browser_box.setContentsMargins(0, 0, 0, 0)
+        lay.addLayout(self.browser_box)
+
         self.dims_box = QtWidgets.QGroupBox(translate("PaperFold", "Dimensions"))
         self.dims = QtWidgets.QFormLayout(self.dims_box)
         self.length, self.width, self.height = LengthField(), LengthField(), LengthField()
@@ -136,6 +152,8 @@ class BoxTaskPanel:
         for f in (self.length, self.width, self.height, self.thickness):
             f.valueChanged.connect(self.changed)
         self._update_status_from_box()
+        if new:  # choosing the style is the first step of a new box
+            self.browse_toggle.setChecked(True)
 
     # building -----------------------------------------------------------------
 
@@ -143,6 +161,23 @@ class BoxTaskPanel:
         b = self.box
         names = list(MAIN_PROPS) + option_properties(b)
         return {n: getattr(b, n) for n in names}
+
+    def _toggle_browser(self, on: bool) -> None:
+        if on and self.browser is None:
+            from .style_browser import StyleBrowser
+
+            self.browser = StyleBrowser()
+            self.browser.picked.connect(self._browser_picked)
+            self.browser_box.addWidget(self.browser)
+            self.browser.select(self.code())
+        if self.browser is not None:
+            self.browser.setVisible(on)
+        self.browse_toggle.setArrowType(QtCore.Qt.DownArrow if on else QtCore.Qt.RightArrow)
+
+    def _browser_picked(self, code: str) -> None:
+        i = self.style.findData(code)
+        if i >= 0 and i != self.style.currentIndex():
+            self.style.setCurrentIndex(i)  # runs _style_changed
 
     def _toggle_advanced(self, on: bool) -> None:
         self.adv.setVisible(on)
@@ -262,6 +297,8 @@ class BoxTaskPanel:
         if self._loading:
             return
         code = self.code()
+        if self.browser is not None:
+            self.browser.select(code)
         self._loading = True
         self._build_params(code)
         schema = get_schema(code)
