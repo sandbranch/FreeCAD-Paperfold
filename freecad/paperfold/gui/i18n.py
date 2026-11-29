@@ -70,6 +70,21 @@ def decimal_point() -> str:
     return "." if d in ("", "PAPERFOLD_DECIMAL_POINT") else d
 
 
+def gui_lang():
+    """FreeCAD's current language as a ``core.messages.Lang``, for text
+    the core writes into files (specification sheet, export notes), so
+    they match the workbench's language."""
+    from ..core.messages import Lang
+
+    code = "en"
+    try:
+        import FreeCADGui as Gui
+        code = Gui.getLocale() if hasattr(Gui, "getLocale") else "en"
+    except ImportError:
+        pass
+    return Lang(translate, decimal_point(), code=str(code))
+
+
 def tr_core(m, schema=None) -> str:
     """A core message (``core.messages.Msg``, or a plain English string)
     in the user's language. With a style ``schema``, a parameter

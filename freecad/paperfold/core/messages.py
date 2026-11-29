@@ -117,4 +117,45 @@ def render(m: Any, translate: Callable[[str], str], decimal_point: str = ".",
         return m.template.format(**args)
 
 
-__all__ = ["CONTEXT", "Msg", "msg", "word", "error", "out_of_range", "from_data", "render"]
+class Lang:
+    """A language for text the core writes into files (specification
+    sheets, export file notes) and prints (the command line tool).
+
+    ``translate(context, text)`` looks a text up: context ``"PaperFoldCore"``
+    for message templates, ``"PaperFoldStyle"`` for style names and
+    parameter labels. The workbench builds one on Qt's translator
+    (``gui.i18n.gui_lang``), the command line tool on the shipped .ts files
+    (``core.catalog.load``, no Qt). The default is English."""
+
+    def __init__(self, translate: Callable[[str, str], str] | None = None,
+                 decimal_point: str | None = None, code: str = "en"):
+        self.code = code
+        self._translate = translate
+        if decimal_point is None:
+            d = self.lookup(CONTEXT, "PAPERFOLD_DECIMAL_POINT")
+            decimal_point = "." if d in ("", "PAPERFOLD_DECIMAL_POINT") else d
+        self.decimal_point = decimal_point
+
+    def lookup(self, context: str, text: str) -> str:
+        if self._translate is None or not text:
+            return text
+        return self._translate(context, text) or text
+
+    def __call__(self, m: Any) -> str:
+        """A message (or exact English template) in this language."""
+        return render(m, lambda t: self.lookup(CONTEXT, t), self.decimal_point)
+
+    def style(self, text: str) -> str:
+        """A style schema text (style name, parameter label)."""
+        return self.lookup("PaperFoldStyle", text)
+
+    def num(self, s: str) -> str:
+        """A preformatted number with this language's decimal point."""
+        return s.replace(".", self.decimal_point) if self.decimal_point != "." else s
+
+
+ENGLISH = Lang()
+
+
+__all__ = ["CONTEXT", "Msg", "msg", "word", "error", "out_of_range", "from_data", "render",
+           "Lang", "ENGLISH"]

@@ -8,7 +8,7 @@ import FreeCAD as App
 import FreeCADGui as Gui
 
 from ..resources import icon
-from .i18n import QT_TRANSLATE_NOOP, translate
+from .i18n import QT_TRANSLATE_NOOP, gui_lang, translate
 
 # the task panel most recently opened by a command (lets tests drive it)
 last_panel = None
@@ -123,7 +123,7 @@ class ExportDieline:
         if not os.path.splitext(path)[1]:
             low = flt.lower()
             path += ".svg" if "svg" in low else ".cf2" if "cf2" in low else ".dxf"
-        export(pattern, path)
+        export(pattern, path, lang=gui_lang())
         App.Console.PrintMessage(f"PaperFold: exported {obj.Label} to {path}\n")
 
 
@@ -166,7 +166,7 @@ class SpecSheet:
             return
         if not os.path.splitext(path)[1]:
             path += ".svg" if "svg" in flt.lower() else ".pdf"
-        write_spec_sheet(obj, path)
+        write_spec_sheet(obj, path, lang=gui_lang())
         App.Console.PrintMessage(f"PaperFold: specification sheet of {obj.Label} "
                                  f"saved to {path}\n")
 

@@ -865,3 +865,22 @@ comparatively mechanical once the math is right.
   disabled both fail. Only allowed difference: the pre-56005ad outside 0201
   joint crease was a mountain (bug), now valley, same lines. 683 pytest
   (3.14 and 3.11), feature and styles checks OK.
+- 2026-11-29: spec sheet and export notes translated (piece 2).
+  `core.messages.Lang` (lookup(context, text), decimal_point, `num()`,
+  `style()`; `ENGLISH`); `core/catalog.py` `load("sv")` reads the shipped
+  `PaperFold_<locale>.ts` with ElementTree (no Qt, unfinished skipped),
+  pyproject now ships the .ts. `spec.layout(lang=)`: every label, note,
+  title block row, legend and the style name, decimal comma in all numbers
+  incl. chain dimension labels; the unconfirmed note is one template now
+  (list on following lines). `export.to_dxf/to_svg/to_cff2(lang=)`: the
+  999 comment, `<desc>`, CFF2 ORDER notes; DXF/CFF2 ASCII folded
+  (`ascii_text`), layer names untouched, English output byte-identical to
+  before (tested). GUI: `i18n.gui_lang()` passed by the Spec sheet and
+  Export dieline commands. CLI `--lang` (global, also accepted after the
+  command via argparse.SUPPRESS) for spec, export, check, layout, errors.
+  Gotcha: lupdate treats any `.tr("literal", ...)` call as Qt's tr, so the
+  Lang method is `lookup`, not `tr`. 50 new Swedish texts (999 total):
+  valley/mountain as dalveck/bergveck, rule length "Stållängd", notes
+  "Anmärkningar". `tests/test_lang.py` (30), GUI i18n test drives both
+  commands in Swedish (PAPERFOLD-I18N-OK), taskpanel and styles checks OK.
+  713 pytest on 3.11 (710 + 1 skipped on 3.14).

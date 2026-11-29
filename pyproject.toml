@@ -18,7 +18,8 @@ include = ["freecad.paperfold*"]
 namespaces = true
 
 [tool.setuptools.package-data]
-"freecad.paperfold" = ["resources/icons/*.svg", "resources/translations/*.qm"]
+"freecad.paperfold" = ["resources/icons/*.svg", "resources/translations/*.qm",
+                       "resources/translations/*.ts"]
 
 [tool.pytest.ini_options]
 pythonpath = ["."]

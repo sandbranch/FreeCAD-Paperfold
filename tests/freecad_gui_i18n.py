@@ -194,6 +194,29 @@ try:
     assert "ämnen på" in lay.report.text() and "utnyttjande" in lay.report.text()
     lay.reject()
     pump(0.3)
+
+    # specification sheet and dieline export follow the GUI language
+    spec_svg = os.path.join(out, "i18n_spec_sv.svg")
+    QtWidgets.QFileDialog.getSaveFileName = staticmethod(
+        lambda *a, **k: (spec_svg, "SVG, mm (*.svg)"))
+    Gui.Selection.clearSelection()
+    Gui.Selection.addSelection(box)
+    Gui.runCommand("PaperFold_SpecSheet")
+    pump(0.3)
+    with open(spec_svg, encoding="utf-8") as f:
+        sheet = f.read()
+    for want in ("Förpackningsspecifikation", "Anmärkningar", "Stållängd",
+                 "Ritad sedd från lådans insida.", "Amerikanerlåda"):
+        assert want in sheet, want
+    assert "Packaging specification" not in sheet
+    dieline = os.path.join(out, "i18n_export_sv.svg")
+    QtWidgets.QFileDialog.getSaveFileName = staticmethod(
+        lambda *a, **k: (dieline, "SVG, layered, mm (*.svg)"))
+    Gui.runCommand("PaperFold_ExportDieline")
+    pump(0.3)
+    with open(dieline, encoding="utf-8") as f:
+        assert "PaperFold stansritning:" in f.read()
+    say("spec sheet and export in Swedish:", spec_svg, dieline)
     say("PAPERFOLD-I18N-OK")
 except Exception:  # noqa: BLE001
     say(traceback.format_exc())

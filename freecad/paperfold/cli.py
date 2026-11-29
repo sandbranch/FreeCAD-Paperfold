@@ -13,7 +13,10 @@ style's ``dimensions`` parameter says) in millimetres. Any style parameter
 goes in as ``-p name=value`` (repeatable), for example
 ``-p flute_direction=vertical -p lock_tabs=no``; ``paperfold schema`` lists
 them. ``--json`` gives machine readable output for schema, info, check and
-layout. Run it as ``python3 -m freecad.paperfold.cli`` from a checkout.
+layout. ``--lang sv`` writes the specification sheet, the notes in export
+files, the check report, the layout summary and error messages in Swedish
+(from the shipped translations; default English). Run it as
+``python3 -m freecad.paperfold.cli`` from a checkout.
 """
 
 from __future__ import annotations
@@ -151,7 +154,7 @@ def cmd_export(a) -> int:
         kw["face"] = a.face
     if a.layers:
         kw["layers"] = a.layers
-    print(export(_pattern(a), a.output, **kw))
+    print(export(_pattern(a), a.output, lang=a.language, **kw))
     return 0
 
 
@@ -160,7 +163,7 @@ def cmd_spec(a) -> int:
 
     kw = {k: getattr(a, k) for k in ("board", "customer", "job", "drawing_no", "drawn_by",
                                      "date", "title") if getattr(a, k)}
-    print(write(_pattern(a), a.output, sheet=a.sheet, scale=a.scale, **kw))
+    print(write(_pattern(a), a.output, sheet=a.sheet, scale=a.scale, lang=a.language, **kw))
     return 0
 
 
@@ -171,7 +174,7 @@ def cmd_check(a) -> int:
     if a.json:
         _print_json(rep)
     else:
-        print("\n".join(format_report(rep)))
+        print("\n".join(a.language(line) for line in format_report(rep)))
     return 0 if rep["ok"] else 1
 
 
@@ -192,14 +195,14 @@ def cmd_layout(a) -> int:
                head_to_tail=not a.no_pairs)
     if a.output:
         from .core.export import export
-        export(lay, a.output)
+        export(lay, a.output, lang=a.language)
     if a.json:
         d = dict(lay.metadata["layout"])
         if a.output:
             d["output"] = a.output
         _print_json(d)
     else:
-        print(summary(lay))
+        print(a.language(summary(lay)))
         if a.output:
             print(a.output)
     return 0
@@ -217,12 +220,20 @@ def _dims(p) -> None:
                    help="style parameter (repeatable); see 'paperfold schema STYLE'")
 
 
+def _lang(p) -> None:
+    # also accepted after the command; SUPPRESS keeps the global value
+    p.add_argument("--lang", default=argparse.SUPPRESS,
+                   help="en (default) or sv, as before the command")
+
+
 def parser() -> argparse.ArgumentParser:
     ap = argparse.ArgumentParser(
         prog="paperfold", description="FEFCO / ECMA packaging dielines, fold check, "
         "specification sheets and sheet layouts.",
         epilog="Example: paperfold export 0201 300 200 150 4 -o rsc.dxf")
     ap.add_argument("--version", action="version", version=f"paperfold {__version__}")
+    ap.add_argument("--lang", default="en", help="language of sheets, file notes and "
+                    "reports: en (default) or sv")
     sub = ap.add_subparsers(dest="command", required=True, metavar="COMMAND")
 
     p = sub.add_parser("styles", help="list the styles")
@@ -246,6 +257,7 @@ def parser() -> argparse.ArgumentParser:
     p.add_argument("--face", choices=("drawn", "inside", "outside"),
                    help="face to draw from (default: the standard's own)")
     p.add_argument("--layers", help="DXF/SVG layer preset (paperfold, simple)")
+    _lang(p)
     p.set_defaults(func=cmd_export)
 
     p = sub.add_parser("spec", help="write a dimensioned specification sheet (.pdf, .svg)")
@@ -256,12 +268,14 @@ def parser() -> argparse.ArgumentParser:
     p.add_argument("--scale", type=float, help="n of 1:n (default: largest that fits)")
     for opt in ("board", "customer", "job", "drawing-no", "drawn-by", "date", "title"):
         p.add_argument(f"--{opt}", default="")
+    _lang(p)
     p.set_defaults(func=cmd_spec)
 
     p = sub.add_parser("check", help="fold the blank and run the structural check "
                        "(exit status 1 on problems)")
     _dims(p)
     p.add_argument("--json", action="store_true")
+    _lang(p)
     p.set_defaults(func=cmd_check)
 
     p = sub.add_parser("layout", help="step and repeat on a sheet, with the yield")
@@ -276,13 +290,20 @@ def parser() -> argparse.ArgumentParser:
                    help="do not pair blanks head to tail")
     p.add_argument("-o", "--output", help="write the layout (.dxf, .svg, .cf2)")
     p.add_argument("--json", action="store_true")
+    _lang(p)
     p.set_defaults(func=cmd_layout)
     return ap
 
 
 def main(argv: list[str] | None = None) -> int:
+    from .core.catalog import load
+
     ap = parser()
     a = ap.parse_args(argv)
+    try:
+        a.language = load(a.lang)
+    except ValueError as e:
+        ap.exit(2, f"paperfold: {e.args[0]}\n")
     if getattr(a, "style", None):
         try:
             a.style = style_key(a.style)
@@ -292,7 +313,7 @@ def main(argv: list[str] | None = None) -> int:
         return a.func(a)
     except (ValueError, KeyError, TypeError) as e:
         msg = e.args[0] if e.args else str(e)
-        ap.exit(2, f"paperfold: {msg}\n")
+        ap.exit(2, f"paperfold: {a.language(msg) if isinstance(msg, str) else msg}\n")
 
 
 if __name__ == "__main__":

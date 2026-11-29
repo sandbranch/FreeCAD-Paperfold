@@ -4,7 +4,7 @@
 <context>
     <name>App::Property</name>
     <message>
-        <location filename="../../fc/feature.py" line="+249"/>
+        <location filename="../../fc/feature.py" line="+266"/>
         <source>FEFCO or ECMA style code</source>
         <translation>FEFCO- eller ECMA-kod för typen</translation>
     </message>
@@ -54,7 +54,7 @@
         <translation>Hela FlatPattern som JSON</translation>
     </message>
     <message>
-        <location line="+66"/>
+        <location line="+74"/>
         <source>The Box this sketch shows</source>
         <translation>Lådan som skissen visar</translation>
     </message>
@@ -2324,6 +2324,11 @@
     <name>PaperFoldCore</name>
     <message>
         <location filename="../../gui/_core_strings.py" line="+12"/>
+        <source>unknown language {code}; known: {known}</source>
+        <translation>okänt språk {code}; kända: {known}</translation>
+    </message>
+    <message>
+        <location line="+1"/>
         <source>origin must be &apos;blank&apos; or &apos;pattern&apos;</source>
         <translation>origin måste vara &apos;blank&apos; eller &apos;pattern&apos;</translation>
     </message>
@@ -2334,13 +2339,68 @@
     </message>
     <message>
         <location line="+1"/>
+        <source>{style}, drawn viewed from the outside of the box; valley and mountain are relative to that face; units mm</source>
+        <translation>{style}, ritad sedd från lådans utsida; dalveck och bergveck avser den sidan; enhet mm</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>{style}, drawn viewed from the inside of the box; valley and mountain are relative to that face; units mm</source>
+        <translation>{style}, ritad sedd från lådans insida; dalveck och bergveck avser den sidan; enhet mm</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>PaperFold dieline: {note}</source>
+        <translation>PaperFold stansritning: {note}</translation>
+    </message>
+    <message>
+        <location line="+1"/>
         <source>layer name {layer} for {kind} is not valid in DXF</source>
         <translation>lagernamnet {layer} för {kind} är inte giltigt i DXF</translation>
     </message>
     <message>
         <location line="+1"/>
+        <source>grain ({kind}) horizontal on this drawing</source>
+        <translation>fiberriktning ({kind}) vågrät på denna ritning</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>Grain : {kind} vertical, type 46 arrow</source>
+        <translation>Fiberriktning : {kind} lodrät, pil av typ 46</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>Grain : {kind} horizontal, type 46 arrow</source>
+        <translation>Fiberriktning : {kind} vågrät, pil av typ 46</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>grain ({kind}) vertical on this drawing</source>
+        <translation>fiberriktning ({kind}) lodrät på denna ritning</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>Style : {style}</source>
+        <translation>Typ : {style}</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>Creases : type 2, no fold direction in CFF2</source>
+        <translation>Biggar : typ 2, CFF2 saknar vikriktning</translation>
+    </message>
+    <message>
+        <location line="+1"/>
         <source>unsupported extension {ext}; use .dxf, .svg or .cf2</source>
         <translation>filändelsen {ext} stöds inte; använd .dxf, .svg eller .cf2</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>Drawn from : outside of the box</source>
+        <translation>Ritad från : lådans utsida</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>Drawn from : inside of the box</source>
+        <translation>Ritad från : lådans insida</translation>
     </message>
     <message>
         <location line="+1"/>
@@ -2509,6 +2569,91 @@
     </message>
     <message>
         <location line="+1"/>
+        <source>Cut</source>
+        <translation>Skär</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>Crease, valley (folds towards the drawn face)</source>
+        <translation>Bigg, dalveck (viks mot den ritade sidan)</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>Crease, mountain (folds away from the drawn face)</source>
+        <translation>Bigg, bergveck (viks bort från den ritade sidan)</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>Perforation</source>
+        <translation>Perforering</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>inside L x B x H {l} x {w} x {h} mm</source>
+        <translation>invändigt L x B x H {l} x {w} x {h} mm</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>A x B x H {a} x {b} x {h} mm (crease centre to crease centre)</source>
+        <translation>A x B x H {a} x {b} x {h} mm (biggmitt till biggmitt)</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>Flute direction (FD): horizontal on this drawing (arrow).</source>
+        <translation>Vågriktning (FD): vågrät på denna ritning (pil).</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>Grain (MD): horizontal on this drawing (arrow).</source>
+        <translation>Fiberriktning (MD): vågrät på denna ritning (pil).</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>caliper T {t} mm</source>
+        <translation>tjocklek T {t} mm</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>caliper not given</source>
+        <translation>tjocklek inte angiven</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>cut {cut} m, crease {crease} m, perf {perf} m</source>
+        <translation>skär {cut} m, bigg {crease} m, perf {perf} m</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>cut {cut} m, crease {crease} m</source>
+        <translation>skär {cut} m, bigg {crease} m</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>1:{n}   sheet {sheet}   {date}</source>
+        <translation>1:{n}   ark {sheet}   {date}</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>Flute direction (FD): not specified.</source>
+        <translation>Vågriktning (FD): inte angiven.</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>Grain (MD): not specified.</source>
+        <translation>Fiberriktning (MD): inte angiven.</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>Flute direction (FD): vertical on this drawing (arrow).</source>
+        <translation>Vågriktning (FD): lodrät på denna ritning (pil).</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>Grain (MD): vertical on this drawing (arrow).</source>
+        <translation>Fiberriktning (MD): lodrät på denna ritning (pil).</translation>
+    </message>
+    <message>
+        <location line="+1"/>
         <source>blank too large for A0 at 1:50</source>
         <translation>ämnet är för stort för A0 i 1:50</translation>
     </message>
@@ -2524,8 +2669,113 @@
     </message>
     <message>
         <location line="+1"/>
+        <source>Dimensions in mm between crease centres and blank edges.</source>
+        <translation>Mått i mm mellan biggmitter och ämnets kanter.</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>Packaging specification</source>
+        <translation>Förpackningsspecifikation</translation>
+    </message>
+    <message>
+        <location line="+1"/>
         <source>spec sheet path must end in .pdf or .svg</source>
         <translation>specifikationsbladets sökväg måste sluta på .pdf eller .svg</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>Drawn viewed from the outside of the box (printed side up).</source>
+        <translation>Ritad sedd från lådans utsida (tryckt sida upp).</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>Drawn viewed from the inside of the box.</source>
+        <translation>Ritad sedd från lådans insida.</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>Unconfirmed proportions (PaperFold defaults, check with the converter):</source>
+        <translation>Obekräftade proportioner (PaperFolds standardvärden, stäm av med förpackningstillverkaren):</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>page 1 of 2</source>
+        <translation>sida 1 av 2</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>drawn {name}</source>
+        <translation>ritad av {name}</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>Style</source>
+        <translation>Typ</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>Box</source>
+        <translation>Låda</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>Board</source>
+        <translation>Material</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>Blank</source>
+        <translation>Ämne</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>{w} x {h} mm, {area} m²</source>
+        <translation>{w} x {h} mm, {area} m²</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>Rule</source>
+        <translation>Stållängd</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>Customer</source>
+        <translation>Kund</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>Job / dwg</source>
+        <translation>Order / ritn.</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>Scale</source>
+        <translation>Skala</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>Lines</source>
+        <translation>Linjer</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>Grain / flute direction</source>
+        <translation>Fiber- / vågriktning</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>Notes</source>
+        <translation>Anmärkningar</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>Notes: see page 2.</source>
+        <translation>Anmärkningar: se sida 2.</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>page 2 of 2</source>
+        <translation>sida 2 av 2</translation>
     </message>
     <message>
         <location line="+1"/>

@@ -40,11 +40,12 @@ lifting), arcs as SVG arc commands, no fills unless ``fill_panels=True``.
 
 from __future__ import annotations
 
-from .messages import error
+from .messages import ENGLISH, Lang, error, msg
 
 import math
 import os
 import sys
+import unicodedata
 from dataclasses import replace
 from typing import Mapping
 
@@ -176,19 +177,44 @@ def grain_arrow(pattern: FlatPattern) -> list[tuple[tuple[float, float], tuple[f
     return [(a, b)] + heads
 
 
-def _grain_note(pattern: FlatPattern) -> str:
+def _grain_note(pattern: FlatPattern, tr: Lang = ENGLISH) -> str:
     g = pattern.metadata.get("grain")
     if not g:
         return ""
-    way = "vertical" if g["axis"] == "y" else "horizontal"
-    return f"; grain ({g.get('kind', 'MD')}) {way} on this drawing"
+    kind = g.get("kind", "MD")
+    if g["axis"] == "y":
+        return "; " + tr(msg("grain ({kind}) vertical on this drawing", kind=kind))
+    return "; " + tr(msg("grain ({kind}) horizontal on this drawing", kind=kind))
 
 
-def _face_note(pattern: FlatPattern) -> str:
+def _face_note(pattern: FlatPattern, tr: Lang = ENGLISH) -> str:
     face = pattern.metadata.get("viewed_from", "inside")
-    return (f"{pattern.style}, drawn viewed from the {face} of the box; "
-            f"valley and mountain are relative to that face; units mm"
-            + _grain_note(pattern))
+    if face == "outside":
+        m = msg("{style}, drawn viewed from the outside of the box; valley and mountain "
+                "are relative to that face; units mm", style=pattern.style)
+    else:
+        m = msg("{style}, drawn viewed from the inside of the box; valley and mountain "
+                "are relative to that face; units mm", style=pattern.style)
+    return tr(m) + _grain_note(pattern, tr)
+
+
+def _dieline_note(pattern: FlatPattern, tr: Lang = ENGLISH) -> str:
+    return tr(msg("PaperFold dieline: {note}", note=_face_note(pattern, tr)))
+
+
+def ascii_text(s: str) -> str:
+    """``s`` for an ASCII file (DXF R12, CFF2): accents dropped where
+    Unicode decomposes the letter (a ring and a umlaut become a, o umlaut
+    becomes o), anything else outside ASCII becomes "?"."""
+    out = []
+    for c in str(s):
+        if ord(c) < 128:
+            out.append(c)
+            continue
+        base = "".join(b for b in unicodedata.normalize("NFKD", c)
+                       if not unicodedata.combining(b))
+        out.append(base if base and base.isascii() else "?")
+    return "".join(out)
 
 
 def _offset(pattern: FlatPattern, origin: str) -> tuple[float, float]:
@@ -217,8 +243,10 @@ def _arc_angles(e: Edge) -> tuple[float, float]:
 
 
 def to_dxf(pattern: FlatPattern, layers: str | Mapping[str, str] | None = None,
-           face: str = "drawn", origin: str = "blank") -> str:
-    """ASCII DXF R12 of the pattern; see the module docstring."""
+           face: str = "drawn", origin: str = "blank", lang: Lang | None = None) -> str:
+    """ASCII DXF R12 of the pattern; see the module docstring. ``lang``
+    (``core.messages.Lang``) translates the 999 comment, reduced to ASCII
+    (:func:`ascii_text`); layer names stay as they are."""
     pattern = as_viewed_from(pattern, face)
     names = resolve_layers(layers)
     dx, dy = _offset(pattern, origin)
@@ -228,7 +256,7 @@ def to_dxf(pattern: FlatPattern, layers: str | Mapping[str, str] | None = None,
         out.append(f"{code:>3}")
         out.append(_num(value) if isinstance(value, float) else str(value))
 
-    g(999, "PaperFold dieline: " + _face_note(pattern))
+    g(999, ascii_text(_dieline_note(pattern, lang or ENGLISH)))
     x0, y0, x1, y1 = pattern.bbox
     g(0, "SECTION"); g(2, "HEADER")
     g(9, "$ACADVER"); g(1, "AC1009")
@@ -326,8 +354,9 @@ _FILLS = {PanelKind.PANEL: "#f4ead8", PanelKind.FLAP: "#ede0c8",
 
 def to_svg(pattern: FlatPattern, layers: str | Mapping[str, str] | None = None,
            face: str = "drawn", margin: float = 0.0, fill_panels: bool = False,
-           stroke_width: float = 0.25) -> str:
-    """Layered SVG of the pattern in true mm; see the module docstring."""
+           stroke_width: float = 0.25, lang: Lang | None = None) -> str:
+    """Layered SVG of the pattern in true mm; see the module docstring.
+    ``lang`` (``core.messages.Lang``) translates the ``<desc>`` note."""
     pattern = as_viewed_from(pattern, face)
     names = resolve_layers(layers)
     x0, y0, x1, y1 = pattern.bbox
@@ -355,7 +384,7 @@ def to_svg(pattern: FlatPattern, layers: str | Mapping[str, str] | None = None,
         'xmlns:inkscape="http://www.inkscape.org/namespaces/inkscape" '
         f'width="{_num(w)}mm" height="{_num(h)}mm" viewBox="0 0 {_num(w)} {_num(h)}">',
         f"<title>{_esc(pattern.style)}</title>",
-        f"<desc>PaperFold dieline: {_esc(_face_note(pattern))}</desc>",
+        f"<desc>{_esc(_dieline_note(pattern, lang or ENGLISH))}</desc>",
     ]
     if fill_panels:
         out.append('<g id="PANELS" inkscape:groupmode="layer" '
@@ -442,7 +471,7 @@ _CFF2_CHARS = set("ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz012345678
 
 def _cff2_text(s: str) -> str:
     """Text reduced to the characters the CFF2 spec allows."""
-    s = s.replace("/", "-").replace("(", "").replace(")", "")
+    s = ascii_text(s).replace("/", "-").replace("(", "").replace(")", "")
     return "".join(c if c in _CFF2_CHARS else "_" for c in s).strip()
 
 
@@ -454,8 +483,11 @@ def _cff2_name(s: str) -> str:
 def to_cff2(pattern: FlatPattern, face: str = "drawn", origin: str = "blank",
             line_types: Mapping[str, tuple[int, int]] | None = None,
             pointage: float | Mapping[str, float] = CFF2_POINTAGE,
-            name: str | None = None, subroutine: bool = False) -> str:
-    """CFF2 (Common File Format revision 2) text of the pattern.
+            name: str | None = None, subroutine: bool = False,
+            lang: Lang | None = None) -> str:
+    """CFF2 (Common File Format revision 2) text of the pattern. ``lang``
+    (``core.messages.Lang``) translates the ORDER block's notes (reduced to
+    the characters CFF2 allows).
 
     Layout, per the specification::
 
@@ -512,11 +544,13 @@ def to_cff2(pattern: FlatPattern, face: str = "drawn", origin: str = "blank",
     main = _cff2_name(name or pattern.style)[:32]
     face_now = pattern.metadata.get("viewed_from", "inside")
 
+    tr = lang or ENGLISH
     out = ["$BOF", "V2", "ORDER",
-           _cff2_text(f"Style : {pattern.style}"),
-           _cff2_text(f"Drawn from : {face_now} of the box"),
+           _cff2_text(tr(msg("Style : {style}", style=pattern.style))),
+           _cff2_text(tr(msg("Drawn from : outside of the box") if face_now == "outside"
+                         else msg("Drawn from : inside of the box"))),
            "Units : mm",
-           "Creases : type 2, no fold direction in CFF2",
+           _cff2_text(tr(msg("Creases : type 2, no fold direction in CFF2"))),
            "Generator : PaperFold",
            "END",
            f"MAIN,{main}", "UM",
@@ -542,10 +576,10 @@ def to_cff2(pattern: FlatPattern, face: str = "drawn", origin: str = "blank",
         (ax, ay), (bx, by) = grain_arrow(pattern)[0]
         body.append(f"L,{_num(points['cut'])},46,3,{_num(ax + dx)},{_num(ay + dy)},"
                     f"{_num(bx + dx)},{_num(by + dy)},0,0")
-        way = "vertical" if grain["axis"] == "y" else "horizontal"
-        out.insert(out.index("Generator : PaperFold"),
-                   _cff2_text(f"Grain : {grain.get('kind', 'MD')} {way}, "
-                              "type 46 arrow"))
+        kind = grain.get("kind", "MD")
+        note = (msg("Grain : {kind} vertical, type 46 arrow", kind=kind) if grain["axis"] == "y"
+                else msg("Grain : {kind} horizontal, type 46 arrow", kind=kind))
+        out.insert(out.index("Generator : PaperFold"), _cff2_text(tr(note)))
     sub = main[:8]
     if subroutine:
         out += [f"C,{sub},0,0,0,1,1", "END", f"SUB,{sub}", *body, "END"]

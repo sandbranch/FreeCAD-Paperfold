@@ -71,13 +71,13 @@ def test_title_block_and_legend(folder):
     for s in ("FEFCO 0426", "inside L x B x H 300 x 200 x 100 mm", "C flute, caliper T 3 mm",
               "816.5 x 503 mm", "Example AB", "J1 / D1", "1:5", "2026-11-29", "Cut",
               "Crease, valley", "Grain / flute direction",
-              "flute direction (FD): horizontal on this drawing", "FD",
+              "Flute direction (FD): horizontal on this drawing", "FD",
               "Drawn viewed from the inside"):
         assert s in joined, s
     assert "Crease, mountain" not in joined  # not used by this style
     ecma = "\n".join(texts(layout(get_style("A20.20.03.01")(60, 30, 120, 0.5))))
     assert "crease centre to crease centre" in ecma and "Crease, mountain" in ecma
-    assert "grain (MD): not specified" in ecma
+    assert "Grain (MD): not specified" in ecma
 
 
 def test_rule_lengths(folder):

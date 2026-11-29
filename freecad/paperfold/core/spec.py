@@ -37,7 +37,7 @@ Helvetica metrics (``_helvetica.py``).
 
 from __future__ import annotations
 
-from .messages import error
+from .messages import ENGLISH, Lang, error, msg
 
 import datetime as _dt
 import math
@@ -81,10 +81,10 @@ LINE_STYLES = {k: {"color": _rgb(v[2]),
                    "dash": [float(x) for x in v[3].split()] if v[3] else None}
                for k, v in _LOOK.items()}
 LEGEND_TEXT = {
-    "cut": "Cut",
-    "crease_valley": "Crease, valley (folds towards the drawn face)",
-    "crease_mountain": "Crease, mountain (folds away from the drawn face)",
-    "perforation": "Perforation",
+    "cut": msg("Cut"),
+    "crease_valley": msg("Crease, valley (folds towards the drawn face)"),
+    "crease_mountain": msg("Crease, mountain (folds away from the drawn face)"),
+    "perforation": msg("Perforation"),
 }
 
 
@@ -196,17 +196,18 @@ def _arrowhead(tip, back_dir, size=2.2):
     return Prim("poly", [tip, a, b], width=0.1, fill=BLACK, closed=True)
 
 
-def _chain_tiers(sheet_pts, pattern_vals, size=DIM_TEXT):
+def _chain_tiers(sheet_pts, pattern_vals, size=DIM_TEXT, num=str):
     """Where each label of a chain goes: tier 0 (on the line, inside its
     segment) when it fits between the arrowheads, else the lowest tier
     above it whose span is free of the labels already placed there (a
-    leader joins the label to its segment). Returns ``(labels, top)``:
+    leader joins the label to its segment); ``num`` sets the decimal
+    point of the labels. Returns ``(labels, top)``:
     per segment ``(text, mid, tier)``, and the highest tier used."""
     labels, taken = [], {}
     gap = 1.2  # clear space between neighbouring labels
     for i in range(len(sheet_pts) - 1):
         s0, s1 = sheet_pts[i], sheet_pts[i + 1]
-        text = _fmt(abs(pattern_vals[i + 1] - pattern_vals[i]))
+        text = num(_fmt(abs(pattern_vals[i + 1] - pattern_vals[i])))
         tw = text_width(text, size)
         mid = (s0 + s1) / 2
         lo, hi = min(mid - tw / 2, mid + tw / 2), max(mid - tw / 2, mid + tw / 2)
@@ -226,7 +227,7 @@ def _chain_extent(top: int) -> float:
     return 1.0 + top * TIER + DIM_TEXT
 
 
-def _dim_chain(prims, sheet_pts, pattern_vals, axis, line_at, ext_from, text_side):
+def _dim_chain(prims, sheet_pts, pattern_vals, axis, line_at, ext_from, text_side, num=str):
     """Chain dimension. ``sheet_pts``: sheet coordinates of the positions
     along the dimension direction; ``pattern_vals``: the same positions in
     pattern mm (for the labels); ``axis`` 0 = horizontal chain at sheet
@@ -244,7 +245,7 @@ def _dim_chain(prims, sheet_pts, pattern_vals, axis, line_at, ext_from, text_sid
             a = (ext_from + math.copysign(gap, line_at - ext_from), s)
             b = (line_at + math.copysign(1.5, line_at - ext_from), s)
         prims.append(Prim("line", [a, b], width=0.18, color=BLACK))
-    labels, top = _chain_tiers(sheet_pts, pattern_vals)
+    labels, top = _chain_tiers(sheet_pts, pattern_vals, num=num)
     for i, (label, mid, tier) in enumerate(labels):
         s0, s1 = sheet_pts[i], sheet_pts[i + 1]
         if axis == 0:
@@ -283,27 +284,32 @@ def _box_dims(pattern: FlatPattern) -> str:
     m = pattern.metadata
     if m.get("inside"):
         i = m["inside"]
-        return (f"inside L x B x H {_fmt(i['length'])} x {_fmt(i['width'])} x "
-                f"{_fmt(i['height'])} mm")
+        return msg("inside L x B x H {l} x {w} x {h} mm", l=_fmt(i["length"]),
+                   w=_fmt(i["width"]), h=_fmt(i["height"]))
     c = m.get("crease_to_crease", {})
     if "A" in c:
-        return (f"A x B x H {_fmt(c['A'])} x {_fmt(c['B'])} x {_fmt(c['H'])} mm "
-                "(crease centre to crease centre)")
+        return msg("A x B x H {a} x {b} x {h} mm (crease centre to crease centre)",
+                   a=_fmt(c["A"]), b=_fmt(c["B"]), h=_fmt(c["H"]))
     return "-"
 
 
 def _grain_text(pattern: FlatPattern) -> str:
     g = pattern.metadata.get("grain")
-    std = "flute direction (FD)" if pattern.style.startswith("FEFCO") else "grain (MD)"
+    fefco = pattern.style.startswith("FEFCO")
     if not g:
-        return f"{std}: not specified"
-    way = "vertical" if g["axis"] == "y" else "horizontal"
-    return f"{std}: {way} on this drawing (arrow)"
+        return msg("Flute direction (FD): not specified.") if fefco else msg(
+            "Grain (MD): not specified.")
+    if g["axis"] == "y":
+        return msg("Flute direction (FD): vertical on this drawing (arrow).") if fefco else msg(
+            "Grain (MD): vertical on this drawing (arrow).")
+    return msg("Flute direction (FD): horizontal on this drawing (arrow).") if fefco else msg(
+        "Grain (MD): horizontal on this drawing (arrow).")
 
 
 def layout(pattern: FlatPattern, *, sheet: str = "auto", scale: float | None = None,
            board: str = "", customer: str = "", job: str = "", drawing_no: str = "",
-           drawn_by: str = "", date: str | None = None, title: str = "") -> Sheet:
+           drawn_by: str = "", date: str | None = None, title: str = "",
+           lang: Lang | None = None) -> Sheet:
     """Lay the sheet out. ``sheet`` "A4".."A0" or "auto" (A3 at the
     largest standard scale that fits, else a larger sheet;
     ``sheet="A0", scale=1`` for a full-size plot; on A4, or whenever the
@@ -311,7 +317,11 @@ def layout(pattern: FlatPattern, *, sheet: str = "auto", scale: float | None = N
     ``scale`` n of 1:n, or None for the largest standard scale that fits.
     Every straight crease gets a chain dimension across or along the
     blank; labels too long for their span stack on tiers with leaders, and
-    the room above and left of the blank grows to fit them."""
+    the room above and left of the blank grows to fit them. ``lang``
+    (``core.messages.Lang``, default English) sets the language of every
+    text on the sheet and the decimal point of its numbers."""
+    tr = lang or ENGLISH
+    num = tr.num
     x0, y0, x1, y1 = pattern.bbox
     bw, bh = x1 - x0, y1 - y0
     xs = _positions(pattern, 0)
@@ -324,7 +334,7 @@ def layout(pattern: FlatPattern, *, sheet: str = "auto", scale: float | None = N
         if len(vals) <= 2:
             return CHAIN_OFF + _chain_extent(0) + 2.0
         pts = [(-v if flip else v) / n for v in vals]
-        _, top = _chain_tiers(pts, vals)
+        _, top = _chain_tiers(pts, vals, num=num)
         return CHAIN_OFF + _chain_extent(top) + 3.0 + 1.0 + _chain_extent(0) + 2.0
 
     def rooms(n):
@@ -412,18 +422,19 @@ def layout(pattern: FlatPattern, *, sheet: str = "auto", scale: float | None = N
     bx1, by1 = T((x1, y0))
     over_x = over_y = CHAIN_OFF
     if len(xs) > 2:
-        top = _dim_chain(prims, [T((v, 0))[0] for v in xs], xs, 0, by0 - CHAIN_OFF, by0, -1)
+        top = _dim_chain(prims, [T((v, 0))[0] for v in xs], xs, 0, by0 - CHAIN_OFF, by0, -1,
+                         num)
         over_x = CHAIN_OFF + _chain_extent(top) + 3.0
-    _dim_chain(prims, [bx0, bx1], [x0, x1], 0, by0 - over_x, by0, -1)
+    _dim_chain(prims, [bx0, bx1], [x0, x1], 0, by0 - over_x, by0, -1, num)
     if len(ys) > 2:
         top = _dim_chain(prims, [T((0, v))[1] for v in ys_desc], ys_desc, 1,
-                         bx0 - CHAIN_OFF, bx0, -1)
+                         bx0 - CHAIN_OFF, bx0, -1, num)
         over_y = CHAIN_OFF + _chain_extent(top) + 3.0
-    _dim_chain(prims, [by0, by1], [y1, y0], 1, bx0 - over_y, bx0, -1)
+    _dim_chain(prims, [by0, by1], [y1, y0], 1, bx0 - over_y, bx0, -1, num)
 
     # legend (left of the band)
     lx, ly = fx0 + 4.0, band_top + 6.0
-    prims.append(Prim("text", [(lx, ly)], text="Lines", size=3.2, bold=True))
+    prims.append(Prim("text", [(lx, ly)], text=tr(msg("Lines")), size=3.2, bold=True))
     row = 0
     for k in ("cut", "crease_valley", "crease_mountain", "perforation"):
         if k not in used and k != "cut":
@@ -433,7 +444,7 @@ def layout(pattern: FlatPattern, *, sheet: str = "auto", scale: float | None = N
         prims.append(Prim("line", [(lx, y - 1.0), (lx + 16.0, y - 1.0)],
                           width=0.35 if k == "cut" else 0.25, color=st["color"],
                           dash=st["dash"]))
-        prims.append(Prim("text", [(lx + 19.0, y)], text=LEGEND_TEXT[k], size=2.6))
+        prims.append(Prim("text", [(lx + 19.0, y)], text=tr(LEGEND_TEXT[k]), size=2.6))
         row += 1
     y = ly + 5.5 + row * 5.0
     prims.append(Prim("line", [(lx, y - 1.0), (lx + 16.0, y - 1.0)], width=0.35, color=GREY))
@@ -443,22 +454,23 @@ def layout(pattern: FlatPattern, *, sheet: str = "auto", scale: float | None = N
                           color=GREY))
         prims.append(Prim("line", [(end, y - 1.0), (end - d * 2.0, y + 0.5)], width=0.35,
                           color=GREY))
-    prims.append(Prim("text", [(lx + 19.0, y)], text="Grain / flute direction", size=2.6))
+    prims.append(Prim("text", [(lx + 19.0, y)], text=tr(msg("Grain / flute direction")),
+                      size=2.6))
     legend_bottom = y
 
     # notes (middle of the band)
     nx = fx0 + 112.0
     m = pattern.metadata
     face = m.get("viewed_from", "inside")
-    notes = [f"Drawn viewed from the {face} of the box"
-             + (" (printed side up)" if face == "outside" else "") + ".",
-             "Dimensions in mm between crease centres and blank edges.",
-             _grain_text(pattern) + "."]
+    notes = [tr(msg("Drawn viewed from the outside of the box (printed side up).")
+                if face == "outside" else msg("Drawn viewed from the inside of the box.")),
+             tr(msg("Dimensions in mm between crease centres and blank edges.")),
+             tr(_grain_text(pattern))]
     unc = m.get("unconfirmed") or []
     if unc:
-        notes.append("Unconfirmed proportions (PaperFold defaults, check with")
-        notes.append("  the converter): " + ", ".join(unc[:4]) + ("," if len(unc) > 4 else ""))
-        rest = unc[4:]
+        notes.append(tr(msg("Unconfirmed proportions (PaperFold defaults, check with the "
+                            "converter):")))
+        rest = list(unc)
         while rest:
             notes.append("  " + ", ".join(rest[:4]) + ("," if len(rest) > 4 else ""))
             rest = rest[4:]
@@ -471,15 +483,15 @@ def layout(pattern: FlatPattern, *, sheet: str = "auto", scale: float | None = N
     in_band = (sheet != "A4" and len(notes) <= 8
                and all(text_width(line, nsize) <= width_avail for line in notes))
     if in_band:
-        prims.append(Prim("text", [(nx, ly)], text="Notes", size=3.2, bold=True))
+        prims.append(Prim("text", [(nx, ly)], text=tr(msg("Notes")), size=3.2, bold=True))
         for k, line in enumerate(notes):
             prims.append(Prim("text", [(nx, ly + 5.0 + k * 4.2)], text=line, size=nsize))
-    elif width_avail >= text_width("Notes: see page 2.", 2.6) + 2:
-        prims.append(Prim("text", [(nx, ly)], text="Notes: see page 2.", size=2.6,
+    elif width_avail >= text_width(tr(msg("Notes: see page 2.")), 2.6, True) + 2:
+        prims.append(Prim("text", [(nx, ly)], text=tr(msg("Notes: see page 2.")), size=2.6,
                           bold=True))
     else:  # no notes column (A4): say so under the legend
-        prims.append(Prim("text", [(lx, legend_bottom + 7.0)], text="Notes: see page 2.",
-                          size=2.6, bold=True))
+        prims.append(Prim("text", [(lx, legend_bottom + 7.0)],
+                          text=tr(msg("Notes: see page 2.")), size=2.6, bold=True))
 
     # title block (right of the band)
     tx0, ty0, tx1, ty1 = title_x, band_top, fx1, fy1
@@ -491,21 +503,30 @@ def layout(pattern: FlatPattern, *, sheet: str = "auto", scale: float | None = N
     params = m.get("params", {})
     T_ = m.get("board_thickness", params.get("board_thickness"))
     date = date or _dt.date.today().isoformat()
+    ident = f"{pattern.style}  {tr.style(m.get('name', ''))}"
+    caliper = (msg("caliper T {t} mm", t=_fmt(T_)) if T_ is not None
+               else msg("caliper not given"))
+    rule = (msg("cut {cut} m, crease {crease} m, perf {perf} m", cut=f"{knife / 1000:.3f}",
+                crease=f"{crease / 1000:.3f}", perf=f"{perf / 1000:.3f}") if perf else
+            msg("cut {cut} m, crease {crease} m", cut=f"{knife / 1000:.3f}",
+                crease=f"{crease / 1000:.3f}"))
+    scale_row = tr(msg("1:{n}   sheet {sheet}   {date}", n=_fmt(n), sheet=sheet, date=date))
+    if not in_band:
+        scale_row += "   " + tr(msg("page 1 of 2"))
+    if drawn_by:
+        scale_row += "   " + tr(msg("drawn {name}", name=drawn_by))
     rows = [
-        ("Style", f"{pattern.style}  {m.get('name', '')}"),
-        ("Box", _box_dims(pattern)),
-        ("Board", (board + ", " if board else "") + (f"caliper T {_fmt(T_)} mm" if T_ is not None
-                                                     else "caliper not given")),
-        ("Blank", f"{_fmt(bw)} x {_fmt(bh)} mm, {blank_m2:.4f} m\u00b2"),
-        ("Rule", f"cut {knife / 1000:.3f} m, crease {crease / 1000:.3f} m"
-         + (f", perf {perf / 1000:.3f} m" if perf else "")),
-        ("Customer", customer or "-"),
-        ("Job / dwg", f"{job or '-'} / {drawing_no or '-'}"),
-        ("Scale", f"1:{_fmt(n)}   sheet {sheet}   {date}"
-         + ("" if in_band else "   page 1 of 2")
-         + (f"   drawn {drawn_by}" if drawn_by else "")),
+        (tr(msg("Style")), ident),
+        (tr(msg("Box")), tr(_box_dims(pattern))),
+        (tr(msg("Board")), (board + ", " if board else "") + tr(caliper)),
+        (tr(msg("Blank")), tr(msg("{w} x {h} mm, {area} m\u00b2", w=_fmt(bw), h=_fmt(bh),
+                                  area=f"{blank_m2:.4f}"))),
+        (tr(msg("Rule")), tr(rule)),
+        (tr(msg("Customer")), customer or "-"),
+        (tr(msg("Job / dwg")), f"{job or '-'} / {drawing_no or '-'}"),
+        (tr(msg("Scale")), scale_row),
     ]
-    head = title or "Packaging specification"
+    head = title or tr(msg("Packaging specification"))
     prims.append(Prim("text", [(tx0 + 3.0, ty0 + 6.2)], text=head, size=3.6, bold=True))
     prims.append(Prim("text", [(tx1 - 3.0, ty0 + 6.2)], text="PaperFold", size=2.6,
                       anchor="end", color=GREY))
@@ -520,21 +541,20 @@ def layout(pattern: FlatPattern, *, sheet: str = "auto", scale: float | None = N
         while text_width(v, vs) > 150.0 - 26.0 and vs > 1.5:
             vs -= 0.1
         prims.append(Prim("text", [(tx0 + 23.0, yb - 1.3)], text=v, size=vs,
-                          bold=(k_ == "Style")))
+                          bold=(i == 0)))
 
     info = {"sheet": sheet, "scale": n, "blank": (bw, bh), "blank_m2": blank_m2,
             "knife_mm": knife, "crease_mm": crease, "perf_mm": perf,
             "x_positions": xs, "y_positions": ys}
     pages = []
     if not in_band:
-        pages.append(_notes_page(W, H, notes, head=title or "Packaging specification",
-                                 ident=f"{pattern.style}  {m.get('name', '')}",
-                                 drawing_no=drawing_no, date=date))
+        pages.append(_notes_page(W, H, notes, head=head, ident=ident,
+                                 drawing_no=drawing_no, date=date, tr=tr))
     info["notes_page"] = not in_band
     return Sheet(W, H, prims, n, sheet, info, pages)
 
 
-def _notes_page(W, H, notes, *, head, ident, drawing_no, date):
+def _notes_page(W, H, notes, *, head, ident, drawing_no, date, tr=ENGLISH):
     """Second page: the notes in full, under a one line title."""
     fx0, fy0, fx1, fy1 = MARGIN, MARGIN, W - MARGIN, H - MARGIN
     out = [Prim("poly", [(fx0, fy0), (fx1, fy0), (fx1, fy1), (fx0, fy1)], width=0.5,
@@ -544,9 +564,11 @@ def _notes_page(W, H, notes, *, head, ident, drawing_no, date):
                 anchor="end", color=GREY),
            Prim("text", [(fx0 + 4.0, fy0 + 14.0)], text=ident, size=2.8),
            Prim("text", [(fx1 - 4.0, fy0 + 14.0)],
-                text=f"{drawing_no or '-'}   {date}   page 2 of 2", size=2.6, anchor="end"),
+                text=f"{drawing_no or '-'}   {date}   " + tr(msg("page 2 of 2")), size=2.6,
+                anchor="end"),
            Prim("line", [(fx0, fy0 + 17.0), (fx1, fy0 + 17.0)], width=0.25),
-           Prim("text", [(fx0 + 4.0, fy0 + 26.0)], text="Notes", size=3.2, bold=True)]
+           Prim("text", [(fx0 + 4.0, fy0 + 26.0)], text=tr(msg("Notes")), size=3.2,
+                bold=True)]
     size = 3.0
     width = fx1 - fx0 - 8.0
     for line in notes:

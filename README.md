@@ -172,7 +172,10 @@ Dimensions are L B H T in mm, read as the style reads them (FEFCO inside
 L x B x H; ECMA A x B x H crease to crease unless `-p dimensions=inside`).
 Any style parameter goes in as `-p name=value` (repeatable, `-` or `_` in
 names). `--json` gives machine readable output for styles, schema, info,
-check and layout. Errors (unknown style or parameter, a value out of
+check and layout. `--lang sv` writes the specification sheet, the notes
+in export files, the check report, the layout summary and error messages
+in Swedish (`styles`, `schema` and `info` stay English: they list the
+parameter identifiers `-p` takes). Errors (unknown style or parameter, a value out of
 range, a blank that does not fit the sheet) print `paperfold: ...` and
 exit with status 2. Verified installed into a fresh Python 3.11 venv with
 uv (non-editable): the script runs and the icons are packaged.
@@ -1052,9 +1055,26 @@ the property editor (`App::Property`; FreeCAD translates both there), and
 the core's messages (`PaperFoldCore`): the structural check report in the
 fold panel, the sheet layout summary and every generator or exporter error
 the panels show (a parameter named in an error is shown by its translated
-label). Not translated: the spec sheet and export files, the English
-`Report` and `Summary` properties stored in the document, Report view
-messages (the Academy says not to).
+label). The specification sheet and the notes in export files follow
+FreeCAD's language too (below). Not translated: the English `Report` and
+`Summary` properties stored in the document, Report view messages (the
+Academy says not to), DXF/SVG/CFF2 layer names (die shops map them).
+
+Files in another language: `core.messages.Lang` carries a lookup and the
+decimal separator; `core.spec.layout/write` and `core.export.to_dxf/
+to_svg/to_cff2/export` take `lang=`. The workbench passes
+`gui.i18n.gui_lang()` (Qt's translator, so the Specification sheet and
+Export dieline commands write in the GUI's language); the command line
+tool takes `--lang sv` (before or after the command) and reads the same
+translations from the shipped `PaperFold_<locale>.ts` with
+`core.catalog.load()`, plain XML, no Qt, unfinished entries skipped.
+Swedish sheets use the decimal comma in every number, including the
+dimension labels, and the translated style name. DXF R12 and CFF2 stay
+ASCII: their notes lose the accents (`ascii_text`: "ladans insida"); the
+SVG `<desc>` and the PDF keep them (WinAnsiEncoding has the Nordic
+letters). `tests/test_lang.py` checks the Swedish sheet of every style,
+the PDF read back with pdftotext, the export notes, the English output
+unchanged and the CLI; the GUI i18n test drives both commands in Swedish.
 
 Core messages without Qt: the core builds each message with
 `core.messages.msg(template, **args)` (or `error(...)` for a
@@ -1069,7 +1089,8 @@ arguments as JSON in the hidden `ReportData`, which the panel translates
 (older documents fall back to translating the English lines).
 
 * `PaperFold.ts` is the template, `PaperFold_sv-SE.ts` the Swedish
-  translation (926 texts, all finished), `PaperFold_sv-SE.qm` the compiled
+  translation (999 texts, all finished; shipped in the wheel too, for the
+  command line tool), `PaperFold_sv-SE.qm` the compiled
   file FreeCAD loads. Both `.ts` and `.qm` are committed.
 * The core stays free of Qt, so `tools/gen_schema_strings.py` writes the
   schema texts into `gui/_schema_strings.py` as `QT_TRANSLATE_NOOP` calls
