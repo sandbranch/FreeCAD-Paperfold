@@ -217,9 +217,10 @@ def _set_format(obj) -> None:
 
 
 def saved_values(obj) -> dict:
-    """The Box's option properties and BoardThickness as plain values
+    """The Box's option properties and its L / W / H / T as plain values
     (lengths in mm), the input :func:`core.legacy.legacy_updates` takes."""
-    names = set(_all_option_names()) | {"BoardThickness", FORMAT_PROP}
+    names = set(_all_option_names()) | {"Length", "Width", "Height", "BoardThickness",
+                                        FORMAT_PROP}
     out = {}
     for n in obj.PropertiesList:
         if n in names:

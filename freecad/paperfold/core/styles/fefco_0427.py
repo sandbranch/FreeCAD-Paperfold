@@ -395,7 +395,9 @@ def _build(
     sx0, sx1 = slots[0][0], slots[-1][1]  # outermost slot edges
 
     checks = (
-        ("allowances", min(Lp, Bp, Hp) > 0 and Hp > 3 * T),
+        # the ears span the wall less T at the base and 2T at the top; the
+        # 0427.1 body's rear wall is T lower
+        ("allowances", min(Lp, Bp, Hp) > 0 and Hp > (4 if two else 3) * T),
         ("ear_length", 0 < El <= Bp / 2 - T / 2 + 1e-9),
         ("ear_lead_in_width", 0 <= wl and (not lead or wl < (xR1 - xB1) - 2 * T)),
         ("ear_lead_in_depth", 0 <= ld < El),
@@ -412,7 +414,8 @@ def _build(
         ("lid_wall_ear_length", not two or 0 < Es <= Bp - T),
         ("lock_tab_width", not tabs or (0 < wt and sx1 - sx0 < Bp - 2 * c
                                         and (ntab == 1 or slots[0][1] < slots[1][0] - T))),
-        ("length", ty1 - ty0 > 0 and Lp > 2 * Ds + T),
+        # the tuck ears fold in one caliper inside each end: 3T between
+        ("length", ty1 - ty0 > (3 * T if ears else 0) and Lp > 2 * Ds + T),
         ("arc_segments", arc_segments >= 1),
     )
     for name, ok in checks:
@@ -467,8 +470,10 @@ def _build(
         xf, dirn = (xF1, -1.0) if wall == "front" else (xB1, 1.0)
         pts = [(xf + dirn * T, -e)]
         if lead:
-            pts += [(xf + dirn * T, El - e - ld), (xf + dirn * s1, El - e - ld),
-                    (xf + dirn * wl, El - e)]
+            pts += [(xf + dirn * T, El - e - ld)]
+            if s1 > T + 1e-9:  # no step on a low wall (0.1 H under T)
+                pts += [(xf + dirn * s1, El - e - ld)]
+            pts += [(xf + dirn * wl, El - e)]
         else:
             pts += [(xf + dirn * T, El - e)]
         return pts

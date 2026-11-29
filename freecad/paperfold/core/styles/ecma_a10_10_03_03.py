@@ -109,7 +109,9 @@ def generate(
     for name, ok in (("outer_flap_depth", 0 < Do <= Bp + T / 2 + 1e-9),
                      ("inner_flap_depth", 0 < Di <= Bp - T + 1e-9),
                      ("dust_flap_depth", 0 < Dd <= (Ap - T) / 2 + 1e-9),
-                     ("width", x3 - T - d4 > 0 and Ap > 3 * T)):
+                     ("width", x3 - T - d4 > 0 and Ap > 3 * T),
+                     # three flap layers at each end, T/2 to 1.5T in
+                     ("height", Hp > 3 * T)):
         if not ok:
             raise out_of_range(name)
 

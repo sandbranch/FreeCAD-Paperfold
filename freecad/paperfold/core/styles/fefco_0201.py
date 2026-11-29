@@ -72,7 +72,7 @@ def generate(
     height_allowance: float | None = None,
     slot_width: float | None = None,
     flap_gap: float = 0.0,
-    joint_gap: float = DEFAULT_JOINT_GAP,
+    joint_gap: float | None = None,
     glue_flap_width: float = DEFAULT_GLUE_FLAP_WIDTH,
     glue_tab_taper: float = DEFAULT_GLUE_TAB_TAPER,
     joint_panel: str = "length",
@@ -96,7 +96,7 @@ def generate(
         exactly; B155-TR2.1 allows up to 6.4 mm and no overlap.
     joint_gap
         The free-end panel is shortened by this much, leaving this gap at
-        the manufacturer's joint. B155-TR2.1: 3 to 12.7 mm.
+        the manufacturer's joint. B155-TR2.1: 3 to 12.7 mm. Default max(3, 0.75 T).
     glue_flap_width, glue_tab_taper
         Glue tab width, and how far each end of its free edge is cut back.
     joint_panel
@@ -112,6 +112,7 @@ def generate(
         preview showed that folds the tab away from the case.)
     """
     L, W, H, T = (float(v) for v in (length, width, height, board_thickness))
+    joint_gap = _slotted.joint_gap_default(joint_gap, T)
     _slotted.check_dims(length=L, width=W, height=H, board_thickness=T)
     aL = T if length_allowance is None else float(length_allowance)
     aW = T if width_allowance is None else float(width_allowance)
@@ -173,8 +174,9 @@ SCHEMA = StyleSchema(
         Param("flap_gap", "Outer flap gap", default=0.0,
               tooltip="Designed gap between the outer flaps when closed; "
                       "PMMI B155-TR2.1 allows up to 6.4 mm, never overlapping"),
-        Param("joint_gap", "Joint gap", default=DEFAULT_JOINT_GAP,
-              tooltip="Gap at the manufacturer's joint; B155-TR2.1: 3 to 12.7 mm"),
+        Param("joint_gap", "Joint gap",
+              tooltip="Gap at the manufacturer's joint; B155-TR2.1: 3 to 12.7 mm",
+              auto="max(3 mm, 0.75 T)"),
         Param("glue_flap_width", "Glue flap width", default=DEFAULT_GLUE_FLAP_WIDTH,
               tooltip="Width of the glue tab", unconfirmed=True),
         Param("glue_tab_taper", "Glue tab taper", default=DEFAULT_GLUE_TAB_TAPER,

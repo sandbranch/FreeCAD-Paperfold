@@ -32,6 +32,8 @@ crash-lock parameters as in ``_crashlock``.
 
 from __future__ import annotations
 
+from ..messages import out_of_range
+
 import inspect
 from dataclasses import replace
 
@@ -116,6 +118,10 @@ def generate(length, width, height, board_thickness, **kwargs) -> FlatPattern:
                            **{k[len("crash_"):]: v for k, v in crash.items()})
     spans = [_crashlock.Span(f"panel_{k}", "L" if k in (1, 3) else "B",
                              xs[k - 1], xs[k], "right") for k in (1, 2, 3, 4)]
+    # panel 4 is a joint gap narrower than B: its B flap must still have a
+    # free edge (resolve checks the full B)
+    if not 2 * r.corner_clearance + r.b_depth + r.b_flap_taper < xs[4] - xs[3]:
+        raise out_of_range("crash_b_depth")
     cpanels, creases, path, expected = _crashlock.bottom(spans, 0.0, r, Fold.MOUNTAIN)
     panels.extend(cpanels)
     edges.extend(creases)

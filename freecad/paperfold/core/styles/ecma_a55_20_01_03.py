@@ -46,6 +46,7 @@ from __future__ import annotations
 import inspect
 from dataclasses import replace
 
+from ..messages import out_of_range
 from ..params import Dimension
 from ..pattern import FlatPattern, Fold, path_edges
 from . import _snaplock, ecma_a20_20_03_01 as _rte
@@ -77,6 +78,10 @@ def generate(length, width, height, board_thickness, **kwargs) -> FlatPattern:
     m = rte.metadata
     T = float(board_thickness)
     Ap, Bp = m["crease_to_crease"]["A"], m["crease_to_crease"]["B"]
+    # thick board on a narrow carton: the glue flap (1.5T in at the seam)
+    # runs into panel 3's lock flap below about B = 8T (robustness sweep)
+    if not Bp > 9 * T:
+        raise out_of_range("width")
     c = T  # flaps T in from each corner
     Lw = Ap - 2 * c
     Ww = min(Bp, xs[4] - xs[3]) - 2 * c

@@ -256,6 +256,9 @@ def generate(
             free += [(xf, a), (xf + e * nl, a + ch), (xf + e * nl, b - ch), (xf, b)]
         free += [(xf, Bp - c - tf)]
         poly = [(xr, c)] + free + [(xr, Bp - c)]
+        # a narrow nib is a triangle: drop its repeated tip
+        poly = [q for k, q in enumerate(poly)
+                if k == 0 or abs(q[0] - poly[k - 1][0]) > 1e-9 or abs(q[1] - poly[k - 1][1]) > 1e-9]
         if e < 0:
             poly.reverse()
         panels.append(Panel(over, PanelKind.PANEL, poly,

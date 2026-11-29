@@ -746,15 +746,18 @@ its absence cannot date a document; a Box now carries a hidden
 format 2 turns the ear lead-ins off (0421, 0427, 0427.1; explicit 0) and
 the 0711 B flap corner radius (explicit 0) for documents saved before;
 format 3 sets `LidFlapShape` "tapered" on 0427 and 0427.1 (the half-height
-tapered lid side flaps, whose auto rules still follow H). New Boxes get the current
+tapered lid side flaps, whose auto rules still follow H); format 4 turns
+`JointGapAuto` off on the FEFCO slotted cases (0200, 0201, 0203, 0215,
+0216, 0320, 0711; the stored 3 mm stays) and keeps a 0203's inner flaps
+full length where the new cap would shorten them. New Boxes get the current
 defaults. Switch `Edition` to "2022" (or turn an option's Auto back on) to
 take the newer drawing. Options added without a geometry change
 (`grain`, `flute_direction`) need nothing. A 0427 saved with an explicit
 `LockTabCount` other than 1 keeps it (Auto off).
 
 Checked against real old documents: `tests/data/legacy_<commit>.FCStd`,
-saved by FreeCAD running nine older commits (`tools/make_legacy_fixtures.sh`
-makes them from git worktrees), 278 Boxes over every style each version
+saved by FreeCAD running ten older commits (`tools/make_legacy_fixtures.sh`
+makes them from git worktrees), 338 Boxes over every style each version
 had. `tests/test_legacy.py` (pure Python, reads Document.xml) and
 `tests/freecad_legacy_check.py` (FreeCAD: open, recompute, compare with
 the saved PatternJSON, switch to 2022, resave and reopen) both find every
@@ -1143,7 +1146,7 @@ the euro slot standardised, but no dimensioned standard was found
 | Length and width score allowance | T (one caliper) | Atlantic Packaging, "How to Measure a Corrugated Box"; OfficeMax NZ carton guide (agreeing tables) |
 | Depth score allowance | 2T | same two tables |
 | Flap gap | 0, allowed up to 6.4 mm, never overlapping | PMMI B155-TR2.1-2018, 5.2 |
-| Gap at manufacturer's joint (free panel shortened by it) | 3 mm, range 3 to 12.7 mm | PMMI B155-TR2.1-2018, 5.1.2 |
+| Gap at manufacturer's joint (free panel shortened by it) | max(3 mm, 0.75 T), range 3 to 12.7 mm | PMMI B155-TR2.1-2018, 5.1.2 (3 mm); 0.75 T is geometry (the free end's mid-plane clears the other wall's face) |
 | Slot width | T | **unconfirmed**, no public figure found |
 | Glue flap width | 32 mm | **unconfirmed**; one customer spec (Snap-on) asks 31.8 to 34.9 mm single wall, 38 to 44 mm double wall |
 | Glue tab end taper | 10 mm | **unconfirmed**, cosmetic choice |
@@ -1194,6 +1197,50 @@ topology (which panel carries which flap, which way the dust flap slants)
 comes from them.
 
 No dimensions or drawings were taken from pattern books.
+
+## Robustness sweep
+
+`tests/robustness.py` runs every style over random L / W / H / T, half
+plausible for the standard and half wild (each dimension 2 to 4000 mm,
+board 0.05 to 15 mm, so aspect ratios up to 1:2000 and boards thicker
+than the box). Each case must either be rejected with a `ValueError`
+carrying a translatable `Msg`, or give valid geometry: no zero-length
+edge, every cut loop closed, no two cuts crossing or overlapping, no
+crease crossing a cut, every panel a simple polygon with a positive area
+and no repeated vertex, panels adding up to the blank's area, and a fold
+check that passes (expected overlaps only). `tests/test_robustness.py`
+runs a seeded sweep (40 cases per style) and, when `hypothesis` is
+installed (CI installs it), a 300-example hypothesis search; negative
+controls check the checker. `python tests/robustness.py --cases 4000`
+ran 100,000 cases with no bad one.
+
+What the sweep found and what changed (2026-11-29):
+
+* FEFCO slotted cases (0200, 0201, 0216, 0320, 0711; 0215 and 0216 tops)
+  with W > L: the inner flaps overlapped by (W - L) / 2. FEFCO defines L
+  as the longer side at the opening, so this is now a clear error. 0203:
+  the inner flaps reached through the opposite wall when W > L (error)
+  and on near-square openings; their auto length is now at most L +
+  allowance - 2T.
+* Thick boards at the manufacturer's joint: the fixed 3 mm gap put the
+  free end inside the other wall from T = 6 mm; the gap is now automatic,
+  max(3 mm, 0.75 T) (unchanged up to T = 4 mm).
+* A glue tab wider than the panel it is glued to ran round the next
+  corner: rejected (`glue_flap_width`).
+* Boards too thick for the box: guards on height (slotted cases and ECMA
+  tuck end cartons: H + allowance > 4T; A10.10.03.03 > 3T), on the
+  sleeve (A, B > 2T), on trays (B40.20 and B40.22.00.61: A > 3T; FEFCO
+  0301 through the B40 builder), on the 0601 end ledges (they met on
+  short boxes), on 0427 tuck ears (3T between them), on A55's lock (B >
+  9T, where the glue flap ran into panel 3's flap) and on 0427.1 (the
+  lower rear wall needs H + allowance > 4T, else its ears had negative
+  area).
+* A60.20.00.03: the B flap on panel 4 (a joint gap narrower than B) could
+  get a negative free edge (a self-intersecting outline); now rejected.
+* B20.01.00.50: a narrow nib came out as a triangle with a repeated tip
+  vertex, which upset the fold check's triangulation; 0421 / 0427 /
+  0427.1 ears repeated a vertex on low walls (no step in the lead-in).
+* The fold report now names a glued tab's own target (`glued_to`).
 
 ## Translations
 

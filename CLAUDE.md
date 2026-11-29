@@ -1053,3 +1053,23 @@ comparatively mechanical once the math is right.
   rejects the current one. Tests `test_ecma_b40_22_00_61.py` (11, negative
   controls on four layers). 6 Swedish texts. 953 pytest, -STYLES-OK,
   -GUISTYLES-OK, renders looked at against the p. 42 3D sketch.
+- 2026-11-29: robustness sweep (piece 3). `tests/robustness.py` (sampler,
+  geometry checker, CLI) + `tests/test_robustness.py` (seeded 40 cases
+  per style, hypothesis search 300 examples when installed; hypothesis
+  6.170 installed with uv into `.venv` and `.venv-py311`, added to the
+  CI pip line; checker negative controls). First run: 72 bad cases in
+  500; findings and fixes are listed in README "Robustness sweep" (W > L
+  on slotted cases now a Msg error; joint gap auto max(3, 0.75 T);
+  glue tab wider than its panel rejected; 0203 inner flaps capped at
+  Lp - 2T; thickness guards on many styles; A60 panel 4 B flap; B20 nib
+  tip and 0427 ear duplicate vertices). Legacy FORMAT 4: JointGapAuto
+  off on the 7 slotted styles, 0203 inner flap explicit where the cap
+  would bite; fixture `legacy_8026c13.FCStd` (thick-board slotted boxes,
+  a near-square 0203); `saved_values` now includes Length/Width/Height;
+  `make_legacy_fixture.py` takes optional dims per extra and uses tray
+  sizes for ECMA B. Deliberate: old documents with W > L on a slotted
+  case now show the error instead of the overlapping blank (it was not a
+  buildable box). After the fixes: 100,000 cases (`--cases 4000 --seed
+  42`), 0 bad. 1060 pytest (3.14 and 3.11), PAPERFOLD-LEGACY-OK (338
+  boxes), -STYLES-OK, -FEATURE-OK, -TASKPANEL-OK (joint gap field now has
+  Auto), -I18N-OK.

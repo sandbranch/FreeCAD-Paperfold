@@ -55,7 +55,7 @@ def generate(
     slot_width: float | None = None,
     flap_length: float | None = None,
     inner_flap_length: float | None = None,
-    joint_gap: float = fefco_0201.DEFAULT_JOINT_GAP,
+    joint_gap: float | None = None,
     glue_flap_width: float = fefco_0201.DEFAULT_GLUE_FLAP_WIDTH,
     glue_tab_taper: float = fefco_0201.DEFAULT_GLUE_TAB_TAPER,
     joint_panel: str = "length",
@@ -64,16 +64,25 @@ def generate(
     """Flat blank of a full overlap container from inside L x B x H.
 
     ``flap_length`` (outer flaps) defaults to B + width allowance,
-    ``inner_flap_length`` to the same. Other parameters as FEFCO 0201.
+    ``inner_flap_length`` to the same, at most L + length allowance - 2T
+    (clear of the opposite wall and an inside glue tab on it). Other parameters as FEFCO 0201.
     """
     L, W, H, T = (float(v) for v in (length, width, height, board_thickness))
+    joint_gap = _slotted.joint_gap_default(joint_gap, T)
     _slotted.check_dims(length=L, width=W, height=H, board_thickness=T)
     aL = T if length_allowance is None else float(length_allowance)
     aW = T if width_allowance is None else float(width_allowance)
     aH = 2 * T if height_allowance is None else float(height_allowance)
     s = T if slot_width is None else float(slot_width)
+    if W + aW > L + aL + 1e-9:
+        raise error("the inner flaps would reach past the opposite wall: the width "
+                    "must not exceed the length (FEFCO: L is the longer side at the "
+                    "opening)")
     Fo = W + aW if flap_length is None else float(flap_length)
-    Fi = Fo if inner_flap_length is None else float(inner_flap_length)
+    # inner flaps as long as the outer ones, but stopping 2T short of the
+    # opposite wall's mid-plane (a near-square opening; clears the inside
+    # glue tab on the joint wall)
+    Fi = min(Fo, L + aL - 2 * T) if inner_flap_length is None else float(inner_flap_length)
     if not (Fo > 0 and Fi > 0):
         raise error("flap lengths must be positive")
     inner_overlap = 2 * Fi > L + aL - T + 1e-9
@@ -115,7 +124,7 @@ def _params():
             out.append(Param("inner_flap_length", "Inner flap length",
                              tooltip="Length of the inner flaps (FEFCO draws them "
                                      "as long as the outer ones)",
-                             auto="outer flap length"))
+                             auto="outer flap length, at most L + allowance - 2T"))
             continue
         out.append(p)
     return tuple(out)

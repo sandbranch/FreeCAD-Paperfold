@@ -9,7 +9,7 @@
         <translation>Formatet lådan sparades i (behåller gamla ämnen)</translation>
     </message>
     <message>
-        <location line="+65"/>
+        <location line="+66"/>
         <source>FEFCO or ECMA style code</source>
         <translation>FEFCO- eller ECMA-kod för typen</translation>
     </message>
@@ -179,7 +179,7 @@
         <translation>Rapporten som meddelandemallar och argument (JSON), för översättning</translation>
     </message>
     <message>
-        <location filename="../../gui/_schema_strings.py" line="+477"/>
+        <location filename="../../gui/_schema_strings.py" line="+478"/>
         <source>Added to L to get the score-to-score length panels</source>
         <translation>Läggs till L för längdpanelernas mått bigg till bigg</translation>
     </message>
@@ -279,7 +279,7 @@
         <translation>Skarvglipa</translation>
     </message>
     <message>
-        <location line="+1"/>
+        <location line="+3"/>
         <source>Width of the glue tab</source>
         <translation>Limflikens bredd</translation>
     </message>
@@ -379,12 +379,7 @@
         <translation>Innerflikarnas längd</translation>
     </message>
     <message>
-        <location line="+1"/>
-        <source>Derive inner flap length automatically: outer flap length</source>
-        <translation>Beräkna innerflikarnas längd automatiskt: ytterflikarnas längd</translation>
-    </message>
-    <message>
-        <location line="+1"/>
+        <location line="+2"/>
         <source>Inner Flap Length Auto</source>
         <translation>Innerflikarnas längd (auto)</translation>
     </message>
@@ -969,7 +964,17 @@
         <translation>Insticksflikens hörn</translation>
     </message>
     <message>
-        <location line="-1"/>
+        <location line="-34"/>
+        <source>Derive joint gap automatically: max(3 mm, 0.75 T)</source>
+        <translation>Beräkna skarvglipa automatiskt: max(3 mm; 0,75 T)</translation>
+    </message>
+    <message>
+        <location line="+22"/>
+        <source>Derive inner flap length automatically: outer flap length, at most L + allowance - 2T</source>
+        <translation>Beräkna innerflikarnas längd automatiskt: ytterflikarnas längd, högst L + tillägg - 2T</translation>
+    </message>
+    <message>
+        <location line="+11"/>
         <source>Rounded corners as the 12th edition draws them, or 45 degree cuts</source>
         <translation>Rundade hörn som 12:e upplagan ritar dem, eller 45 graders avskärningar</translation>
     </message>
@@ -1804,12 +1809,12 @@
         <translation>Beräkna skarvglipa automatiskt: T</translation>
     </message>
     <message>
-        <location line="+1"/>
+        <location line="-305"/>
         <source>Joint Gap Auto</source>
         <translation>Skarvglipa (auto)</translation>
     </message>
     <message>
-        <location line="+1"/>
+        <location line="+306"/>
         <source>Fibre (machine) direction on the blank as drawn: vertical runs along H. ECMA gives the symbol, not a rule</source>
         <translation>Fiberriktning (maskinriktning) på ämnet som det är ritat: lodrät går längs H. ECMA anger symbolen, ingen regel</translation>
     </message>
@@ -2719,7 +2724,7 @@
         <translation>Vikningsvy...</translation>
     </message>
     <message>
-        <location filename="../../gui/_schema_strings.py" line="-463"/>
+        <location filename="../../gui/_schema_strings.py" line="-464"/>
         <source>Derive {label} automatically: {rule}</source>
         <translation>Beräkna {label} automatiskt: {rule}</translation>
     </message>
@@ -3293,6 +3298,11 @@
     </message>
     <message>
         <location line="+1"/>
+        <source>the inner flaps would overlap: the width must not exceed the length (FEFCO: L is the longer side at the opening)</source>
+        <translation>innerflikarna skulle överlappa: bredden får inte vara större än längden (FEFCO: L är öppningens längre sida)</translation>
+    </message>
+    <message>
+        <location line="+1"/>
         <source>edition must be &apos;2022&apos; or &apos;2007&apos;</source>
         <translation>edition måste vara &apos;2022&apos; eller &apos;2007&apos;</translation>
     </message>
@@ -3330,6 +3340,11 @@
         <location line="+1"/>
         <source>flap_gap leaves no flap</source>
         <translation>flap_gap lämnar ingen flik</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>the inner flaps would reach past the opposite wall: the width must not exceed the length (FEFCO: L is the longer side at the opening)</source>
+        <translation>innerflikarna skulle nå förbi motsatta väggen: bredden får inte vara större än längden (FEFCO: L är öppningens längre sida)</translation>
     </message>
     <message>
         <location line="+1"/>
@@ -3526,7 +3541,7 @@
 <context>
     <name>PaperFoldStyle</name>
     <message>
-        <location filename="../../gui/_schema_strings.py" line="-455"/>
+        <location filename="../../gui/_schema_strings.py" line="-456"/>
         <source>Half slotted container (HSC)</source>
         <translation>Halv amerikanerlåda (HSC)</translation>
     </message>
@@ -3631,7 +3646,7 @@
         <translation>Glipa vid fabrikantskarven; B155-TR2.1: 3 till 12,7 mm</translation>
     </message>
     <message>
-        <location line="+1"/>
+        <location line="+2"/>
         <source>Glue flap width</source>
         <translation>Limflikens bredd</translation>
     </message>
@@ -3771,22 +3786,17 @@
         <translation>B + breddtillägg</translation>
     </message>
     <message>
-        <location line="-53"/>
+        <location line="-54"/>
         <source>Inner flap length</source>
         <translation>Innerflikarnas längd</translation>
     </message>
     <message>
-        <location line="+54"/>
+        <location line="+55"/>
         <source>Length of the inner flaps (FEFCO draws them as long as the outer ones)</source>
         <translation>Innerflikarnas längd (FEFCO ritar dem lika långa som ytterflikarna)</translation>
     </message>
     <message>
-        <location line="+1"/>
-        <source>outer flap length</source>
-        <translation>ytterflikarnas längd</translation>
-    </message>
-    <message>
-        <location line="+42"/>
+        <location line="+43"/>
         <source>Telescope box, tray and lid with corner flaps</source>
         <translation>Teleskoplåda, tråg och lock med hörnflikar</translation>
     </message>
@@ -4271,12 +4281,12 @@
         <translation>5T (dubbla gavlar, 2,5T per gavel)</translation>
     </message>
     <message>
-        <location line="-156"/>
+        <location line="-157"/>
         <source>Ear length</source>
         <translation>Örats längd</translation>
     </message>
     <message>
-        <location line="+159"/>
+        <location line="+160"/>
         <source>How far the front and rear walls&apos; ears reach into the end walls</source>
         <translation>Hur långt fram- och bakväggarnas öron når in i gavlarna</translation>
     </message>
@@ -4771,7 +4781,7 @@
         <translation>Invändig längd, mellan gavelstyckena</translation>
     </message>
     <message>
-        <location line="-236"/>
+        <location line="-237"/>
         <source>Width W (inside)</source>
         <translation>Bredd W (invändig)</translation>
     </message>
@@ -4801,7 +4811,7 @@
         <translation>Invändig bredd vid öppningen (FEFCO W; B i 11:e upplagan)</translation>
     </message>
     <message>
-        <location line="+46"/>
+        <location line="+47"/>
         <source>Slotted case with a tuck-in lid and a snap-lock bottom</source>
         <translation>Amerikanerlåda med instickslock och snäpplåsbotten</translation>
     </message>
@@ -4976,7 +4986,17 @@
         <translation>rundade</translation>
     </message>
     <message>
-        <location line="-1"/>
+        <location line="-41"/>
+        <source>max(3 mm, 0.75 T)</source>
+        <translation>max(3 mm; 0,75 T)</translation>
+    </message>
+    <message>
+        <location line="+30"/>
+        <source>outer flap length, at most L + allowance - 2T</source>
+        <translation>ytterflikarnas längd, högst L + tillägg - 2T</translation>
+    </message>
+    <message>
+        <location line="+10"/>
         <source>Rounded corners as the 12th edition draws them, or 45 degree cuts</source>
         <translation>Rundade hörn som 12:e upplagan ritar dem, eller 45 graders avskärningar</translation>
     </message>

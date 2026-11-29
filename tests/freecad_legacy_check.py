@@ -29,7 +29,7 @@ if pkg not in freecad.__path__:
 
 import FreeCAD as App  # noqa: E402
 
-from freecad.paperfold.core.legacy import FORMAT, STEPS  # noqa: E402
+from freecad.paperfold.core.legacy import FORMAT, SLOTTED, STEPS  # noqa: E402
 from freecad.paperfold.fc import make_parametric_box, pattern_of  # noqa: E402
 from freecad.paperfold.fc.feature import child_sketches, is_box  # noqa: E402
 from legacy_fixtures import FIXTURES, edge_set  # noqa: E402
@@ -38,6 +38,7 @@ EDITION_STYLES = dict((s[0], s[1]) for s in STEPS)["Edition"]
 FOLD_FIXES = {("95e8963", "0201 extra0")}  # see tests/test_legacy.py
 FORMAT1 = {"7fb612d"}  # fixtures saved with PaperFoldFormat 1
 FORMAT2 = {"95db444"}  # ... and 2
+FORMAT3 = {"8026c13"}  # ... and 3
 
 
 def edges(box):
@@ -80,16 +81,20 @@ try:
             else:
                 assert new == saved[b.Name], (commit, b.Label)
             assert b.PaperFoldFormat == FORMAT, (commit, b.Label)
-            if b.Style == "FEFCO 0215" and commit not in FORMAT1 | FORMAT2:
+            if b.Style == "FEFCO 0215" and commit not in FORMAT1 | FORMAT2 | FORMAT3:
                 assert b.TuckCorners == "cut", (commit, b.Label)
-            # every fixture predates format 3 (0427 lid side flaps)
+            # format 3: 0427 lid side flaps
             if b.Style in ("FEFCO 0427", "FEFCO 0427.1"):
-                assert b.LidFlapShape == "tapered", (commit, b.Label)
+                assert b.LidFlapShape == ("auto" if commit in FORMAT3 else "tapered"), \
+                    (commit, b.Label)
+            # every fixture predates format 4 (slotted joint gap auto)
+            if b.Style in SLOTTED:
+                assert not b.JointGapAuto, (commit, b.Label)
             # format 2: ear lead-ins, 0711 B corners
-            if commit not in FORMAT2 and b.Style in ("FEFCO 0421", "FEFCO 0427", "FEFCO 0427.1"):
+            if commit not in FORMAT2 | FORMAT3 and b.Style in ("FEFCO 0421", "FEFCO 0427", "FEFCO 0427.1"):
                 assert not b.EarLeadInWidthAuto and b.EarLeadInWidth.Value == 0, \
                     (commit, b.Label)
-            if b.Style == "FEFCO 0711" and commit not in FORMAT2:
+            if b.Style == "FEFCO 0711" and commit not in FORMAT2 | FORMAT3:
                 assert not b.CrashBCornerRadiusAuto and b.CrashBCornerRadius.Value == 0, \
                     (commit, b.Label)
             if b.Style in EDITION_STYLES and (pre_edition or "extra" not in b.Label):
@@ -133,6 +138,9 @@ try:
     box = make_parametric_box("0427", 300, 200, 150, 4, doc=doc)
     assert box.Edition == "2022" and box.LockTabCountAuto and box.LockTabCount == 2
     assert box.LidFlapShape == "auto" and box.LidFlapCornerRadiusAuto
+    box = make_parametric_box("0201", 300, 200, 150, 7, doc=doc)
+    doc.recompute()
+    assert box.JointGapAuto and abs(pattern_of(box).metadata["joint"]["gap"] - 5.25) < 1e-9
     box = make_parametric_box("0421", 300, 200, 150, 4, doc=doc)
     assert box.TuckCorners == "cut"
     box = make_parametric_box("0215", 300, 200, 150, 4, doc=doc)

@@ -125,6 +125,8 @@ try:
     # 3. advanced section: explicit value, and an auto field un-ticked
     panel.adv_toggle.setChecked(True)
     p, w, auto = panel.fields["joint_gap"]
+    assert auto.isChecked() and abs(w.value() - 3) < 1e-9  # auto: max(3, 0.75 T)
+    auto.setChecked(False)
     w.setValue(6)
     p, w, auto = panel.fields["slot_width"]
     assert auto.isChecked() and not w.isEnabled() and abs(w.value() - 4) < 1e-9

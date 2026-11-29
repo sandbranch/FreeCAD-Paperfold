@@ -121,7 +121,9 @@ def generate(
     Gl = pick(glue_flap_length, min(0.75 * Hp, Bp / 2 - T))
 
     checks = (
-        ("allowances", min(Ap, Bp, Hp) > 0),
+        # the corner flaps lie T in from both end walls (layers 0.5T to
+        # 1.5T in), so A needs 3T; the end walls stop c short of each side
+        ("allowances", min(Ap, Bp, Hp) > 0 and Ap > 3 * T and Bp > 2 * c + T),
         ("end_wall_clearance", 0 <= c < Bp / 2),
         ("glue_flap_clearance", 0 <= g < Hp),
         ("glue_flap_length", 0 < Gl <= Bp / 2 - T / 2 + 1e-9),

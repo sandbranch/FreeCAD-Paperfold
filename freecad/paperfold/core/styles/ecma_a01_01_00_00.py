@@ -80,6 +80,12 @@ def generate(
     Ap, Bp, Hp = A + aA, B + aB, H + aH
     if min(Ap, Bp, Hp) <= 0:
         raise error("allowances leave no panel")
+    # the glue flap lies T inside panel 4, so the tube must be wider than
+    # two calipers each way
+    if not Ap > 2 * T:
+        raise out_of_range("length")
+    if not Bp > 2 * T:
+        raise out_of_range("width")
     G = pick(glue_flap_width, min(15.0, 0.5 * Bp))
     tg = pick(glue_flap_taper, 0.3 * G)
     jg = pick(joint_gap, T)

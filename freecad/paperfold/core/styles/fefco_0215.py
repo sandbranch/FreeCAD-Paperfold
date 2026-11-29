@@ -56,7 +56,7 @@ def generate(
     width_allowance: float | None = None,
     height_allowance: float | None = None,
     slot_width: float | None = None,
-    joint_gap: float = fefco_0201.DEFAULT_JOINT_GAP,
+    joint_gap: float | None = None,
     glue_flap_width: float = fefco_0201.DEFAULT_GLUE_FLAP_WIDTH,
     glue_tab_taper: float = fefco_0201.DEFAULT_GLUE_TAB_TAPER,
     joint_side: str = "inside",

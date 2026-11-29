@@ -30,13 +30,14 @@ NAME = "Slotted case with a snap-lock bottom"
 
 def build(style, name, length, width, height, board_thickness, *, top, aH_default,
           length_allowance=None, width_allowance=None, height_allowance=None,
-          slot_width=None, flap_gap=0.0, joint_gap=fefco_0201.DEFAULT_JOINT_GAP,
+          slot_width=None, flap_gap=0.0, joint_gap=None,
           glue_flap_width=fefco_0201.DEFAULT_GLUE_FLAP_WIDTH,
           glue_tab_taper=fefco_0201.DEFAULT_GLUE_TAB_TAPER, joint_side="inside",
           snap_kwargs=None):
     """Body (0201 builder, length panel first, open bottom) plus the snap
     lock; ``top`` is a ``_slotted.Closure`` or None (0215 adds its own)."""
     L, W, H, T = (float(v) for v in (length, width, height, board_thickness))
+    joint_gap = _slotted.joint_gap_default(joint_gap, T)
     _slotted.check_dims(length=L, width=W, height=H, board_thickness=T)
     aL = T if length_allowance is None else float(length_allowance)
     aW = T if width_allowance is None else float(width_allowance)
@@ -109,7 +110,7 @@ def generate(
     height_allowance: float | None = None,
     slot_width: float | None = None,
     flap_gap: float = 0.0,
-    joint_gap: float = fefco_0201.DEFAULT_JOINT_GAP,
+    joint_gap: float | None = None,
     glue_flap_width: float = fefco_0201.DEFAULT_GLUE_FLAP_WIDTH,
     glue_tab_taper: float = fefco_0201.DEFAULT_GLUE_TAB_TAPER,
     joint_side: str = "inside",

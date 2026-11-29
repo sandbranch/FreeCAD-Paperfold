@@ -195,6 +195,8 @@ def _build(
     jg = pick(joint_gap, T)
 
     checks = (
+        # a closure stacks up to two calipers inside each end
+        ("height", Hp > 4 * T),
         ("lid_crease_offset", o >= 0),
         ("lid_depth", Ld > 0),
         ("tuck_length", 0 < Tl < Hp),

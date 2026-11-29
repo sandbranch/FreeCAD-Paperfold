@@ -143,7 +143,8 @@ def generate(
     R = pick(corner_flap_length, min(Hp, Bp / 2 - T))
 
     checks = (
-        ("allowances", min(Ap, Bp, Hp) > 0),
+        # the front squares lie T in from both end walls
+        ("allowances", min(Ap, Bp, Hp) > 0 and Ap > 3 * T),
         ("height", He > 2 * T and Bp - 2 * c >= He + 1e-9 and Ld - c >= 2 * Hl - 1e-9),
         ("corner_flap_clearance", 0 <= g < He - T),
         ("corner_flap_length", 0 < R <= Bp / 2 - T / 2 + 1e-9),

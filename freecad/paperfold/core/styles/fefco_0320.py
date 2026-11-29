@@ -55,7 +55,7 @@ def generate(
     width_allowance: float | None = None,
     height_allowance: float | None = None,
     slot_width: float | None = None,
-    joint_gap: float = fefco_0201.DEFAULT_JOINT_GAP,
+    joint_gap: float | None = None,
     glue_flap_width: float = fefco_0201.DEFAULT_GLUE_FLAP_WIDTH,
     glue_tab_taper: float = fefco_0201.DEFAULT_GLUE_TAB_TAPER,
     joint_panel: str = "length",
@@ -70,6 +70,7 @@ def generate(
     except ``lid_joint_side`` for the lid's glue tab.
     """
     L, W, H, T = (float(v) for v in (length, width, height, board_thickness))
+    joint_gap = _slotted.joint_gap_default(joint_gap, T)
     _slotted.check_dims(length=L, width=W, height=H, board_thickness=T)
     h = H if lid_height is None else float(lid_height)
     cl = T if lid_clearance is None else float(lid_clearance)

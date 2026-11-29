@@ -36,8 +36,9 @@ from typing import Any, Callable
 FORMAT_PROP = "PaperFoldFormat"
 #: The current format. 1: 0215 tuck corners round by default. 2: ear
 #: lead-ins on 0421/0427/0427.1, rounded B flap corners on 0711. 3: 0427 /
-#: 0427.1 lid side flaps about H deep with rounded corners.
-FORMAT = 3
+#: 0427.1 lid side flaps about H deep with rounded corners. 4: FEFCO slotted
+#: joint gap automatic (at least 0.75 T).
+FORMAT = 4
 
 #: (property whose absence dates the document, or the format number that
 #: introduced the change; styles it applies to; function (style, values)
@@ -127,6 +128,28 @@ def _lid_flaps(style: str, v: dict) -> dict:
     return {"LidFlapShape": "tapered"}
 
 
+def _joint_gap(style: str, v: dict) -> dict:
+    # Before format 4 the FEFCO slotted cases' joint gap was a plain 3 mm
+    # (the stored JointGap); since then its Auto rule is max(3, 0.75 T).
+    return {"JointGapAuto": False}
+
+
+def _inner_flaps_0203(style: str, v: dict) -> dict:
+    # Before format 4 the 0203 inner flaps were as long as the outer ones
+    # even where that reached the opposite wall (near-square openings);
+    # keep such a stored blank (explicit length).
+    T = float(v["BoardThickness"])
+    aW = _length(v, "WidthAllowance", T)
+    aL = _length(v, "LengthAllowance", T)
+    fo = _length(v, "FlapLength", float(v["Width"]) + aW)
+    if v.get("InnerFlapLengthAuto", True) and fo > float(v["Length"]) + aL - 2 * T + 1e-9:
+        return {"InnerFlapLengthAuto": False, "InnerFlapLength": fo}
+    return {}
+
+
+SLOTTED = ("FEFCO 0200", "FEFCO 0201", "FEFCO 0203", "FEFCO 0215", "FEFCO 0216",
+           "FEFCO 0320", "FEFCO 0711")
+
 STEPS: tuple[Step, ...] = (
     ("DustFlapTuckClearance", ("ECMA A20.20.03.01",), _dust_flap_tuck,
      "56005ad, 2026-11-28, fold preview"),
@@ -148,6 +171,10 @@ STEPS: tuple[Step, ...] = (
      "format 2, 2026-11-29, 0711 B flap corners rounded as drawn"),
     (3, ("FEFCO 0427", "FEFCO 0427.1"), _lid_flaps,
      "format 3, 2026-11-29, 0427 lid side flaps as the 12th edition draws them"),
+    (4, SLOTTED, _joint_gap,
+     "format 4, 2026-11-29, slotted joint gap at least 0.75 T (robustness sweep)"),
+    (4, ("FEFCO 0203",), _inner_flaps_0203,
+     "format 4, 2026-11-29, 0203 inner flaps 2T short of the opposite wall"),
 )
 
 
@@ -167,7 +194,7 @@ def legacy_updates(style: str, values: dict[str, Any]) -> dict[str, Any]:
 
     ``style`` is the Box's Style, ``values`` maps every property the saved
     Box has (names as in the document, lengths as floats in mm, including
-    ``BoardThickness``) to its value. Properties missing from ``values``
+    ``Length``, ``Width``, ``Height`` and ``BoardThickness``) to its value. Properties missing from ``values``
     are the ones the saving version did not have yet; ``PaperFoldFormat``
     (absent: 0) is the format it was saved in. Returns
     ``{property: value}`` to set after the missing properties have been

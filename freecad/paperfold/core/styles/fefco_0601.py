@@ -99,7 +99,8 @@ def generate(length, width, height, board_thickness, *, length_allowance=None,
         ("allowances", min(Lb, Wb, Hb) > 0 and Hb > 4 * T and Lb > 4 * T),
         ("flap_depth", 0 < f and 2 * (f + c) < Wb and f + 2 * c < Hf),
         ("front_ledge_depth", 0 < s < Wb / 2),
-        ("end_ledge_depth", 0 < s2 and 2 * s2 < We and s2 < Lb / 2),
+        # the end ledges start T in from each end and must not meet
+        ("end_ledge_depth", 0 < s2 and 2 * s2 < We and s2 + T < Lb / 2),
         ("piece_gap", gap >= 0),
     )
     for name, ok in checks:

@@ -14,7 +14,7 @@ length_2, width_2`` (or width first), flaps ``<panel>_bottom`` and
 
 from __future__ import annotations
 
-from ..messages import error, word
+from ..messages import error, out_of_range, word
 
 from dataclasses import dataclass
 
@@ -51,6 +51,17 @@ class Closure:
     inner: float
     outer_overlap: bool = False
     inner_overlap: bool = False
+
+
+#: The smallest joint gap (PMMI B155-TR2.1: 1/8 in).
+MIN_JOINT_GAP = 3.0
+
+
+def joint_gap_default(joint_gap: float | None, T: float) -> float:
+    """``joint_gap`` or its automatic value: 3 mm (B155-TR2.1's minimum),
+    and at least 0.75 T, so the free end's mid-plane stays clear of the
+    other wall's face (T/2) by a quarter caliper on thick boards."""
+    return max(MIN_JOINT_GAP, 0.75 * T) if joint_gap is None else float(joint_gap)
 
 
 def check_dims(**dims: float) -> None:
@@ -100,6 +111,9 @@ def build(
     Lp, Wp, Hp = L + aL, W + aW, H + aH
     if not Hp > 0:
         raise error("height allowance leaves no panel")
+    # the closures stack up to two calipers inside each end
+    if not Hp > 4 * T:
+        raise out_of_range("height")
     if not 0 <= glue_tab_taper < Hp / 2:
         raise error("glue_tab_taper must be in [0, panel height / 2)")
 
@@ -113,6 +127,16 @@ def build(
         raise error("joint_gap leaves no free-end panel")
     if s >= min(widths):
         raise error("slot_width is wider than a panel")
+    # the glue tab lies along the last panel from the joint corner; wider
+    # than that panel it would run round the next corner
+    if glue_flap_width > widths[-1] + joint_gap - T:
+        raise out_of_range("glue_flap_width")
+    # the inner flaps (on the width panels) fold towards each other across
+    # the length; FEFCO: L is the longer side at the opening
+    for c in (bottom, top):
+        if c is not None and not c.inner_overlap and 2 * c.inner > Lp + 1e-9:
+            raise error("the inner flaps would overlap: the width must not exceed "
+                        "the length (FEFCO: L is the longer side at the opening)")
 
     xs = [0.0]
     for w in widths:

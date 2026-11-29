@@ -9,7 +9,7 @@
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location line="+65"/>
+        <location line="+66"/>
         <source>FEFCO or ECMA style code</source>
         <translation type="unfinished"></translation>
     </message>
@@ -179,7 +179,7 @@
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../gui/_schema_strings.py" line="+477"/>
+        <location filename="../../gui/_schema_strings.py" line="+478"/>
         <source>Added to L to get the score-to-score length panels</source>
         <translation type="unfinished"></translation>
     </message>
@@ -279,7 +279,7 @@
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location line="+1"/>
+        <location line="+3"/>
         <source>Width of the glue tab</source>
         <translation type="unfinished"></translation>
     </message>
@@ -379,12 +379,7 @@
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location line="+1"/>
-        <source>Derive inner flap length automatically: outer flap length</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location line="+1"/>
+        <location line="+2"/>
         <source>Inner Flap Length Auto</source>
         <translation type="unfinished"></translation>
     </message>
@@ -969,7 +964,17 @@
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location line="-1"/>
+        <location line="-34"/>
+        <source>Derive joint gap automatically: max(3 mm, 0.75 T)</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location line="+22"/>
+        <source>Derive inner flap length automatically: outer flap length, at most L + allowance - 2T</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location line="+11"/>
         <source>Rounded corners as the 12th edition draws them, or 45 degree cuts</source>
         <translation type="unfinished"></translation>
     </message>
@@ -1804,12 +1809,12 @@
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location line="+1"/>
+        <location line="-305"/>
         <source>Joint Gap Auto</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location line="+1"/>
+        <location line="+306"/>
         <source>Fibre (machine) direction on the blank as drawn: vertical runs along H. ECMA gives the symbol, not a rule</source>
         <translation type="unfinished"></translation>
     </message>
@@ -2719,7 +2724,7 @@
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../gui/_schema_strings.py" line="-463"/>
+        <location filename="../../gui/_schema_strings.py" line="-464"/>
         <source>Derive {label} automatically: {rule}</source>
         <translation type="unfinished"></translation>
     </message>
@@ -3293,6 +3298,11 @@
     </message>
     <message>
         <location line="+1"/>
+        <source>the inner flaps would overlap: the width must not exceed the length (FEFCO: L is the longer side at the opening)</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location line="+1"/>
         <source>edition must be &apos;2022&apos; or &apos;2007&apos;</source>
         <translation type="unfinished"></translation>
     </message>
@@ -3329,6 +3339,11 @@
     <message>
         <location line="+1"/>
         <source>flap_gap leaves no flap</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>the inner flaps would reach past the opposite wall: the width must not exceed the length (FEFCO: L is the longer side at the opening)</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
@@ -3526,7 +3541,7 @@
 <context>
     <name>PaperFoldStyle</name>
     <message>
-        <location filename="../../gui/_schema_strings.py" line="-455"/>
+        <location filename="../../gui/_schema_strings.py" line="-456"/>
         <source>Half slotted container (HSC)</source>
         <translation type="unfinished"></translation>
     </message>
@@ -3631,7 +3646,7 @@
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location line="+1"/>
+        <location line="+2"/>
         <source>Glue flap width</source>
         <translation type="unfinished"></translation>
     </message>
@@ -3771,22 +3786,17 @@
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location line="-53"/>
+        <location line="-54"/>
         <source>Inner flap length</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location line="+54"/>
+        <location line="+55"/>
         <source>Length of the inner flaps (FEFCO draws them as long as the outer ones)</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location line="+1"/>
-        <source>outer flap length</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location line="+42"/>
+        <location line="+43"/>
         <source>Telescope box, tray and lid with corner flaps</source>
         <translation type="unfinished"></translation>
     </message>
@@ -4271,12 +4281,12 @@
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location line="-156"/>
+        <location line="-157"/>
         <source>Ear length</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location line="+159"/>
+        <location line="+160"/>
         <source>How far the front and rear walls&apos; ears reach into the end walls</source>
         <translation type="unfinished"></translation>
     </message>
@@ -4771,7 +4781,7 @@
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location line="-236"/>
+        <location line="-237"/>
         <source>Width W (inside)</source>
         <translation type="unfinished"></translation>
     </message>
@@ -4801,7 +4811,7 @@
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location line="+46"/>
+        <location line="+47"/>
         <source>Slotted case with a tuck-in lid and a snap-lock bottom</source>
         <translation type="unfinished"></translation>
     </message>
@@ -4976,7 +4986,17 @@
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location line="-1"/>
+        <location line="-41"/>
+        <source>max(3 mm, 0.75 T)</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location line="+30"/>
+        <source>outer flap length, at most L + allowance - 2T</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location line="+10"/>
         <source>Rounded corners as the 12th edition draws them, or 45 degree cuts</source>
         <translation type="unfinished"></translation>
     </message>

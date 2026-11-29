@@ -19,7 +19,7 @@ jobs:
           # pdftotext and qpdf check the spec sheet PDF (tests skip without them)
           sudo apt-get update
           sudo apt-get install -y --no-install-recommends poppler-utils qpdf
-          python -m pip install pytest ezdxf
+          python -m pip install pytest ezdxf hypothesis
       - name: Run pytest
         run: python -m pytest -q
 

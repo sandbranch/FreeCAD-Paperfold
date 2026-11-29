@@ -18,7 +18,8 @@ the current one)::
 The document holds one Box per style the old version had, at the sizes the
 styles check uses (FEFCO 300 x 200 x 150 T4, ECMA 60 x 30 x 120 T0.5), a
 second Box at other sizes (FEFCO 400 x 250 x 120 T3, ECMA 80 x 40 x 150
-T0.6), and the job's extras (style, keyword arguments). Prints
+T0.6; ECMA B trays 200 x 150 x 50 T0.5 and 250 x 180 x 60 T0.6), and the
+job's extras (style, keyword arguments, optionally [L, W, H, T]). Prints
 PAPERFOLD-FIXTURE-OK.
 """
 
@@ -51,16 +52,18 @@ try:
         "a": {"FEFCO": (300, 200, 150, 4), "ECMA": (60, 30, 120, 0.5)},
         "b": {"FEFCO": (400, 250, 120, 3), "ECMA": (80, 40, 150, 0.6)},
     }
+    trays = {"a": (200, 150, 50, 0.5), "b": (250, 180, 60, 0.6)}  # ECMA B
     made = 0
     for key in STYLES:
         for tag, by_std in sizes.items():
-            dims = by_std[key.split()[0]]
+            dims = trays[tag] if key.startswith("ECMA B") else by_std[key.split()[0]]
             box = make_parametric_box(key, *dims, doc=doc, recompute=False,
                                       name=f"{key} {tag}")
             made += 1
-    for i, (code, kw) in enumerate(job.get("extras", [])):
+    for i, (code, kw, *dims) in enumerate(job.get("extras", [])):
         std = "ECMA" if code.upper().startswith(("ECMA", "A", "B")) else "FEFCO"
-        make_parametric_box(code, *sizes["a"][std], doc=doc, recompute=False,
+        dims = dims[0] if dims else sizes["a"][std]
+        make_parametric_box(code, *dims, doc=doc, recompute=False,
                             name=f"{code} extra{i}", **kw)
         made += 1
     doc.recompute()
