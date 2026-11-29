@@ -179,7 +179,7 @@
         <translation>Rapporten som meddelandemallar och argument (JSON), för översättning</translation>
     </message>
     <message>
-        <location filename="../../gui/_schema_strings.py" line="+420"/>
+        <location filename="../../gui/_schema_strings.py" line="+430"/>
         <source>Added to L to get the score-to-score length panels</source>
         <translation>Läggs till L för längdpanelernas mått bigg till bigg</translation>
     </message>
@@ -1790,6 +1790,71 @@
     </message>
     <message>
         <location line="+1"/>
+        <source>Derive h allowance automatically: 0 for crease, 3T for inside (three layers at each end)</source>
+        <translation>Beräkna H-tillägg automatiskt: 0 för bigg till bigg, 3T för invändigt (tre lager i varje ände)</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>Depth of panel 3&apos;s flap, the last closing flap, which covers the whole end</source>
+        <translation>Djup på panel 3:s flik, den sist stängda fliken, som täcker hela änden</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>Outer Flap Depth</source>
+        <translation>Ytterflikens djup</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>Derive outer flap depth automatically: B</source>
+        <translation>Beräkna ytterflikens djup automatiskt: B</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>Outer Flap Depth Auto</source>
+        <translation>Ytterflikens djup (auto)</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>Depth of panel 1&apos;s flap, under the outer flap</source>
+        <translation>Djup på panel 1:s flik, under ytterfliken</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>Inner Flap Depth</source>
+        <translation>Innerflikens djup</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>Derive inner flap depth automatically: B - T</source>
+        <translation>Beräkna innerflikens djup automatiskt: B - T</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>Inner Flap Depth Auto</source>
+        <translation>Innerflikens djup (auto)</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>Depth of the flaps on the B panels, innermost</source>
+        <translation>Djup på flikarna på B-panelerna, innerst</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>Dust Flap Depth</source>
+        <translation>Dammflikarnas djup</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>Derive dust flap depth automatically: min(B, (A - T)/2)</source>
+        <translation>Beräkna dammflikarnas djup automatiskt: min(B; (A - T)/2)</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>Dust Flap Depth Auto</source>
+        <translation>Dammflikarnas djup (auto)</translation>
+    </message>
+    <message>
+        <location line="+1"/>
         <source>Added to H to get the panel size on the blank</source>
         <translation>Läggs till H för panelens mått på ämnet</translation>
     </message>
@@ -2424,7 +2489,7 @@
         <translation>Vikningsvy...</translation>
     </message>
     <message>
-        <location filename="../../gui/_schema_strings.py" line="-408"/>
+        <location filename="../../gui/_schema_strings.py" line="-421"/>
         <source>Derive {label} automatically: {rule}</source>
         <translation>Beräkna {label} automatiskt: {rule}</translation>
     </message>
@@ -3172,7 +3237,7 @@
 <context>
     <name>PaperFoldStyle</name>
     <message>
-        <location filename="../../gui/_schema_strings.py" line="-398"/>
+        <location filename="../../gui/_schema_strings.py" line="-408"/>
         <source>Half slotted container (HSC)</source>
         <translation>Halv amerikanerlåda (HSC)</translation>
     </message>
@@ -4202,7 +4267,7 @@
         <translation>Läggs till H för panelhöjden på ämnet</translation>
     </message>
     <message>
-        <location line="+10"/>
+        <location line="+23"/>
         <source>Straight tuck end carton</source>
         <translation>Kartong med rak insticksförslutning</translation>
     </message>
@@ -4217,12 +4282,12 @@
         <translation>ECMA A: panellängd längs lockets gångjärnsbigg</translation>
     </message>
     <message>
-        <location line="-25"/>
+        <location line="-38"/>
         <source>B</source>
         <translation>B</translation>
     </message>
     <message>
-        <location line="+26"/>
+        <location line="+39"/>
         <source>ECMA B: the other base dimension</source>
         <translation>ECMA B: det andra bottenmåttet</translation>
     </message>
@@ -4237,17 +4302,17 @@
         <translation>ECMA H: höjd mellan sidoflikarnas biggar</translation>
     </message>
     <message>
-        <location line="-24"/>
+        <location line="-37"/>
         <source>Dimensions are</source>
         <translation>Måtten är</translation>
     </message>
     <message>
-        <location line="+25"/>
+        <location line="+22"/>
         <source>crease: A, B, H crease centre to crease centre (the ECMA convention); inside: inner dimensions of the carton</source>
         <translation>bigg till bigg: A, B, H från biggmitt till biggmitt (ECMA:s konvention); invändigt: kartongens invändiga mått</translation>
     </message>
     <message>
-        <location line="-23"/>
+        <location line="-20"/>
         <source>crease</source>
         <translation>bigg till bigg</translation>
     </message>
@@ -4282,7 +4347,7 @@
         <translation>H-tillägg</translation>
     </message>
     <message>
-        <location line="+18"/>
+        <location line="+30"/>
         <source>Added to H to get the panel size on the blank</source>
         <translation>Läggs till H för panelens mått på ämnet</translation>
     </message>
@@ -4297,22 +4362,22 @@
         <translation>Hur långt lockbiggarna ligger bortom sidoflikarnas biggar</translation>
     </message>
     <message>
-        <location line="-265"/>
+        <location line="-277"/>
         <source>Lid depth</source>
         <translation>Lockdjup</translation>
     </message>
     <message>
-        <location line="+266"/>
+        <location line="+278"/>
         <source>Depth of the lid from its hinge to the tuck flap crease</source>
         <translation>Lockets djup från gångjärnsbiggen till insticksflikens bigg</translation>
     </message>
     <message>
-        <location line="+1"/>
+        <location line="-13"/>
         <source>B - T</source>
         <translation>B - T</translation>
     </message>
     <message>
-        <location line="+1"/>
+        <location line="+14"/>
         <source>Depth of the tuck flap</source>
         <translation>Insticksflikens djup</translation>
     </message>
@@ -4357,12 +4422,12 @@
         <translation>insticksflikens sidospel + T</translation>
     </message>
     <message>
-        <location line="-263"/>
+        <location line="-274"/>
         <source>Dust flap length</source>
         <translation>Dammflikens längd</translation>
     </message>
     <message>
-        <location line="+264"/>
+        <location line="+275"/>
         <source>Depth of the dust (side) flaps</source>
         <translation>Djup på dammflikarna (sidoflikarna)</translation>
     </message>
@@ -4412,7 +4477,7 @@
         <translation>0,25 x biggens längd</translation>
     </message>
     <message>
-        <location line="-38"/>
+        <location line="-49"/>
         <source>Width of the glue flap</source>
         <translation>Limflikens bredd</translation>
     </message>
@@ -4912,7 +4977,57 @@
         <translation>Fiberriktning (maskinriktning) på ämnet som det är ritat: lodrät går längs H. ECMA anger symbolen, ingen regel</translation>
     </message>
     <message>
-        <location line="+32"/>
+        <location line="+1"/>
+        <source>Glued end (seal end) carton, full overlapping flaps</source>
+        <translation>Kartong med limmade ändar, helt överlappande flikar</translation>
+    </message>
+    <message>
+        <location line="+2"/>
+        <source>ECMA H: height of the carton, end crease to end crease</source>
+        <translation>ECMA H: kartongens höjd, från ändbigg till ändbigg</translation>
+    </message>
+    <message>
+        <location line="+2"/>
+        <source>0 for crease, 3T for inside (three layers at each end)</source>
+        <translation>0 för bigg till bigg, 3T för invändigt (tre lager i varje ände)</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>Outer flap depth</source>
+        <translation>Ytterflikens djup</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>Depth of panel 3&apos;s flap, the last closing flap, which covers the whole end</source>
+        <translation>Djup på panel 3:s flik, den sist stängda fliken, som täcker hela änden</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>Inner flap depth</source>
+        <translation>Innerflikens djup</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>Depth of panel 1&apos;s flap, under the outer flap</source>
+        <translation>Djup på panel 1:s flik, under ytterfliken</translation>
+    </message>
+    <message>
+        <location line="+2"/>
+        <source>Dust flap depth</source>
+        <translation>Dammflikarnas djup</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>Depth of the flaps on the B panels, innermost</source>
+        <translation>Djup på flikarna på B-panelerna, innerst</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>min(B, (A - T)/2)</source>
+        <translation>min(B; (A - T)/2)</translation>
+    </message>
+    <message>
+        <location line="+30"/>
         <source>Reverse tuck end carton</source>
         <translation>Kartong med omvänd insticksförslutning</translation>
     </message>
@@ -5097,12 +5212,12 @@
         <translation>ECMA B: gavlarnas längd</translation>
     </message>
     <message>
-        <location line="+1"/>
+        <location line="-77"/>
         <source>H</source>
         <translation>H</translation>
     </message>
     <message>
-        <location line="+1"/>
+        <location line="+78"/>
         <source>ECMA H: wall height</source>
         <translation>ECMA H: vägghöjd</translation>
     </message>

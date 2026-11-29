@@ -9,6 +9,19 @@
   "length_allowance",
   "width_allowance"
  ],
+ "ECMA A10.10.03.03": [
+  "dimensions",
+  "dust_flap_depth",
+  "glue_flap_taper",
+  "glue_flap_width",
+  "grain",
+  "height_allowance",
+  "inner_flap_depth",
+  "joint_gap",
+  "length_allowance",
+  "outer_flap_depth",
+  "width_allowance"
+ ],
  "ECMA A20.20.01.01": [
   "arc_segments",
   "dimensions",

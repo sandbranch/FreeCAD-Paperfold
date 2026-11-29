@@ -961,3 +961,15 @@ comparatively mechanical once the math is right.
   r^2 (tan(t/2) - t/2) per corner, ECMA mirrored arcs). 29 Swedish texts.
   831 pytest (3.14), 834 (3.11), PAPERFOLD-STYLES-OK, -FEATURE-OK; blanks
   of 0427 and 0711 rendered and compared with the drawings.
+- 2026-11-29: ECMA styles (piece 3). Surveyed the ECMA PDF (page index of
+  codes from `codes.txt` split on form feeds: group A pp. 19 to 32, B pp.
+  36 to 44, C (non-rectangular) pp. 48 to 51). First: ECMA A10.10.03.03
+  seal end (p. 20, zoom `h20-020.png`), chosen as the commonest glued
+  end carton with the clearest drawing. `styles/ecma_a10_10_03_03.py`
+  builds on the sleeve (its layout, mirrored against p. 20's drawing,
+  same panel numbering): dust flaps layer -1, panel 1 flap 0, panel 3
+  (last closing) +1; depths B, B - T, min(B, (A - T)/2); inside mode aH
+  3T (inside exact). Stages body, joint, minor, major, major_over.
+  `tests/test_ecma_a10_10_03_03.py` (9, negative controls on each layer).
+  20 Swedish texts. 845 pytest (3.14), 848 (3.11), PAPERFOLD-STYLES-OK,
+  blank compared with p. 20.

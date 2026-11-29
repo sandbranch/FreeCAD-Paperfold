@@ -4,12 +4,13 @@ A FreeCAD workbench (in progress) for parametric structural packaging
 dielines from the FEFCO (corrugated) and ECMA (folding carton) style codes.
 
 Status: milestones 1 to 6 of the plan in `CLAUDE.md`, milestone 7
-prepared but not submitted. The pure-Python geometry core has 21
+prepared but not submitted. The pure-Python geometry core has 22
 styles: FEFCO 0200, 0201, 0203 (slotted cases), 0215 and 0216 (slotted
 cases with a snap-lock bottom), 0301 (telescope box of
 two cornered trays), 0320 (full telescope, body and lid), 0409 and 0410 (wrap-arounds), 0421, 0426, 0427 and 0427.1
 (die-cut folders with a tuck-in lid; 0427.1 in two pieces), 0601 (rigid box with two end
-pieces), 0711 (crash-lock bottom) and ECMA A01.01.00.00 (sleeve), A20.20.01.01 and
+pieces), 0711 (crash-lock bottom) and ECMA A01.01.00.00 (sleeve), A10.10.03.03
+(seal end carton, glued full overlapping flaps), A20.20.01.01 and
 A20.20.03.01 (straight and reverse tuck end cartons), A20.21.03.03 (tuck
 end carton with a hanging tab and euro slot), A60.20.00.03 (crash-lock bottom carton) and
 B40.20.00.00 (glued four-corner tray). In FreeCAD, the PaperFold
@@ -660,6 +661,7 @@ mountains.
 | FEFCO 0601 | Rigid box, body with lid and two end pieces | 12th p. 82; 11th p. 57 | inside exact, end pieces inside the flaps, ledges under the lid, no interference |
 | FEFCO 0711 | Crash-lock bottom case | 12th p. 92 (default cut details); 11th p. 61 | inside exact; the L flaps' interlock is an expected overlap |
 | ECMA A01.01.00.00 | Sleeve | ECMA code p. 19, closures pp. 17 to 18 | inside exact, open both ends (inside length = H) |
+| ECMA A10.10.03.03 | Glued end (seal end) carton, full overlapping flaps | ECMA code p. 20, closures p. 18, coding p. 17 | inside exact (3T height allowance in inside mode), three layers at each end, only the glue flap ends under panel 4's dust flaps (expected) |
 | ECMA A20.20.01.01 | Straight tuck end | ECMA code p. 24, coding p. 17 | both tucks land in panel 3 |
 | ECMA A20.20.03.01 | Reverse tuck end | ECMA code pp. 6 to 8, 17, 25 | tucks land in panels 3 and 1 |
 | ECMA A20.21.03.03 | Tuck end with hanging tab (euro slot) | ECMA code p. 25 (600 dpi), pp. 17 to 18, options p. 88 | as A20.20.03.01; folded tab half behind the tab, clear of the lid |
@@ -984,6 +986,19 @@ proportions read off each drawing: FEFCO nick 0.13 x flap depth, chamfer
 lead-in 45 degrees one notch width each way, taper 0.1 x depth. Setting the
 nick to the corner clearance and the rest to 0 gives the plain outline.
 They only take board off the L flaps; the fold check is unchanged.
+
+**A10.10.03.03** (seal end, ECMA p. 20): the sleeve's four panels and
+glue flap, with a flap on every panel at both ends, closure 10 "full
+overlapping", the last closing flap on panel 3 (03.03), erection A. Each
+end closes in three layers: dust flaps on the B panels innermost (one
+caliper in), panel 1's flap at the end crease, panel 3's flap one caliper
+out. Panel 3's flap covers the whole end (depth B), panel 1's is B - T
+deep (stops T/2 short of panel 3's inner face) and T in from the panel 2
+side, 2T from the glue seam; dust flaps T in from the side walls, depth
+min(B, (A - T)/2). Inside mode: allowances T, T, 3T. ECMA draws the glue
+flap on the left (panels A, B, A, B); here the layout is the sleeve's
+(B, A, B, A, glue flap right), its mirror image with the same panel
+numbers. Unconfirmed: the three flap depths (ECMA draws all about B).
 
 **B40.20.00.00**: base A x B, four single walls H, a corner glue flap at
 each end of the two A walls (40 "glued tray with 4 single walls", 20
