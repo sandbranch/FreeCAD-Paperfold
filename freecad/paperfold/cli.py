@@ -251,7 +251,8 @@ def parser() -> argparse.ArgumentParser:
     p = sub.add_parser("spec", help="write a dimensioned specification sheet (.pdf, .svg)")
     _dims(p)
     p.add_argument("-o", "--output", required=True)
-    p.add_argument("--sheet", default="auto", help="auto, A3, A2, A1 or A0")
+    p.add_argument("--sheet", default="auto",
+                   help="auto (A3 or larger), A4 (notes on a second page), A3, A2, A1 or A0")
     p.add_argument("--scale", type=float, help="n of 1:n (default: largest that fits)")
     for opt in ("board", "customer", "job", "drawing-no", "drawn-by", "date", "title"):
         p.add_argument(f"--{opt}", default="")

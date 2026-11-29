@@ -734,3 +734,22 @@ comparatively mechanical once the math is right.
   controls; 439 pytest; PAPERFOLD-STYLES-OK and -GUISTYLES-OK (18 styles);
   blanks and fold renders looked at against the 12th edition. Swedish
   texts added. 0215/0216: the 12th edition was not checked for them.
+- 2026-11-29: spec sheet dimensions and A4 (piece 5). `_positions` now
+  takes every straight crease (frac 0). `_chain_tiers()`: a label goes on
+  the line if it fits its span (span > text + 4.5 mm), else on the lowest
+  tier (3.4 mm steps) whose span is free (1.2 mm gap), with a grey leader;
+  `_dim_chain` returns the top tier and the overall dimension is placed
+  beyond it. Sheet sizing no longer uses a fixed 30 mm DIM_ROOM on all
+  sides: `layout.rooms(n)` computes the room the top and left chains need
+  at each candidate scale (tiers depend on scale), 8 mm right and below,
+  blank centred in what is left. A4 added to SHEETS (auto still A3 and up:
+  `AUTO_SHEETS`); notes go to a second page on A4 or whenever they do not
+  fit the band (`Sheet.pages`, `_notes_page`, "Notes: see page 2." in the
+  band or under the legend, "page 1 of 2" in the title block). PDF writer
+  split into `_pdf_content` + multi-page objects (fonts shared, /Count n);
+  SVG stacks pages in `<g id="pageN">` 10 mm apart. Tests: every straight
+  crease's coordinate is in a chain and no two dimension labels overlap
+  (all 18 styles, auto and A2), A4 two pages (qpdf, /Count 2, SVG height),
+  CLI `--sheet A4`. Rendered and looked at: ECMA RTE A3 and A4 (both
+  pages), 0711, 0427 (tiered 6 and 9 mm labels). 458 pytest (3.14 and
+  3.11), PAPERFOLD-STYLES-OK, PAPERFOLD-TASKPANEL-OK.

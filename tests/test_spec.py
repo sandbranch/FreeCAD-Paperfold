@@ -171,3 +171,78 @@ def test_pdf_structure(folder, tmp_path):
 def test_every_kind_of_style_lays_out(code, dims):
     sh = layout(get_style(code)(*dims))
     assert sh.info["blank"][0] > 0 and to_pdf(sh)[:4] == b"%PDF"
+
+
+def _label_boxes(sheet):
+    from freecad.paperfold.core.spec import DIM_TEXT, text_width as tw
+
+    out = []
+    for p in sheet.prims:
+        if p.kind != "text" or p.size != DIM_TEXT:
+            continue
+        (x, y), = p.pts
+        w, h = tw(p.text, p.size), 0.75 * p.size
+        if p.angle:
+            out.append((x - h, y - w / 2, x, y + w / 2))
+        else:
+            out.append((x - w / 2, y - h, x + w / 2, y))
+    return out
+
+
+ALL_STYLES = [
+    ("0200", (300, 200, 150, 4)), ("0201", (300, 200, 150, 4)), ("0203", (300, 200, 150, 4)),
+    ("0301", (300, 200, 150, 4)), ("0320", (300, 200, 150, 4)), ("0409", (300, 200, 150, 4)),
+    ("0410", (300, 200, 150, 4)), ("0421", (300, 200, 100, 3)), ("0426", (300, 200, 100, 3)),
+    ("0427", (300, 200, 100, 3)), ("0601", (300, 200, 150, 3)), ("0711", (300, 200, 150, 4)),
+    ("A01.01.00.00", (60, 30, 120, 0.5)), ("A20.20.01.01", (60, 30, 120, 0.5)),
+    ("A20.20.03.01", (60, 30, 120, 0.5)), ("A20.21.03.03", (60, 30, 120, 0.5)),
+    ("A60.20.00.03", (60, 30, 120, 0.5)), ("B40.20.00.00", (200, 150, 50, 0.5)),
+]
+
+
+@pytest.mark.parametrize("code,dims", ALL_STYLES)
+def test_every_crease_dimensioned_without_label_collisions(code, dims):
+    from freecad.paperfold.core import LineType
+
+    p = get_style(code)(*dims)
+    for kw in ({}, {"sheet": "A2"}):
+        sh = layout(p, **kw)
+        # every straight crease's position is in a chain
+        for e in p.edges:
+            if e.line_type is LineType.CREASE and not e.is_arc:
+                for ax, key in ((0, "x_positions"), (1, "y_positions")):
+                    if abs(e.start[ax] - e.end[ax]) < 1e-6:
+                        assert any(abs(e.start[ax] - v) < 0.011 for v in sh.info[key])
+        boxes = _label_boxes(sh)
+        for i, a in enumerate(boxes):
+            for b in boxes[i + 1:]:
+                overlap = (min(a[2], b[2]) - max(a[0], b[0]), min(a[3], b[3]) - max(a[1], b[1]))
+                assert not (overlap[0] > 0.05 and overlap[1] > 0.05), (code, kw, a, b)
+        pts = [q for prim in sh.prims for q in prim.pts]
+        assert all(10 - 1e-6 <= x <= sh.width - 10 + 1e-6 and
+                   10 - 1e-6 <= y <= sh.height - 10 + 1e-6 for x, y in pts)
+
+
+def test_a4_puts_the_notes_on_page_two(tmp_path):
+    import shutil
+    import subprocess
+
+    p = get_style("A20.20.03.01")(60, 30, 120, 0.5)
+    sh = layout(p, sheet="A4")
+    assert (sh.width, sh.height) == SHEETS["A4"] and len(sh.pages) == 1
+    page1 = "\n".join(texts(sh))
+    page2 = "\n".join(q.text for q in sh.pages[0] if q.kind == "text")
+    assert "Notes: see page 2." in page1 and "page 1 of 2" in page1
+    assert "Unconfirmed proportions" not in page1 and "Unconfirmed proportions" in page2
+    assert "page 2 of 2" in page2
+    # the auto sheet still keeps the notes in the band on one page
+    assert layout(p).pages == [] and not layout(p).info["notes_page"]
+    out = write(p, str(tmp_path / "a4.pdf"), sheet="A4")
+    data = open(out, "rb").read()
+    assert b"/Count 2" in data and data.count(b"/Type /Page ") == 2
+    if shutil.which("qpdf"):
+        assert subprocess.run(["qpdf", "--check", out], capture_output=True).returncode == 0
+    svg = to_svg(sh)
+    root = ET.fromstring(svg.encode("utf-8"))
+    assert root.get("height") == f"{2 * 210 + 10}mm"
+    assert len([g for g in root if g.tag.endswith("g")]) == 2

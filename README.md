@@ -563,9 +563,11 @@ snapshot; rerun it after editing the Box.
 
 `core/spec.py` (pure Python, no dependencies) lays out a dimensioned
 sheet and writes it as PDF or SVG: the flat blank to a standard scale with
-its line types, chain dimensions between the main creases across and along
-the blank (creases at least a fifth of the blank long), the overall blank
-size, a line legend (only the line types the blank uses), the grain or
+its line types, chain dimensions between every straight crease across and
+along the blank (a label too long for its span moves out to the lowest free
+tier above the chain, joined to its span by a thin leader; the room above
+and left of the blank grows with the tiers, and the overall dimension sits
+beyond them), the overall blank size, a line legend (only the line types the blank uses), the grain or
 flute arrow, notes (the face it is drawn from, the grain rule, the
 parameters PaperFold marks as unconfirmed) and a title block: style code
 and name, box dimensions as the standard gives them, board and caliper,
@@ -581,7 +583,10 @@ write(get_style("0426")(300, 200, 100, 3, flute_direction="horizontal"),
 ```
 
 `sheet` is `"auto"` (A3 at the largest standard scale that fits, 1:1 to
-1:50, else a larger sheet) or `"A3"` to `"A0"`; `scale=1` with
+1:50, else a larger sheet) or `"A4"` to `"A0"`. On A4 the band holds the
+line legend and the title block and the notes go on a second page (also on
+any sheet whose band cannot hold them): the PDF gets two pages, the SVG
+the two pages stacked, and the title block says "page 1 of 2"; `scale=1` with
 `sheet="A0"` gives a full size plot. In FreeCAD the *Specification
 sheet...* command and `fc.spec.write_spec_sheet(obj, path, **kw)` (works in
 FreeCADCmd) use the same code.

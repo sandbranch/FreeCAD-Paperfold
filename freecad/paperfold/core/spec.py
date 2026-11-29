@@ -6,13 +6,16 @@ Python, no dependencies.
 
 The sheet is what goes to a customer for approval and to production with
 the die file: the flat blank drawn to a standard scale with its line
-types, the overall blank size, chain dimensions between the main creases
-across and along the blank, a line legend (cut, valley and mountain
+types, the overall blank size, chain dimensions between every straight
+crease across and along the blank (labels that do not fit their span
+stacked on tiers with leaders), a line legend (cut, valley and mountain
 crease, perforation, grain), the grain or flute direction arrow, notes
 (the face it is drawn from, parameters PaperFold marks as unconfirmed) and
 a title block (style code and name, box dimensions, board and caliper,
 blank size and area, knife and crease length, scale, sheet, date, and
-optional customer, job and drawing number fields).
+optional customer, job and drawing number fields). Sheets A3 to A0, and
+A4 with the notes moved to a second page (also whenever they do not fit
+the band); the PDF then has two pages, the SVG the two stacked.
 
 Why not TechDraw: checked in FreeCAD 1.1.4 (flatpak). In FreeCADCmd a
 TechDraw page computes and ``TechDraw.writeDXFPage`` works, but there is
@@ -47,7 +50,8 @@ from ._helvetica import REGULAR as _HELV_REGULAR
 from .export import _LOOK, grain_arrow, line_key
 from .pattern import FlatPattern, LineType
 
-SHEETS = {  # landscape, mm; A4 is too small for the band (title block, notes)
+SHEETS = {  # landscape, mm; on A4 the notes go to a second page
+    "A4": (297.0, 210.0),
     "A3": (420.0, 297.0),
     "A2": (594.0, 420.0),
     "A1": (841.0, 594.0),
@@ -56,7 +60,11 @@ SHEETS = {  # landscape, mm; A4 is too small for the band (title block, notes)
 SCALES = (1, 2, 2.5, 5, 10, 20, 25, 50)  # 1:n
 MARGIN = 10.0
 BAND = 52.0  # bottom band: legend, notes, title block
-DIM_ROOM = 30.0  # room for dimension chains round the blank
+DIM_TEXT = 2.5  # dimension text size, mm
+TIER = 3.4  # spacing of stacked dimension texts
+CHAIN_OFF = 9.0  # chain dimension line, from the blank's edge
+FAR_ROOM = 8.0  # space right of and below the blank (no dimensions there)
+AUTO_SHEETS = ("A3", "A2", "A1", "A0")  # "auto" never picks A4
 
 BLACK = (0.0, 0.0, 0.0)
 GREY = (0.45, 0.45, 0.45)
@@ -102,6 +110,8 @@ class Sheet:
     scale: float  # n of 1:n
     name: str
     info: dict
+    # further pages (primitives in the same sheet mm), e.g. the notes on A4
+    pages: list = field(default_factory=list)
 
 
 def _winansi(s) -> str:
@@ -153,10 +163,11 @@ def _sample(e, step_deg=3.0):
             for i in range(n)]
 
 
-def _positions(pattern: FlatPattern, axis: int, frac: float = 0.2) -> list[float]:
-    """Coordinates (x for axis 0, y for 1) of the main creases normal to
-    that axis (at least ``frac`` of the blank's extent the other way long),
-    plus the blank's two extremes, sorted and merged within 0.01 mm."""
+def _positions(pattern: FlatPattern, axis: int, frac: float = 0.0) -> list[float]:
+    """Coordinates (x for axis 0, y for 1) of the straight creases normal
+    to that axis (every panel and flap crease; with ``frac`` only those at
+    least that share of the blank's extent the other way long), plus the
+    blank's two extremes, sorted and merged within 0.01 mm."""
     x0, y0, x1, y1 = pattern.bbox
     other = (y1 - y0) if axis == 0 else (x1 - x0)
     vals = [(x0, x1)[0] if axis == 0 else y0, x1 if axis == 0 else y1]
@@ -183,16 +194,47 @@ def _arrowhead(tip, back_dir, size=2.2):
     return Prim("poly", [tip, a, b], width=0.1, fill=BLACK, closed=True)
 
 
+def _chain_tiers(sheet_pts, pattern_vals, size=DIM_TEXT):
+    """Where each label of a chain goes: tier 0 (on the line, inside its
+    segment) when it fits between the arrowheads, else the lowest tier
+    above it whose span is free of the labels already placed there (a
+    leader joins the label to its segment). Returns ``(labels, top)``:
+    per segment ``(text, mid, tier)``, and the highest tier used."""
+    labels, taken = [], {}
+    gap = 1.2  # clear space between neighbouring labels
+    for i in range(len(sheet_pts) - 1):
+        s0, s1 = sheet_pts[i], sheet_pts[i + 1]
+        text = _fmt(abs(pattern_vals[i + 1] - pattern_vals[i]))
+        tw = text_width(text, size)
+        mid = (s0 + s1) / 2
+        lo, hi = min(mid - tw / 2, mid + tw / 2), max(mid - tw / 2, mid + tw / 2)
+        if abs(s1 - s0) > tw + 4.5:
+            tier = 0
+        else:
+            tier = 1
+            while any(lo - gap < b and a < hi + gap for a, b in taken.get(tier, [])):
+                tier += 1
+        taken.setdefault(tier, []).append((lo, hi))
+        labels.append((text, mid, tier))
+    return labels, max((t for _, _, t in labels), default=0)
+
+
+def _chain_extent(top: int) -> float:
+    """Distance from a chain's line to the far edge of its highest label."""
+    return 1.0 + top * TIER + DIM_TEXT
+
+
 def _dim_chain(prims, sheet_pts, pattern_vals, axis, line_at, ext_from, text_side):
     """Chain dimension. ``sheet_pts``: sheet coordinates of the positions
     along the dimension direction; ``pattern_vals``: the same positions in
     pattern mm (for the labels); ``axis`` 0 = horizontal chain at sheet
     y ``line_at``, 1 = vertical chain at sheet x ``line_at``; extension
     lines start at ``ext_from`` (the blank's edge on the sheet);
-    ``text_side`` -1 puts text above / left of the line."""
+    ``text_side`` -1 puts text above / left of the line. Labels that do
+    not fit their segment stack on tiers away from the line
+    (:func:`_chain_tiers`). Returns the highest tier used."""
     gap = 1.0
-    lift = 0
-    for i, s in enumerate(sheet_pts):
+    for s in sheet_pts:
         if axis == 0:
             a = (s, ext_from + math.copysign(gap, line_at - ext_from))
             b = (s, line_at + math.copysign(1.5, line_at - ext_from))
@@ -200,10 +242,9 @@ def _dim_chain(prims, sheet_pts, pattern_vals, axis, line_at, ext_from, text_sid
             a = (ext_from + math.copysign(gap, line_at - ext_from), s)
             b = (line_at + math.copysign(1.5, line_at - ext_from), s)
         prims.append(Prim("line", [a, b], width=0.18, color=BLACK))
-    for i in range(len(sheet_pts) - 1):
+    labels, top = _chain_tiers(sheet_pts, pattern_vals)
+    for i, (label, mid, tier) in enumerate(labels):
         s0, s1 = sheet_pts[i], sheet_pts[i + 1]
-        val = abs(pattern_vals[i + 1] - pattern_vals[i])
-        label = _fmt(val)
         if axis == 0:
             p, q = (s0, line_at), (s1, line_at)
         else:
@@ -212,20 +253,28 @@ def _dim_chain(prims, sheet_pts, pattern_vals, axis, line_at, ext_from, text_sid
         u = ((q[0] - p[0]), (q[1] - p[1]))
         n = math.hypot(*u) or 1.0
         u = (u[0] / n, u[1] / n)
-        prims.append(_arrowhead(p, u))
-        prims.append(_arrowhead(q, (-u[0], -u[1])))
-        size = 2.5
-        tw = text_width(label, size)
-        fits = abs(s1 - s0) > tw + 4.5
-        off = 1.0 if fits else 3.6 + (3.2 if lift % 2 else 0.0)
-        lift = 0 if fits else lift + 1
-        mid = (s0 + s1) / 2
+        size = min(2.2, 0.45 * n) if n < 4.4 else 2.2  # small arrowheads on short spans
+        prims.append(_arrowhead(p, u, size))
+        prims.append(_arrowhead(q, (-u[0], -u[1]), size))
+        off = 1.0 + tier * TIER
+        if tier:
+            # leader from the segment up to just under the label
+            a, b = 0.4, off - 0.4
+            if axis == 0:
+                prims.append(Prim("line", [(mid, line_at + text_side * a),
+                                           (mid, line_at + text_side * b)],
+                                  width=0.13, color=GREY))
+            else:
+                prims.append(Prim("line", [(line_at + text_side * a, mid),
+                                           (line_at + text_side * b, mid)],
+                                  width=0.13, color=GREY))
         if axis == 0:
             prims.append(Prim("text", [(mid, line_at + text_side * off)], text=label,
-                              size=size, anchor="middle"))
+                              size=DIM_TEXT, anchor="middle"))
         else:
             prims.append(Prim("text", [(line_at + text_side * off, mid)], text=label,
-                              size=size, anchor="middle", angle=90.0))
+                              size=DIM_TEXT, anchor="middle", angle=90.0))
+    return top
 
 
 def _box_dims(pattern: FlatPattern) -> str:
@@ -253,24 +302,44 @@ def _grain_text(pattern: FlatPattern) -> str:
 def layout(pattern: FlatPattern, *, sheet: str = "auto", scale: float | None = None,
            board: str = "", customer: str = "", job: str = "", drawing_no: str = "",
            drawn_by: str = "", date: str | None = None, title: str = "") -> Sheet:
-    """Lay the sheet out. ``sheet`` "A3".."A0" or "auto" (A3 at the
+    """Lay the sheet out. ``sheet`` "A4".."A0" or "auto" (A3 at the
     largest standard scale that fits, else a larger sheet;
-    ``sheet="A0", scale=1`` for a full-size plot);
-    ``scale`` n of 1:n, or None for the largest standard scale that fits."""
+    ``sheet="A0", scale=1`` for a full-size plot; on A4, or whenever the
+    notes do not fit the band, they go on a second page, ``Sheet.pages``);
+    ``scale`` n of 1:n, or None for the largest standard scale that fits.
+    Every straight crease gets a chain dimension across or along the
+    blank; labels too long for their span stack on tiers with leaders, and
+    the room above and left of the blank grows to fit them."""
     x0, y0, x1, y1 = pattern.bbox
     bw, bh = x1 - x0, y1 - y0
+    xs = _positions(pattern, 0)
+    ys = _positions(pattern, 1)
+    ys_desc = list(reversed(ys))  # sheet top to bottom
+
+    def room(vals, n, flip=False):
+        """Space a side's dimensions need at 1:n: the chain (if any) and
+        the overall dimension beyond it."""
+        if len(vals) <= 2:
+            return CHAIN_OFF + _chain_extent(0) + 2.0
+        pts = [(-v if flip else v) / n for v in vals]
+        _, top = _chain_tiers(pts, vals)
+        return CHAIN_OFF + _chain_extent(top) + 3.0 + 1.0 + _chain_extent(0) + 2.0
+
+    def rooms(n):
+        return room(xs, n), room(ys_desc, n, flip=True)
 
     def fits(name, n):
         W, H = SHEETS[name]
-        aw = W - 2 * MARGIN - 2 * DIM_ROOM
-        ah = H - 2 * MARGIN - BAND - 2 * DIM_ROOM
+        rt, rl = rooms(n)
+        aw = W - 2 * MARGIN - rl - FAR_ROOM
+        ah = H - 2 * MARGIN - BAND - rt - FAR_ROOM
         return bw / n <= aw and bh / n <= ah
 
     if sheet == "auto":
         # A3 at the largest standard scale that fits (or the scale asked
         # for), else a larger sheet
         choice = None
-        for nm in SHEETS:
+        for nm in AUTO_SHEETS:
             cands = [scale] if scale else SCALES
             n = next((c for c in cands if fits(nm, c)), None)
             if n is not None:
@@ -297,9 +366,10 @@ def layout(pattern: FlatPattern, *, sheet: str = "auto", scale: float | None = N
     band_top = fy1 - BAND
     prims.append(Prim("line", [(fx0, band_top), (fx1, band_top)], width=0.35))
 
-    # blank, centred in the drawing area
-    cx = (fx0 + fx1) / 2
-    cy = (fy0 + band_top) / 2
+    # blank, centred in what the dimensions above and left of it leave
+    room_top, room_left = rooms(n)
+    cx = (fx0 + room_left + fx1 - FAR_ROOM) / 2
+    cy = (fy0 + room_top + band_top - FAR_ROOM) / 2
     ox = cx - (x0 + x1) / 2 * s
     oy = cy + (y0 + y1) / 2 * s
 
@@ -336,15 +406,16 @@ def layout(pattern: FlatPattern, *, sheet: str = "auto", scale: float | None = N
     # dimensions: chains of the main creases, overall size outside them
     bx0, by0 = T((x0, y1))  # sheet top left of the blank
     bx1, by1 = T((x1, y0))
-    xs = _positions(pattern, 0)
-    ys = _positions(pattern, 1)
+    over_x = over_y = CHAIN_OFF
     if len(xs) > 2:
-        _dim_chain(prims, [T((v, 0))[0] for v in xs], xs, 0, by0 - 9.0, by0, -1)
-    _dim_chain(prims, [bx0, bx1], [x0, x1], 0, by0 - 20.0, by0, -1)
-    ys_desc = list(reversed(ys))  # sheet top to bottom
+        top = _dim_chain(prims, [T((v, 0))[0] for v in xs], xs, 0, by0 - CHAIN_OFF, by0, -1)
+        over_x = CHAIN_OFF + _chain_extent(top) + 3.0
+    _dim_chain(prims, [bx0, bx1], [x0, x1], 0, by0 - over_x, by0, -1)
     if len(ys) > 2:
-        _dim_chain(prims, [T((0, v))[1] for v in ys_desc], ys_desc, 1, bx0 - 9.0, bx0, -1)
-    _dim_chain(prims, [by0, by1], [y1, y0], 1, bx0 - 20.0, bx0, -1)
+        top = _dim_chain(prims, [T((0, v))[1] for v in ys_desc], ys_desc, 1,
+                         bx0 - CHAIN_OFF, bx0, -1)
+        over_y = CHAIN_OFF + _chain_extent(top) + 3.0
+    _dim_chain(prims, [by0, by1], [y1, y0], 1, bx0 - over_y, bx0, -1)
 
     # legend (left of the band)
     lx, ly = fx0 + 4.0, band_top + 6.0
@@ -369,6 +440,7 @@ def layout(pattern: FlatPattern, *, sheet: str = "auto", scale: float | None = N
         prims.append(Prim("line", [(end, y - 1.0), (end - d * 2.0, y + 0.5)], width=0.35,
                           color=GREY))
     prims.append(Prim("text", [(lx + 19.0, y)], text="Grain / flute direction", size=2.6))
+    legend_bottom = y
 
     # notes (middle of the band)
     nx = fx0 + 112.0
@@ -388,15 +460,22 @@ def layout(pattern: FlatPattern, *, sheet: str = "auto", scale: float | None = N
             rest = rest[4:]
     title_x = fx1 - 150.0
     width_avail = title_x - nx - 4.0
-    prims.append(Prim("text", [(nx, ly)], text="Notes", size=3.2, bold=True))
     nsize = 2.4
-    k = 0
     for line in notes:
         while text_width(line, nsize) > width_avail and nsize > 1.6:
             nsize -= 0.1
-    for line in notes[:8]:
-        prims.append(Prim("text", [(nx, ly + 5.0 + k * 4.2)], text=line, size=nsize))
-        k += 1
+    in_band = (sheet != "A4" and len(notes) <= 8
+               and all(text_width(line, nsize) <= width_avail for line in notes))
+    if in_band:
+        prims.append(Prim("text", [(nx, ly)], text="Notes", size=3.2, bold=True))
+        for k, line in enumerate(notes):
+            prims.append(Prim("text", [(nx, ly + 5.0 + k * 4.2)], text=line, size=nsize))
+    elif width_avail >= text_width("Notes: see page 2.", 2.6) + 2:
+        prims.append(Prim("text", [(nx, ly)], text="Notes: see page 2.", size=2.6,
+                          bold=True))
+    else:  # no notes column (A4): say so under the legend
+        prims.append(Prim("text", [(lx, legend_bottom + 7.0)], text="Notes: see page 2.",
+                          size=2.6, bold=True))
 
     # title block (right of the band)
     tx0, ty0, tx1, ty1 = title_x, band_top, fx1, fy1
@@ -419,6 +498,7 @@ def layout(pattern: FlatPattern, *, sheet: str = "auto", scale: float | None = N
         ("Customer", customer or "-"),
         ("Job / dwg", f"{job or '-'} / {drawing_no or '-'}"),
         ("Scale", f"1:{_fmt(n)}   sheet {sheet}   {date}"
+         + ("" if in_band else "   page 1 of 2")
          + (f"   drawn {drawn_by}" if drawn_by else "")),
     ]
     head = title or "Packaging specification"
@@ -441,7 +521,38 @@ def layout(pattern: FlatPattern, *, sheet: str = "auto", scale: float | None = N
     info = {"sheet": sheet, "scale": n, "blank": (bw, bh), "blank_m2": blank_m2,
             "knife_mm": knife, "crease_mm": crease, "perf_mm": perf,
             "x_positions": xs, "y_positions": ys}
-    return Sheet(W, H, prims, n, sheet, info)
+    pages = []
+    if not in_band:
+        pages.append(_notes_page(W, H, notes, head=title or "Packaging specification",
+                                 ident=f"{pattern.style}  {m.get('name', '')}",
+                                 drawing_no=drawing_no, date=date))
+    info["notes_page"] = not in_band
+    return Sheet(W, H, prims, n, sheet, info, pages)
+
+
+def _notes_page(W, H, notes, *, head, ident, drawing_no, date):
+    """Second page: the notes in full, under a one line title."""
+    fx0, fy0, fx1, fy1 = MARGIN, MARGIN, W - MARGIN, H - MARGIN
+    out = [Prim("poly", [(fx0, fy0), (fx1, fy0), (fx1, fy1), (fx0, fy1)], width=0.5,
+                closed=True),
+           Prim("text", [(fx0 + 4.0, fy0 + 8.0)], text=head, size=3.6, bold=True),
+           Prim("text", [(fx1 - 4.0, fy0 + 8.0)], text="PaperFold", size=2.6,
+                anchor="end", color=GREY),
+           Prim("text", [(fx0 + 4.0, fy0 + 14.0)], text=ident, size=2.8),
+           Prim("text", [(fx1 - 4.0, fy0 + 14.0)],
+                text=f"{drawing_no or '-'}   {date}   page 2 of 2", size=2.6, anchor="end"),
+           Prim("line", [(fx0, fy0 + 17.0), (fx1, fy0 + 17.0)], width=0.25),
+           Prim("text", [(fx0 + 4.0, fy0 + 26.0)], text="Notes", size=3.2, bold=True)]
+    size = 3.0
+    width = fx1 - fx0 - 8.0
+    for line in notes:
+        while text_width(line, size) > width and size > 1.6:
+            size -= 0.1
+    y = fy0 + 33.0
+    for line in notes:
+        out.append(Prim("text", [(fx0 + 4.0, y)], text=line, size=size))
+        y += size * 1.6
+    return out
 
 
 # Writers ------------------------------------------------------------------
@@ -453,36 +564,47 @@ def _esc_xml(s: str) -> str:
             .replace('"', "&quot;"))
 
 
+PAGE_GAP = 10.0  # between stacked pages in the SVG
+
+
 def to_svg(pattern_or_sheet, **kw) -> str:
-    """The sheet as an SVG document (mm units)."""
+    """The sheet as an SVG document (mm units). A sheet with a second page
+    (the notes on A4) has the pages stacked top to bottom, PAGE_GAP apart."""
     sh = pattern_or_sheet if isinstance(pattern_or_sheet, Sheet) else layout(pattern_or_sheet, **kw)
 
     def col(c):
         return "#%02x%02x%02x" % tuple(round(v * 255) for v in c)
 
+    pages = [sh.prims] + list(sh.pages)
+    total = len(pages) * sh.height + (len(pages) - 1) * PAGE_GAP
     out = ['<?xml version="1.0" encoding="UTF-8"?>',
-           f'<svg xmlns="http://www.w3.org/2000/svg" xml:space="preserve" width="{_fmt(sh.width)}mm" '
-           f'height="{_fmt(sh.height)}mm" viewBox="0 0 {_fmt(sh.width)} {_fmt(sh.height)}">',
-           f'<desc>PaperFold specification sheet, {sh.name}, scale 1:{_fmt(sh.scale)}</desc>',
-           f'<rect width="{_fmt(sh.width)}" height="{_fmt(sh.height)}" fill="#ffffff"/>']
-    for p in sh.prims:
-        if p.kind in ("line", "poly"):
-            d = " ".join(f"{x:.3f},{y:.3f}" for x, y in p.pts)
-            tag = "polygon" if p.closed else "polyline"
-            dash = (f' stroke-dasharray="{" ".join(_fmt(v) if v else "0.01" for v in p.dash)}"'
-                    if p.dash else "")
-            fill = col(p.fill) if p.fill else "none"
-            out.append(f'<{tag} points="{d}" fill="{fill}" stroke="{col(p.color)}" '
-                       f'stroke-width="{p.width}"{dash} stroke-linecap="round" '
-                       f'stroke-linejoin="round"/>')
-        else:
-            (x, y), = p.pts
-            rot = f' transform="rotate({-p.angle:.1f} {x:.3f} {y:.3f})"' if p.angle else ""
-            weight = ' font-weight="bold"' if p.bold else ""
-            out.append(f'<text x="{x:.3f}" y="{y:.3f}" font-family="Helvetica, Arial, '
-                       f'sans-serif" font-size="{p.size:.2f}" text-anchor="{p.anchor}" '
-                       f'fill="{col(p.color)}"{weight}'
-                       f'{rot}>{_esc_xml(p.text)}</text>')
+           f'<svg xmlns="http://www.w3.org/2000/svg" xml:space="preserve" '
+           f'width="{_fmt(sh.width)}mm" height="{_fmt(total)}mm" '
+           f'viewBox="0 0 {_fmt(sh.width)} {_fmt(total)}">',
+           f'<desc>PaperFold specification sheet, {sh.name}, scale 1:{_fmt(sh.scale)}</desc>']
+    for k, prims in enumerate(pages):
+        dy = k * (sh.height + PAGE_GAP)
+        out.append(f'<g id="page{k + 1}" transform="translate(0 {_fmt(dy)})">')
+        out.append(f'<rect width="{_fmt(sh.width)}" height="{_fmt(sh.height)}" fill="#ffffff"/>')
+        for p in prims:
+            if p.kind in ("line", "poly"):
+                d = " ".join(f"{x:.3f},{y:.3f}" for x, y in p.pts)
+                tag = "polygon" if p.closed else "polyline"
+                dash = (f' stroke-dasharray="{" ".join(_fmt(v) if v else "0.01" for v in p.dash)}"'
+                        if p.dash else "")
+                fill = col(p.fill) if p.fill else "none"
+                out.append(f'<{tag} points="{d}" fill="{fill}" stroke="{col(p.color)}" '
+                           f'stroke-width="{p.width}"{dash} stroke-linecap="round" '
+                           f'stroke-linejoin="round"/>')
+            else:
+                (x, y), = p.pts
+                rot = f' transform="rotate({-p.angle:.1f} {x:.3f} {y:.3f})"' if p.angle else ""
+                weight = ' font-weight="bold"' if p.bold else ""
+                out.append(f'<text x="{x:.3f}" y="{y:.3f}" font-family="Helvetica, Arial, '
+                           f'sans-serif" font-size="{p.size:.2f}" text-anchor="{p.anchor}" '
+                           f'fill="{col(p.color)}"{weight}'
+                           f'{rot}>{_esc_xml(p.text)}</text>')
+        out.append("</g>")
     out.append("</svg>")
     return "\n".join(out) + "\n"
 
@@ -501,17 +623,14 @@ def _esc_pdf(s: str) -> str:
     return "".join(out)
 
 
-def to_pdf(pattern_or_sheet, **kw) -> bytes:
-    """The sheet as a one page vector PDF (PDF 1.4)."""
-    sh = pattern_or_sheet if isinstance(pattern_or_sheet, Sheet) else layout(pattern_or_sheet, **kw)
+def _pdf_content(prims, H) -> bytes:
     k = 72.0 / 25.4
-    H = sh.height
 
     def P(pt):
         return f"{pt[0] * k:.3f} {(H - pt[1]) * k:.3f}"
 
     ops = ["1 J 1 j"]
-    for p in sh.prims:
+    for p in prims:
         if p.kind in ("line", "poly"):
             ops.append(f"{p.width * k:.3f} w {p.color[0]:.3f} {p.color[1]:.3f} "
                        f"{p.color[2]:.3f} RG")
@@ -539,21 +658,34 @@ def to_pdf(pattern_or_sheet, **kw) -> bytes:
             ops.append(f"{p.color[0]:.3f} {p.color[1]:.3f} {p.color[2]:.3f} rg BT {font} "
                        f"{p.size * k:.3f} Tf {ca:.5f} {sa:.5f} {-sa:.5f} {ca:.5f} "
                        f"{P((sx, sy))} Tm ({_esc_pdf(p.text)}) Tj ET")
-    content = zlib.compress("\n".join(ops).encode("ascii"))
+    return zlib.compress("\n".join(ops).encode("ascii"))
+
+
+def to_pdf(pattern_or_sheet, **kw) -> bytes:
+    """The sheet as a vector PDF (PDF 1.4), one page per sheet page."""
+    sh = pattern_or_sheet if isinstance(pattern_or_sheet, Sheet) else layout(pattern_or_sheet, **kw)
+    k = 72.0 / 25.4
+    pages = [sh.prims] + list(sh.pages)
+    n = len(pages)
+    # objects: 1 catalog, 2 pages, 3 and 4 fonts, 5 info, then page + content pairs
+    first = 6
+    kids = " ".join(f"{first + 2 * i} 0 R" for i in range(n))
     objs = [
         b"<< /Type /Catalog /Pages 2 0 R >>",
-        b"<< /Type /Pages /Kids [3 0 R] /Count 1 >>",
-        (f"<< /Type /Page /Parent 2 0 R /MediaBox [0 0 {sh.width * k:.2f} "
-         f"{sh.height * k:.2f}] /Resources << /Font << /F1 5 0 R /F2 6 0 R >> >> "
-         f"/Contents 4 0 R >>").encode(),
-        f"<< /Length {len(content)} /Filter /FlateDecode >>\nstream\n".encode()
-        + content + b"\nendstream",
+        f"<< /Type /Pages /Kids [{kids}] /Count {n} >>".encode(),
         b"<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica /Encoding /WinAnsiEncoding >>",
         b"<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica-Bold "
         b"/Encoding /WinAnsiEncoding >>",
         (f"<< /Producer (PaperFold) /Title (PaperFold specification sheet, "
          f"{_esc_pdf(sh.info.get('style', ''))}) >>").encode(),
     ]
+    for i, prims in enumerate(pages):
+        content = _pdf_content(prims, sh.height)
+        objs.append((f"<< /Type /Page /Parent 2 0 R /MediaBox [0 0 {sh.width * k:.2f} "
+                     f"{sh.height * k:.2f}] /Resources << /Font << /F1 3 0 R /F2 4 0 R >> >> "
+                     f"/Contents {first + 2 * i + 1} 0 R >>").encode())
+        objs.append(f"<< /Length {len(content)} /Filter /FlateDecode >>\nstream\n".encode()
+                    + content + b"\nendstream")
     out = bytearray(b"%PDF-1.4\n%\xe2\xe3\xcf\xd3\n")
     offsets = []
     for i, body in enumerate(objs, 1):
@@ -563,7 +695,7 @@ def to_pdf(pattern_or_sheet, **kw) -> bytes:
     out += f"xref\n0 {len(objs) + 1}\n0000000000 65535 f \n".encode()
     for off in offsets:
         out += f"{off:010d} 00000 n \n".encode()
-    out += (f"trailer\n<< /Size {len(objs) + 1} /Root 1 0 R /Info {len(objs)} 0 R >>\n"
+    out += (f"trailer\n<< /Size {len(objs) + 1} /Root 1 0 R /Info 5 0 R >>\n"
             f"startxref\n{xref}\n%%EOF\n").encode()
     return bytes(out)
 
