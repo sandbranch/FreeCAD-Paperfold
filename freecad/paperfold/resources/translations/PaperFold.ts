@@ -2544,9 +2544,8 @@
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../gui/style_browser.py" line="+114"/>
+        <location filename="../../gui/style_browser.py" line="+98"/>
         <source>Click a blank to use that style</source>
-        <extracomment>sample inside dimensions (L, W, H, T) tried in turn per standard: FEFCO corrugated sizes, ECMA folding carton sizes (a tray needs a low one)</extracomment>
         <translation type="unfinished"></translation>
     </message>
 </context>
@@ -2555,6 +2554,51 @@
     <message>
         <location filename="../../gui/_core_strings.py" line="+12"/>
         <source>unknown language {code}; known: {known}</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>no sample size suits {style}</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>catalogue path must end in .pdf</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location line="+7"/>
+        <source>PaperFold style catalogue</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location line="+2"/>
+        <source>Parameters (as drawn)</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>* unconfirmed default: no public source gives it</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>{n} styles, each drawn at a sample size with its default parameters</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location line="+2"/>
+        <source>Page</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>FEFCO styles: inside dimensions; ECMA styles: crease centre to crease centre unless the style says otherwise.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>page {n} of {total}</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
@@ -2838,12 +2882,12 @@
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location line="+1"/>
+        <location line="-63"/>
         <source>caliper T {t} mm</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location line="+1"/>
+        <location line="+64"/>
         <source>caliper not given</source>
         <translation type="unfinished"></translation>
     </message>
@@ -2853,12 +2897,12 @@
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location line="+1"/>
+        <location line="-67"/>
         <source>cut {cut} m, crease {crease} m</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location line="+1"/>
+        <location line="+68"/>
         <source>1:{n}   sheet {sheet}   {date}</source>
         <translation type="unfinished"></translation>
     </message>
@@ -2938,12 +2982,12 @@
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location line="+1"/>
+        <location line="-77"/>
         <source>Style</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location line="+1"/>
+        <location line="-11"/>
         <source>Box</source>
         <translation type="unfinished"></translation>
     </message>
@@ -2968,7 +3012,7 @@
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location line="+1"/>
+        <location line="+85"/>
         <source>Customer</source>
         <translation type="unfinished"></translation>
     </message>

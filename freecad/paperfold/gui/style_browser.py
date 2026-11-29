@@ -18,16 +18,11 @@ except ImportError:  # older shims put the widgets in QtGui
     QtWidgets = QtGui
 
 from ..core import SCHEMAS, STYLES, LineType
+from ..core.catalogue import SAMPLES, sample_pattern  # noqa: F401 (re-exported)
 from ..core.pattern import arc_points
 from .i18n import tr_style, translate
 
 ICON_W, ICON_H = 120, 84
-#: sample inside dimensions (L, W, H, T) tried in turn per standard: FEFCO
-#: corrugated sizes, ECMA folding carton sizes (a tray needs a low one)
-SAMPLES = {
-    "FEFCO": [(300, 200, 150, 4), (300, 225, 150, 4), (400, 300, 120, 4)],
-    "ECMA": [(60, 30, 120, 0.5), (200, 150, 50, 0.5), (100, 60, 150, 0.5)],
-}
 COLOURS = {
     LineType.CUT: "#202020",
     LineType.CREASE: "#c0392b",
@@ -35,17 +30,6 @@ COLOURS = {
 }
 
 _cache: dict[tuple[str, int, int], QtGui.QPixmap] = {}
-
-
-def sample_pattern(code: str):
-    """The style's blank at the first sample size it accepts, or None."""
-    gen, schema = STYLES[code], SCHEMAS[code]
-    for dims in SAMPLES.get(schema.standard, SAMPLES["FEFCO"]):
-        try:
-            return gen(*dims)
-        except (ValueError, TypeError):
-            continue
-    return None
 
 
 def edge_points(e) -> list[tuple[float, float]]:

@@ -7,6 +7,7 @@
     paperfold spec 0427 300 200 100 3 -o box.pdf     specification sheet: .pdf .svg
     paperfold check 0427 300 200 100 3               fold it and check (exit 1 on problems)
     paperfold layout 0427 300 200 100 3 --sheet 1600x1200 -o sheet.dxf
+    paperfold catalogue -o styles.pdf                every style, one A4 page each
 
 Dimensions are L B H T (FEFCO: inside L x B x H; ECMA: A x B x H as the
 style's ``dimensions`` parameter says) in millimetres. Any style parameter
@@ -167,6 +168,14 @@ def cmd_spec(a) -> int:
     return 0
 
 
+def cmd_catalogue(a) -> int:
+    from .core.catalogue import write
+
+    codes = [style_key(c) for c in a.styles.split(",")] if a.styles else None
+    print(write(a.output, codes, lang=a.language, date=a.date or None))
+    return 0
+
+
 def cmd_check(a) -> int:
     from .core.fold import check, format_report
 
@@ -270,6 +279,14 @@ def parser() -> argparse.ArgumentParser:
         p.add_argument(f"--{opt}", default="")
     _lang(p)
     p.set_defaults(func=cmd_spec)
+
+    p = sub.add_parser("catalogue", help="write a PDF catalogue of the styles, one page "
+                       "each (blank at a sample size, its parameters)")
+    p.add_argument("-o", "--output", required=True, help="file name (.pdf)")
+    p.add_argument("--styles", default="", help="comma separated codes (default: all)")
+    p.add_argument("--date", default="", help="date printed on the pages (default: today)")
+    _lang(p)
+    p.set_defaults(func=cmd_catalogue)
 
     p = sub.add_parser("check", help="fold the blank and run the structural check "
                        "(exit status 1 on problems)")

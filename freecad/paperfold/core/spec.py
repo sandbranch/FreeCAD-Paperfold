@@ -690,8 +690,14 @@ def _pdf_content(prims, H) -> bytes:
 def to_pdf(pattern_or_sheet, **kw) -> bytes:
     """The sheet as a vector PDF (PDF 1.4), one page per sheet page."""
     sh = pattern_or_sheet if isinstance(pattern_or_sheet, Sheet) else layout(pattern_or_sheet, **kw)
+    pages = [(prims, sh.width, sh.height) for prims in [sh.prims] + list(sh.pages)]
+    return pdf_document(pages, f"PaperFold specification sheet, {sh.info.get('style', '')}")
+
+
+def pdf_document(pages, title: str) -> bytes:
+    """A PDF 1.4 document of ``pages``, each ``(primitives, width, height)``
+    in sheet millimetres (y down); also used by the style catalogue."""
     k = 72.0 / 25.4
-    pages = [sh.prims] + list(sh.pages)
     n = len(pages)
     # objects: 1 catalog, 2 pages, 3 and 4 fonts, 5 info, then page + content pairs
     first = 6
@@ -702,13 +708,12 @@ def to_pdf(pattern_or_sheet, **kw) -> bytes:
         b"<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica /Encoding /WinAnsiEncoding >>",
         b"<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica-Bold "
         b"/Encoding /WinAnsiEncoding >>",
-        (f"<< /Producer (PaperFold) /Title (PaperFold specification sheet, "
-         f"{_esc_pdf(sh.info.get('style', ''))}) >>").encode(),
+        f"<< /Producer (PaperFold) /Title ({_esc_pdf(title)}) >>".encode(),
     ]
-    for i, prims in enumerate(pages):
-        content = _pdf_content(prims, sh.height)
-        objs.append((f"<< /Type /Page /Parent 2 0 R /MediaBox [0 0 {sh.width * k:.2f} "
-                     f"{sh.height * k:.2f}] /Resources << /Font << /F1 3 0 R /F2 4 0 R >> >> "
+    for i, (prims, W, H) in enumerate(pages):
+        content = _pdf_content(prims, H)
+        objs.append((f"<< /Type /Page /Parent 2 0 R /MediaBox [0 0 {W * k:.2f} "
+                     f"{H * k:.2f}] /Resources << /Font << /F1 3 0 R /F2 4 0 R >> >> "
                      f"/Contents {first + 2 * i + 1} 0 R >>").encode())
         objs.append(f"<< /Length {len(content)} /Filter /FlateDecode >>\nstream\n".encode()
                     + content + b"\nendstream")

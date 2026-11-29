@@ -168,7 +168,17 @@ paperfold export 0201 300 200 150 4 -o rsc.dxf     # dieline: .dxf .svg .cf2 [--
 paperfold spec 0426 300 200 100 3 -o spec.pdf --board "C flute" --customer "Example AB"
 paperfold check 0320 300 200 150 4                 # fold check; exit status 1 on PROBLEMS
 paperfold layout 0427 200 150 60 3 --sheet 1600x1200 --common-line -o sheet.dxf
+paperfold catalogue -o styles.pdf [--styles 0201,0427.1] [--lang sv]
 ```
+
+`paperfold catalogue` writes a PDF catalogue of the styles: an index page,
+then one A4 page per style with its blank drawn at a sample size (the
+style browser's: FEFCO 300 x 200 x 150 T4, ECMA 60 x 30 x 120 T0.5, a
+tray 200 x 150 x 50) in the specification sheet's line styles, the size
+it was drawn at, the blank's size, area and rule lengths, and every
+parameter with the value it resolved to (`*` = unconfirmed default).
+Same PDF writer, fonts and translations as the specification sheet
+(`core/catalogue.py`, `spec.pdf_document`).
 
 Dimensions are L B H T in mm, read as the style reads them (FEFCO inside
 L x B x H; ECMA A x B x H crease to crease unless `-p dimensions=inside`).

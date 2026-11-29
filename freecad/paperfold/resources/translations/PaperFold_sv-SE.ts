@@ -2211,7 +2211,7 @@
     <message>
         <location line="+1"/>
         <source>Derive snap lock w flap tongue width automatically: B/2</source>
-        <translation>Beräkna snäpplåsets W-fliktungbredd automatiskt: B/2</translation>
+        <translation>Beräkna snäpplåsets tungbredd på W-fliken automatiskt: B/2</translation>
     </message>
     <message>
         <location line="+1"/>
@@ -2544,9 +2544,8 @@
         <translation>Beräkna {label} automatiskt: {rule}</translation>
     </message>
     <message>
-        <location filename="../../gui/style_browser.py" line="+114"/>
+        <location filename="../../gui/style_browser.py" line="+98"/>
         <source>Click a blank to use that style</source>
-        <extracomment>sample inside dimensions (L, W, H, T) tried in turn per standard: FEFCO corrugated sizes, ECMA folding carton sizes (a tray needs a low one)</extracomment>
         <translation>Klicka på ett ämne för att använda den typen</translation>
     </message>
 </context>
@@ -2556,6 +2555,51 @@
         <location filename="../../gui/_core_strings.py" line="+12"/>
         <source>unknown language {code}; known: {known}</source>
         <translation>okänt språk {code}; kända: {known}</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>no sample size suits {style}</source>
+        <translation>ingen provstorlek passar {style}</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>catalogue path must end in .pdf</source>
+        <translation>katalogens filnamn måste sluta på .pdf</translation>
+    </message>
+    <message>
+        <location line="+7"/>
+        <source>PaperFold style catalogue</source>
+        <translation>PaperFold typkatalog</translation>
+    </message>
+    <message>
+        <location line="+2"/>
+        <source>Parameters (as drawn)</source>
+        <translation>Parametrar (som ritat)</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>* unconfirmed default: no public source gives it</source>
+        <translation>* obekräftat standardvärde: ingen offentlig källa anger det</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>{n} styles, each drawn at a sample size with its default parameters</source>
+        <translation>{n} typer, var och en ritad i en provstorlek med sina standardparametrar</translation>
+    </message>
+    <message>
+        <location line="+2"/>
+        <source>Page</source>
+        <translation>Sida</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>FEFCO styles: inside dimensions; ECMA styles: crease centre to crease centre unless the style says otherwise.</source>
+        <translation>FEFCO-typer: invändiga mått; ECMA-typer: biggmitt till biggmitt om inte typen säger annat.</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>page {n} of {total}</source>
+        <translation>sida {n} av {total}</translation>
     </message>
     <message>
         <location line="+1"/>
@@ -2838,12 +2882,12 @@
         <translation>Fiberriktning (MD): vågrät på denna ritning (pil).</translation>
     </message>
     <message>
-        <location line="+1"/>
+        <location line="-63"/>
         <source>caliper T {t} mm</source>
         <translation>tjocklek T {t} mm</translation>
     </message>
     <message>
-        <location line="+1"/>
+        <location line="+64"/>
         <source>caliper not given</source>
         <translation>tjocklek inte angiven</translation>
     </message>
@@ -2853,12 +2897,12 @@
         <translation>skär {cut} m, bigg {crease} m, perf {perf} m</translation>
     </message>
     <message>
-        <location line="+1"/>
+        <location line="-67"/>
         <source>cut {cut} m, crease {crease} m</source>
         <translation>skär {cut} m, bigg {crease} m</translation>
     </message>
     <message>
-        <location line="+1"/>
+        <location line="+68"/>
         <source>1:{n}   sheet {sheet}   {date}</source>
         <translation>1:{n}   ark {sheet}   {date}</translation>
     </message>
@@ -2938,12 +2982,12 @@
         <translation>ritad av {name}</translation>
     </message>
     <message>
-        <location line="+1"/>
+        <location line="-77"/>
         <source>Style</source>
         <translation>Typ</translation>
     </message>
     <message>
-        <location line="+1"/>
+        <location line="-11"/>
         <source>Box</source>
         <translation>Låda</translation>
     </message>
@@ -2968,7 +3012,7 @@
         <translation>Stållängd</translation>
     </message>
     <message>
-        <location line="+1"/>
+        <location line="+85"/>
         <source>Customer</source>
         <translation>Kund</translation>
     </message>

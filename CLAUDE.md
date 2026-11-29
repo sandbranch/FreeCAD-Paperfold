@@ -986,3 +986,17 @@ comparatively mechanical once the math is right.
   `tests/test_ecma_a55_20_01_03.py` (8). 21 Swedish texts. 858 pytest
   (3.14), 861 (3.11), PAPERFOLD-STYLES-OK (23 styles); GUI renders of
   A10.10.03.03 and A55.20.01.03 looked at.
+- 2026-11-29: style catalogue (piece 4). `core/catalogue.py`: index page
+  + one A4 portrait page per style (blank fitted into a 186 x 134 mm box
+  in the spec sheet's line styles, dashes scaled down for small drawings;
+  box / board / blank / rule rows; parameters with resolved values in two
+  columns, labels ellipsised to fit, `*` unconfirmed; footer page n of N).
+  `spec.to_pdf` split into `pdf_document(pages, title)` (pages of any
+  size; spec output unchanged, spec tests pass). Sample sizes and
+  `sample_pattern` moved from `gui/style_browser.py` to the catalogue
+  module (the browser imports them; PAPERFOLD-TASKPANEL-OK). CLI
+  `paperfold catalogue -o x.pdf [--styles ...] [--date] [--lang]`.
+  `tests/test_catalogue.py` (5: samples for every style, primitives on
+  the page, /Count, pdftotext in English and Swedish, qpdf, CLI). 10
+  Swedish texts. 24-page catalogue rendered (pdftoppm) and looked at,
+  Swedish pages too. 863 pytest (3.14), 866 (3.11).
