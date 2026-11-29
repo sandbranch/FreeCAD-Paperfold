@@ -54,7 +54,7 @@ import FreeCAD as App
 import Part
 
 from ..core import STYLES, FlatPattern, get_schema, get_style, style_key
-from ..core.legacy import FORMAT, FORMAT_PROP, legacy_updates
+from ..core.legacy import FORMAT, FORMAT_PROP, legacy_updates, restore_warning
 from ..core.params import Param, StyleSchema
 from . import sketch as _sk
 
@@ -216,6 +216,35 @@ def _set_format(obj) -> None:
         setattr(obj, FORMAT_PROP, FORMAT)
 
 
+STATUS_PROP = "Status"
+
+
+def _show_status(obj, message) -> None:
+    """Show ``message`` (a core Msg, or "" to clear) in the Box's read-only
+    Status property, in the user's language when the GUI is up, and as a
+    warning in the report view."""
+    text = ""
+    if message:
+        text = str(message)
+        if App.GuiUp:
+            try:
+                from ..gui.i18n import tr_core
+                text = tr_core(message)
+            except Exception:  # noqa: BLE001 (English is fine)
+                pass
+    if STATUS_PROP not in obj.PropertiesList:
+        if not text:
+            return
+        obj.addProperty("App::PropertyString", STATUS_PROP, MAIN_GROUP,
+                        QT_TRANSLATE_NOOP("App::Property",
+                                          "Why the Box shows its saved blank, if it does"))
+        obj.setEditorMode(STATUS_PROP, 1)  # read only
+    if obj.getPropertyByName(STATUS_PROP) != text:
+        setattr(obj, STATUS_PROP, text)
+    if text:
+        App.Console.PrintWarning(f"{obj.Label}: {text}\n")
+
+
 def saved_values(obj) -> dict:
     """The Box's option properties and its L / W / H / T as plain values
     (lengths in mm), the input :func:`core.legacy.legacy_updates` takes."""
@@ -318,6 +347,18 @@ class BoxFeature:
             if name in obj.PropertiesList:
                 setattr(obj, name, value)
         _set_format(obj)  # migrated: resaving must not migrate again
+        # A Box this version cannot rebuild (W > L on a slotted case became
+        # an error in format 4) keeps the blank stored in the document and
+        # says why, instead of failing on the next recompute, which leaves
+        # it in an error state.
+        key, dims, kw = box_inputs(obj)
+        try:
+            get_style(key)(*dims, **kw)
+        except ValueError as e:
+            self.held = True
+            _show_status(obj, restore_warning(key, dims, e))
+        else:
+            _show_status(obj, "")
 
     def onChanged(self, obj, prop):
         # Only show and hide here. Resetting values on a Style change would
@@ -334,7 +375,17 @@ class BoxFeature:
 
     def execute(self, obj):
         key, dims, kw = box_inputs(obj)
-        pattern = get_style(key)(*dims, **kw)
+        try:
+            pattern = get_style(key)(*dims, **kw)
+        except ValueError as e:
+            if not getattr(self, "held", False):
+                raise
+            # restored Box this version cannot rebuild: keep its stored
+            # Shape and PatternJSON (the sketches follow PatternJSON)
+            _show_status(obj, restore_warning(key, dims, e))
+            return
+        self.held = False
+        _show_status(obj, "")
         text = json.dumps(pattern.to_dict())
         if obj.PatternJSON != text:
             obj.PatternJSON = text

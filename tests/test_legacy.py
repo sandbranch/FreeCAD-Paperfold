@@ -12,13 +12,27 @@ import os
 import pytest
 
 from freecad.paperfold.core import SCHEMAS, get_style
-from freecad.paperfold.core.legacy import FORMAT, FORMAT_PROP, STEPS, applies, legacy_updates
+from freecad.paperfold.core.legacy import (FORMAT, FORMAT_PROP, SLOTTED, STEPS, applies,
+                                           legacy_updates, restore_warning)
 
 from legacy_fixtures import (DATA, FIXTURES, dims_of, edge_set, kwargs_from, read_boxes,
                              restored_values)
 
-BOXES = [(os.path.basename(f)[7:-6], b) for f in FIXTURES for b in read_boxes(f)]
-IDS = [f"{c}-{b['label']}" for c, b in BOXES]
+ALL_BOXES = [(os.path.basename(f)[7:-6], b) for f in FIXTURES for b in read_boxes(f)]
+IDS = [f"{c}-{b['label']}" for c, b in ALL_BOXES]
+
+
+def _held(box) -> bool:
+    """A Box this version cannot rebuild: W > L on a slotted case (an
+    error since format 4). The FreeCAD Box keeps its saved blank and says
+    why (fc.feature, core.legacy.restore_warning)."""
+    p = box["props"]
+    return p["Style"] in SLOTTED and p["Width"] > p["Length"]
+
+
+#: the Boxes whose blanks the current version rebuilds
+BOXES = [(c, b) for c, b in ALL_BOXES if not _held(b)]
+HELD = [(c, b) for c, b in ALL_BOXES if _held(b)]
 
 # Known, deliberate change that is not blank geometry: before 56005ad an
 # outside 0201 joint tab had a mountain joint crease, which folds the tab
@@ -57,8 +71,16 @@ def test_fixtures_present():
     assert len(BOXES) > 80
 
 
-@pytest.mark.parametrize("commit,box", BOXES, ids=IDS)
+@pytest.mark.parametrize("commit,box", ALL_BOXES, ids=IDS)
 def test_reopened_blank_is_the_saved_one(commit, box):
+    if _held(box):
+        with pytest.raises(ValueError) as e:
+            _restored(box)
+        p = box["props"]
+        w = restore_warning(p["Style"], dims_of(p), e.value)
+        assert "Swap Length and Width" in w and "exceeds the length" in w
+        assert w.args["width"] == f"{p['Width']:g}"
+        return
     old = edge_set(box["props"]["PatternJSON"])
     new = edge_set(_restored(box))
     fixed = FOLD_FIXES.get((commit, box["label"]))
@@ -89,6 +111,21 @@ def test_edition_2022_changes_an_old_box(commit, box):
     frozen = (st == "FEFCO 0711" and "CrashCornerNick" not in p) or (
         st == "FEFCO 0427" and p.get("LockTabCount", 1) != 1)
     assert (old == new) if frozen else (old != new)
+
+
+def test_held_boxes_present():
+    # fixture Boxes saved with W > L before format 4 made it an error
+    assert {b["props"]["Style"] for _c, b in HELD} >= {"FEFCO 0201", "FEFCO 0711"}
+
+
+def test_restore_warning_other_errors():
+    from freecad.paperfold.core.messages import out_of_range
+    e = out_of_range("height")
+    w = restore_warning("FEFCO 0201", (300, 200, 10, 4), e)
+    assert "height out of range" in w and "Change the values" in w
+    # W > L on a style that is not a slotted case is not explained as that
+    w = restore_warning("FEFCO 0427", (200, 300, 100, 4), e)
+    assert "Swap" not in w
 
 
 def test_every_step_matters():

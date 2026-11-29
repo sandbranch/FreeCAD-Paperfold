@@ -755,10 +755,19 @@ take the newer drawing. Options added without a geometry change
 (`grain`, `flute_direction`) need nothing. A 0427 saved with an explicit
 `LockTabCount` other than 1 keeps it (Auto off).
 
+A Box saved with W > L on a slotted case (0200, 0201, 0203, 0216, 0320,
+0711), which format 4 made an error because its inner flaps overlapped,
+reopens with the blank stored in the document instead of an error state.
+Its read-only `Status` property and the report view say why and how to
+fix it ("Swap Length and Width to rebuild the Box"); once the values
+build again the Box rebuilds and the warning goes. Any other Box the
+current version cannot rebuild on reopening is kept the same way, with
+the generator's error in the warning.
+
 Checked against real old documents: `tests/data/legacy_<commit>.FCStd`,
 saved by FreeCAD running ten older commits (`tools/make_legacy_fixtures.sh`
-makes them from git worktrees), 338 Boxes over every style each version
-had. `tests/test_legacy.py` (pure Python, reads Document.xml) and
+makes them from git worktrees), 340 Boxes over every style each version
+had (two of them W > L slotted cases kept as saved). `tests/test_legacy.py` (pure Python, reads Document.xml) and
 `tests/freecad_legacy_check.py` (FreeCAD: open, recompute, compare with
 the saved PatternJSON, switch to 2022, resave and reopen) both find every
 blank unchanged edge for edge; with the legacy step disabled both fail.

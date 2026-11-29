@@ -9,7 +9,12 @@
         <translation>Formatet lådan sparades i (behåller gamla ämnen)</translation>
     </message>
     <message>
-        <location line="+66"/>
+        <location line="+27"/>
+        <source>Why the Box shows its saved blank, if it does</source>
+        <translation>Varför lådan visar sitt sparade ämne, om den gör det</translation>
+    </message>
+    <message>
+        <location line="+68"/>
         <source>FEFCO or ECMA style code</source>
         <translation>FEFCO- eller ECMA-kod för typen</translation>
     </message>
@@ -59,7 +64,7 @@
         <translation>Hela FlatPattern som JSON</translation>
     </message>
     <message>
-        <location line="+76"/>
+        <location line="+98"/>
         <source>The Box this sketch shows</source>
         <translation>Lådan som skissen visar</translation>
     </message>
@@ -3003,6 +3008,16 @@
     </message>
     <message>
         <location line="+1"/>
+        <source>Showing the blank saved in this document: this version cannot rebuild it from its values ({reason}). Change the values to rebuild the Box.</source>
+        <translation>Visar ämnet som sparats i dokumentet: den här versionen kan inte bygga om det från dess värden ({reason}). Ändra värdena för att bygga om lådan.</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>Showing the blank saved in this document: this version cannot rebuild it because the width ({width} mm) exceeds the length ({length} mm), which made the inner flaps overlap. FEFCO measures L along the longer side at the opening. Swap Length and Width to rebuild the Box.</source>
+        <translation>Visar ämnet som sparats i dokumentet: den här versionen kan inte bygga om det eftersom bredden ({width} mm) är större än längden ({length} mm), vilket fick innerflikarna att överlappa. FEFCO mäter L längs den längre sidan vid öppningen. Byt plats på längd och bredd (Length och Width) för att bygga om lådan.</translation>
+    </message>
+    <message>
+        <location line="+1"/>
         <source>{name} out of range</source>
         <translation>{name} utanför tillåtet intervall</translation>
     </message>
@@ -3067,12 +3082,12 @@
         <translation>Fiberriktning (MD): vågrät på denna ritning (pil).</translation>
     </message>
     <message>
-        <location line="-63"/>
+        <location line="-65"/>
         <source>caliper T {t} mm</source>
         <translation>tjocklek T {t} mm</translation>
     </message>
     <message>
-        <location line="+64"/>
+        <location line="+66"/>
         <source>caliper not given</source>
         <translation>tjocklek inte angiven</translation>
     </message>
@@ -3082,12 +3097,12 @@
         <translation>skär {cut} m, bigg {crease} m, perf {perf} m</translation>
     </message>
     <message>
-        <location line="-67"/>
+        <location line="-69"/>
         <source>cut {cut} m, crease {crease} m</source>
         <translation>skär {cut} m, bigg {crease} m</translation>
     </message>
     <message>
-        <location line="+68"/>
+        <location line="+70"/>
         <source>1:{n}   sheet {sheet}   {date}</source>
         <translation>1:{n}   ark {sheet}   {date}</translation>
     </message>
@@ -3167,7 +3182,7 @@
         <translation>ritad av {name}</translation>
     </message>
     <message>
-        <location line="-77"/>
+        <location line="-79"/>
         <source>Style</source>
         <translation>Typ</translation>
     </message>
@@ -3197,7 +3212,7 @@
         <translation>Stållängd</translation>
     </message>
     <message>
-        <location line="+85"/>
+        <location line="+87"/>
         <source>Customer</source>
         <translation>Kund</translation>
     </message>

@@ -9,7 +9,12 @@
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location line="+66"/>
+        <location line="+27"/>
+        <source>Why the Box shows its saved blank, if it does</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location line="+68"/>
         <source>FEFCO or ECMA style code</source>
         <translation type="unfinished"></translation>
     </message>
@@ -59,7 +64,7 @@
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location line="+76"/>
+        <location line="+98"/>
         <source>The Box this sketch shows</source>
         <translation type="unfinished"></translation>
     </message>
@@ -3003,6 +3008,16 @@
     </message>
     <message>
         <location line="+1"/>
+        <source>Showing the blank saved in this document: this version cannot rebuild it from its values ({reason}). Change the values to rebuild the Box.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>Showing the blank saved in this document: this version cannot rebuild it because the width ({width} mm) exceeds the length ({length} mm), which made the inner flaps overlap. FEFCO measures L along the longer side at the opening. Swap Length and Width to rebuild the Box.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location line="+1"/>
         <source>{name} out of range</source>
         <translation type="unfinished"></translation>
     </message>
@@ -3067,12 +3082,12 @@
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location line="-63"/>
+        <location line="-65"/>
         <source>caliper T {t} mm</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location line="+64"/>
+        <location line="+66"/>
         <source>caliper not given</source>
         <translation type="unfinished"></translation>
     </message>
@@ -3082,12 +3097,12 @@
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location line="-67"/>
+        <location line="-69"/>
         <source>cut {cut} m, crease {crease} m</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location line="+68"/>
+        <location line="+70"/>
         <source>1:{n}   sheet {sheet}   {date}</source>
         <translation type="unfinished"></translation>
     </message>
@@ -3167,7 +3182,7 @@
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location line="-77"/>
+        <location line="-79"/>
         <source>Style</source>
         <translation type="unfinished"></translation>
     </message>
@@ -3197,7 +3212,7 @@
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location line="+85"/>
+        <location line="+87"/>
         <source>Customer</source>
         <translation type="unfinished"></translation>
     </message>

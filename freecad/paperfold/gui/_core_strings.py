@@ -70,6 +70,8 @@ STRINGS = (
     QT_TRANSLATE_NOOP("PaperFoldCore", "the pattern has no closed outline"),
     QT_TRANSLATE_NOOP("PaperFoldCore", "the blank does not fit on the sheet"),
     QT_TRANSLATE_NOOP("PaperFoldCore", "{count} blanks on {w} x {h} mm, yield {sheet_yield} % of the sheet ({used} % of the used area), common line saves {saved} mm of knife"),
+    QT_TRANSLATE_NOOP("PaperFoldCore", "Showing the blank saved in this document: this version cannot rebuild it from its values ({reason}). Change the values to rebuild the Box."),
+    QT_TRANSLATE_NOOP("PaperFoldCore", "Showing the blank saved in this document: this version cannot rebuild it because the width ({width} mm) exceeds the length ({length} mm), which made the inner flaps overlap. FEFCO measures L along the longer side at the opening. Swap Length and Width to rebuild the Box."),
     QT_TRANSLATE_NOOP("PaperFoldCore", "{name} out of range"),
     QT_TRANSLATE_NOOP("PaperFoldCore", "a crease needs a fold direction"),
     QT_TRANSLATE_NOOP("PaperFoldCore", "only creases carry a fold direction"),

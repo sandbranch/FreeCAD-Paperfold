@@ -7,7 +7,10 @@ were saved by FreeCAD running older commits. For every Box: the blank after
 reopening and a full recompute is the one the old version saved, edge for
 edge; boxes of the styles that gained an ``edition`` come back as "2007"
 and change when switched to "2022"; a resaved document reopens unchanged
-(no second migration). Prints PAPERFOLD-LEGACY-OK.
+(no second migration). A Box this version cannot rebuild (W > L on a
+slotted case, an error since format 4) keeps its saved blank with a
+warning in its Status and rebuilds once L and W are swapped. Prints
+PAPERFOLD-LEGACY-OK.
 """
 
 import glob
@@ -52,7 +55,7 @@ def geometry(es):
 try:
     assert not App.GuiUp
     assert len(FIXTURES) >= 6, FIXTURES
-    n_boxes = n_edition = 0
+    n_boxes = n_edition = n_held = 0
     for path in FIXTURES:
         commit = os.path.basename(path)[7:-6]
         # a temporary copy, so the fixture itself is never written
@@ -63,6 +66,13 @@ try:
         boxes = [o for o in doc.Objects if is_box(o)]
         assert boxes, path
         saved = {b.Name: edges(b) for b in boxes}
+        # W > L on a slotted case: an error since format 4; such a Box keeps
+        # its saved blank and says why (Status, report view)
+        held = {b.Name: b.Shape.Area for b in boxes
+                if b.Style in SLOTTED and b.Width.Value > b.Length.Value}
+        n_held += len(held)
+        for name, area in held.items():
+            assert area > 0, (commit, name)
         pre_edition = commit in ("95e8963", "56005ad", "aeef340", "9508a89", "9f6ae42")
         for b in boxes:
             b.touch()
@@ -75,6 +85,13 @@ try:
         for b in boxes:
             n_boxes += 1
             new = edges(b)
+            status = b.getPropertyByName("Status") if "Status" in b.PropertiesList else ""
+            if b.Name in held:
+                assert "Swap Length and Width" in status, (commit, b.Label, status)
+                assert abs(b.Shape.Area - held[b.Name]) < 1e-6, (commit, b.Label)
+                assert len(b.Shape.Faces) >= 1
+            else:
+                assert status == "", (commit, b.Label, status)
             if (commit, b.Label) in FOLD_FIXES:
                 assert geometry(new) == geometry(saved[b.Name]), (commit, b.Label)
                 assert new != saved[b.Name]
@@ -115,6 +132,21 @@ try:
             n_edition += 1
             assert (edges(b) == saved[name]) if frozen else (edges(b) != saved[name]), \
                 (commit, b.Label)
+        # a held Box rebuilds once L and W are swapped, and the warning goes;
+        # the others stay held through a resave
+        fixed = sorted(held)[:1]
+        for name in fixed:
+            b = doc.getObject(name)
+            b.Length, b.Width = b.Width, b.Length
+        doc.recompute()
+        for name in held:
+            b = doc.getObject(name)
+            assert "Error" not in b.State and "Invalid" not in b.State, (commit, b.Label)
+            if name in fixed:
+                assert b.Status == "" and edges(b) != saved[name], (commit, b.Label)
+                assert abs(b.Shape.Area - held[name]) > 1, (commit, b.Label)
+            else:
+                assert "Swap Length and Width" in b.Status
         # resave and reopen: the document is current now, nothing migrates again
         after = {b.Name: (edges(b), b.getPropertyByName("Edition")
                           if "Edition" in b.PropertiesList else None) for b in boxes}
@@ -129,10 +161,16 @@ try:
             e, ed = after[b.Name]
             assert edges(b) == e, (commit, "resaved", b.Label)
             assert ed is None or b.Edition == ed
+            if b.Name in held and b.Name not in fixed:
+                assert "Swap Length and Width" in b.Status and "Error" not in b.State
+        bad = [(o.Label, o.State) for o in doc.Objects
+               if "Invalid" in o.State or "Error" in o.State]
+        assert not bad, (commit, "resaved", bad)
         App.closeDocument(doc.Name)
         os.remove(work)
         print(f"{commit}: {len(boxes)} boxes keep their blanks")
     assert n_edition >= 10, n_edition
+    assert n_held >= 2, n_held
     # new boxes take the current defaults
     doc = App.newDocument("LegacyNew")
     box = make_parametric_box("0427", 300, 200, 150, 4, doc=doc)
@@ -152,7 +190,7 @@ try:
     box = make_parametric_box("0711", 300, 200, 150, 4, doc=doc)
     assert box.CrashBCornerRadiusAuto and box.CrashBCornerRadius.Value > 0
     assert sum(e.is_arc for e in pattern_of(box).edges) == 4
-    print(f"{n_boxes} boxes, {n_edition} switched to 2022")
+    print(f"{n_boxes} boxes, {n_edition} switched to 2022, {n_held} kept their saved blank")
     print("PAPERFOLD-LEGACY-OK")
 except Exception:  # noqa: BLE001
     traceback.print_exc()

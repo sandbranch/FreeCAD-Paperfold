@@ -1080,3 +1080,33 @@ comparatively mechanical once the math is right.
   session's first Box is slow (about 6 s), and cProfile puts 5.86 of 5.90
   s inside FreeCAD's `Document.addObject` (type loading), not ours; so
   nothing to optimise. GUI-side (view provider colouring) not timed.
+- 2026-11-29: CI for the push of 7db7375 green (run 46236541420, pytest
+  and freecad jobs, hypothesis in the pip line). Held Boxes (piece 1): a
+  Box the current version cannot rebuild when its document is restored
+  (W > L on a slotted case, an error since format 4) keeps its stored
+  Shape and PatternJSON (sketches follow it) instead of going into an
+  error state. `BoxFeature.onDocumentRestored` tries the generator after
+  migrating; on ValueError the proxy is marked `held` (in memory, so it
+  is re-detected on every reopen) and `execute` keeps the stored blank
+  while the generator still fails. Why and how to fix: new read-only
+  `Status` property (added only when needed, cleared on the first good
+  rebuild) and a report view warning, text from
+  `core.legacy.restore_warning()` (Msg, translated with the GUI up; W > L
+  says "Swap Length and Width to rebuild the Box", other errors quote the
+  generator's). Fixture `legacy_8026c13.FCStd` regenerated with two W > L
+  extras (0201, 0711 at 200 x 300 x 150 T4). Tests: `test_legacy.py`
+  (held boxes raise and get the swap warning, other-error wording),
+  `freecad_legacy_check.py` (held boxes keep area and Status, no Error
+  after recompute, swapping L/W rebuilds and clears it, the other stays
+  held through resave/reopen; negative control with the hold disabled:
+  Invalid state). 3 Swedish texts. 1064 pytest (3.14 and 3.11),
+  PAPERFOLD-LEGACY-OK (340 boxes, 2 held), -FEATURE-OK, -STYLES-OK.
+  Left (stopped on the coordinator's request after piece 1): piece 2
+  (shrink tests/data, 5 MB: fewest boxes still covering every step, keep
+  test_every_step_matters; FCStd size is mostly Document.xml PatternJSON
+  per Box, so fewer boxes is the lever), piece 3 (0427 hinge relief nicks
+  and 3 pt lid flap crease inset; B20 chamfered slot ends and walls flush
+  with the lid as drawn, check it folds clean), piece 4 (GUI side timing:
+  view provider colouring, task panel preview updates, extend
+  tools/perf_check.py; optimise only above about 0.3 s). Not run this
+  round: the GUI i18n test (the new Status text is not in it).

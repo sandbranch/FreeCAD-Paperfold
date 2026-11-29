@@ -32,6 +32,8 @@ from __future__ import annotations
 
 from typing import Any, Callable
 
+from .messages import Msg, msg
+
 #: Hidden integer property of a Box: the format its document was saved in.
 FORMAT_PROP = "PaperFoldFormat"
 #: The current format. 1: 0215 tuck corners round by default. 2: ear
@@ -205,3 +207,24 @@ def legacy_updates(style: str, values: dict[str, Any]) -> dict[str, Any]:
         if applies(step, style, values):
             out.update(step[2](style, values))
     return out
+
+
+def restore_warning(style: str, dims: tuple, err: Exception) -> Msg:
+    """Why a restored Box keeps the blank stored in its document, and how
+    to fix it, when the current version cannot rebuild it from its values
+    (``err``, the generator's error; ``dims`` = (L, W, H, T)).
+
+    Format 4 made W > L an error on the slotted cases (the inner flaps
+    overlapped); an older document with such a Box opens with its old
+    blank and this explanation instead of an error that blanks it."""
+    L, W = float(dims[0]), float(dims[1])
+    if style in SLOTTED and W > L + 1e-9:
+        return msg("Showing the blank saved in this document: this version cannot rebuild "
+                   "it because the width ({width} mm) exceeds the length ({length} mm), "
+                   "which made the inner flaps overlap. FEFCO measures L along the longer "
+                   "side at the opening. Swap Length and Width to rebuild the Box.",
+                   width=f"{W:g}", length=f"{L:g}")
+    reason = err.args[0] if err.args else str(err)
+    return msg("Showing the blank saved in this document: this version cannot rebuild it "
+               "from its values ({reason}). Change the values to rebuild the Box.",
+               reason=reason)
