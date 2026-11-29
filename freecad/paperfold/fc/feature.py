@@ -57,6 +57,11 @@ from ..core import STYLES, FlatPattern, get_schema, get_style, style_key
 from ..core.params import Param, StyleSchema
 from . import sketch as _sk
 
+
+def QT_TRANSLATE_NOOP(context, text):  # noqa: N802 (marks text for lupdate)
+    return text
+
+
 OPTION_GROUP = "Options"
 MAIN_GROUP = "PaperFold"
 _PROP_TYPES = {
@@ -240,21 +245,29 @@ class BoxFeature:
         obj.Proxy = self
         self.Type = self.TYPE
         add = obj.addProperty
-        add("App::PropertyEnumeration", "Style", MAIN_GROUP, "FEFCO or ECMA style code")
+        add("App::PropertyEnumeration", "Style", MAIN_GROUP,
+            QT_TRANSLATE_NOOP("App::Property", "FEFCO or ECMA style code"))
         obj.Style = list(STYLES)
         obj.Style = style_key(style)
-        for name, tip in (("Length", "First main dimension (see the style)"),
-                          ("Width", "Second main dimension"),
-                          ("Height", "Third main dimension"),
-                          ("BoardThickness", "Board caliper T")):
+        for name, tip in (
+                ("Length", QT_TRANSLATE_NOOP("App::Property",
+                                             "First main dimension (see the style)")),
+                ("Width", QT_TRANSLATE_NOOP("App::Property", "Second main dimension")),
+                ("Height", QT_TRANSLATE_NOOP("App::Property", "Third main dimension")),
+                ("BoardThickness", QT_TRANSLATE_NOOP("App::Property", "Board caliper T"))):
             add("App::PropertyLength", name, MAIN_GROUP, tip)
         obj.Length, obj.Width, obj.Height, obj.BoardThickness = 300, 200, 150, 4
-        add("App::PropertyString", "StyleName", MAIN_GROUP, "Name of the style")
+        add("App::PropertyString", "StyleName", MAIN_GROUP,
+            QT_TRANSLATE_NOOP("App::Property", "Name of the style"))
         add("App::PropertyString", "ViewedFrom", MAIN_GROUP,
-            "Face the blank is drawn from (inside: FEFCO, outside: ECMA printed side)")
-        add("App::PropertyLength", "BlankWidth", MAIN_GROUP, "Width of the flat blank")
-        add("App::PropertyLength", "BlankHeight", MAIN_GROUP, "Height of the flat blank")
-        add("App::PropertyString", "PatternJSON", MAIN_GROUP, "The full FlatPattern as JSON")
+            QT_TRANSLATE_NOOP("App::Property", "Face the blank is drawn from (inside: FEFCO, "
+                                               "outside: ECMA printed side)"))
+        add("App::PropertyLength", "BlankWidth", MAIN_GROUP,
+            QT_TRANSLATE_NOOP("App::Property", "Width of the flat blank"))
+        add("App::PropertyLength", "BlankHeight", MAIN_GROUP,
+            QT_TRANSLATE_NOOP("App::Property", "Height of the flat blank"))
+        add("App::PropertyString", "PatternJSON", MAIN_GROUP,
+            QT_TRANSLATE_NOOP("App::Property", "The full FlatPattern as JSON"))
         for name in ("StyleName", "ViewedFrom", "BlankWidth", "BlankHeight", "PatternJSON"):
             obj.setEditorMode(name, 1)  # read only
         obj.setEditorMode("PatternJSON", 2)  # hidden
@@ -318,10 +331,11 @@ class LineSketch:
     def __init__(self, obj, box, cls: str):
         obj.Proxy = self
         self.Type = self.TYPE
-        obj.addProperty("App::PropertyLink", "Box", MAIN_GROUP, "The Box this sketch shows")
+        obj.addProperty("App::PropertyLink", "Box", MAIN_GROUP,
+                        QT_TRANSLATE_NOOP("App::Property", "The Box this sketch shows"))
         obj.Box = box
         _sk._add_props(obj, [("LineClass", "App::PropertyString", MAIN_GROUP,
-                              "Line class", cls)])
+                              QT_TRANSLATE_NOOP("App::Property", "Line class"), cls)])
         obj.setEditorMode("LineClass", 1)
 
     def execute(self, obj):

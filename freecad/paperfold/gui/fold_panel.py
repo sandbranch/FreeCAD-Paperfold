@@ -19,6 +19,7 @@ except ImportError:  # older shims put the widgets in QtGui
     QtWidgets = QtGui
 
 from ..resources import icon
+from .i18n import translate
 
 STEPS = 100
 DELAY_MS = 30
@@ -32,14 +33,14 @@ class FoldTaskPanel:
         self.hidden = list(hidden)  # objects the command hid, shown again on cancel
         self.snapshot = {"Fraction": preview.Fraction, "Sequential": preview.Sequential}
         if not new:
-            self.doc.openTransaction("Fold preview")
+            self.doc.openTransaction(translate("PaperFold", "Fold preview"))
         self.timer = QtCore.QTimer()
         self.timer.setSingleShot(True)
         self.timer.setInterval(DELAY_MS)
         self.timer.timeout.connect(self.apply)
 
         self.form = QtWidgets.QWidget()
-        self.form.setWindowTitle("Fold preview")
+        self.form.setWindowTitle(translate("PaperFold", "Fold preview"))
         self.form.setWindowIcon(QtGui.QIcon(icon("PaperFold_Fold")))
         lay = QtWidgets.QVBoxLayout(self.form)
         box = preview.Box
@@ -52,18 +53,18 @@ class FoldTaskPanel:
         self.slider.setValue(round(preview.Fraction * STEPS))
         self.value = QtWidgets.QLabel()
         self.value.setMinimumWidth(48)
-        row.addWidget(QtWidgets.QLabel("Flat"))
+        row.addWidget(QtWidgets.QLabel(translate("PaperFold", "Flat")))
         row.addWidget(self.slider, 1)
-        row.addWidget(QtWidgets.QLabel("Closed"))
+        row.addWidget(QtWidgets.QLabel(translate("PaperFold", "Closed")))
         row.addWidget(self.value)
         lay.addLayout(row)
 
-        self.sequential = QtWidgets.QCheckBox(
-            "Fold in stages (walls, joint, minor flaps, tucks, major flaps)")
+        self.sequential = QtWidgets.QCheckBox(translate(
+            "PaperFold", "Fold in stages (walls, joint, minor flaps, tucks, major flaps)"))
         self.sequential.setChecked(bool(preview.Sequential))
         lay.addWidget(self.sequential)
 
-        lay.addWidget(QtWidgets.QLabel("Structural check (at 100 %):"))
+        lay.addWidget(QtWidgets.QLabel(translate("PaperFold", "Structural check (at 100 %):")))
         self.report = QtWidgets.QPlainTextEdit()
         self.report.setReadOnly(True)
         self.report.setLineWrapMode(QtWidgets.QPlainTextEdit.WidgetWidth)

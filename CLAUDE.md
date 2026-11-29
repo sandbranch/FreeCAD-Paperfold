@@ -653,3 +653,39 @@ comparatively mechanical once the math is right.
   now apt installs poppler-utils and qpdf. Styles check writes a Swedish
   board name from FreeCAD (PAPERFOLD-STYLES-OK). PDF and SVG title blocks
   rendered (pdftoppm, rsvg-convert) and looked at. 391 pytest.
+- 2026-11-29: Swedish translation of the workbench. Conventions checked
+  in the Addon Academy guide (github.com/FreeCAD/Addon-Academy,
+  Source/Guides/Code/Translations/index.md, read via gh api) and FreeCAD
+  1.1.4 sources (gh api): `Translator.cpp` maps "Swedish" to `sv-SE` and
+  loads `*_<code>.qm` from every language path; `Command.cpp`
+  `PythonCommand::createAction` translates MenuText/ToolTip with the
+  command name as context. Contexts: `PaperFold` (panels),
+  `PaperFoldStyle` (schema texts, from the generated
+  `gui/_schema_strings.py`, `tools/gen_schema_strings.py`, so core stays
+  Qt free), `PaperFold_<Command>`, `Workbench`, `App::Property` (property
+  descriptions in fc/feature, preview, layout; option properties still
+  have empty descriptions). `gui/i18n.py` (translate, tr_style, install);
+  init_gui installs the path before defining the workbench. Choice combos
+  show translated text, keep the English value as item data (`_set`/`_get`
+  use findData/currentData). Translated with `.format()` placeholders,
+  never f-strings (lupdate would extract "{a}" literally; tested with a
+  sample). Tools: no lupdate/lrelease on the host or in the FreeCAD
+  flatpak; `org.kde.Sdk//6.11` has Qt 6.11 lupdate/lrelease (needs
+  `--filesystem=<repo>` and `-extensions py` for directory scans);
+  `tools/update_translations.sh`. 355 texts, all translated (Swedish
+  formulas use decimal comma and ";" as list separator). pyproject ships
+  the .qm. Found by the GUI test: long Swedish style names widened the
+  task panel past FreeCAD's narrow fresh-config dock; fixed with
+  `AdjustToMinimumContentsLengthWithIcon` on the style combo and
+  `WrapLongRows` on both forms. Tests: `tests/test_i18n.py` (5: schema
+  file current, template = literals found by ast, translation complete,
+  placeholders and filter patterns kept, every translation present as
+  UTF-16BE in the .qm); `tests/run_gui_i18n.sh` +
+  `tests/freecad_gui_i18n.py` with a throwaway `-u renders/i18n/user.cfg`
+  (Language Swedish; asserts it runs on that file; os._exit so nothing is
+  written back): FreeCAD menus "Arkiv", command texts "Ny låda", menu,
+  panel labels, choice value "width" stored for "bredd", fold and layout
+  panels; PAPERFOLD-I18N-OK on the flatpak and on the extracted 1.1.4
+  AppImage (CI path, added to the GUI step). Screenshot looked at. Not
+  translated: core reports (structural check, layout summary, generator
+  error messages), FreeCAD's own Cancel/OK buttons (Qt's), file contents.

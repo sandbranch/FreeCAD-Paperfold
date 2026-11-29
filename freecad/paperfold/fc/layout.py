@@ -20,7 +20,7 @@ import Part
 
 from ..core.layout import nest, summary
 from . import sketch as _sk
-from .feature import pattern_of
+from .feature import QT_TRANSLATE_NOOP, pattern_of
 
 GROUP = "Sheet layout"
 
@@ -44,23 +44,34 @@ def make_sheet_layout(source, width: float, height: float, *, gutter: float = 5.
     sheet.addGeometry([Part.LineSegment(pts[i], pts[(i + 1) % 4]) for i in range(4)], False)
     part.addObject(sheet)
     props = [
-        ("SheetWidth", "App::PropertyLength", "Sheet width", W),
-        ("SheetHeight", "App::PropertyLength", "Sheet height", H),
-        ("Margin", "App::PropertyLength", "Clear margin round the sheet edge", d["margin"]),
-        ("Gutter", "App::PropertyLength", "Gap between blanks (0 with common line)",
+        ("SheetWidth", "App::PropertyLength",
+         QT_TRANSLATE_NOOP("App::Property", "Sheet width"), W),
+        ("SheetHeight", "App::PropertyLength",
+         QT_TRANSLATE_NOOP("App::Property", "Sheet height"), H),
+        ("Margin", "App::PropertyLength",
+         QT_TRANSLATE_NOOP("App::Property", "Clear margin round the sheet edge"), d["margin"]),
+        ("Gutter", "App::PropertyLength",
+         QT_TRANSLATE_NOOP("App::Property", "Gap between blanks (0 with common line)"),
          d["gutter"]),
-        ("CommonLine", "App::PropertyBool", "Coinciding cut lines merged", d["common_line"]),
+        ("CommonLine", "App::PropertyBool",
+         QT_TRANSLATE_NOOP("App::Property", "Coinciding cut lines merged"), d["common_line"]),
         ("HeadToTail", "App::PropertyBool",
-         "Copies laid in pairs, one turned 180 degrees", d["head_to_tail"]),
-        ("Count", "App::PropertyInteger", "Blanks on the sheet", d["count"]),
+         QT_TRANSLATE_NOOP("App::Property", "Copies laid in pairs, one turned 180 degrees"),
+         d["head_to_tail"]),
+        ("Count", "App::PropertyInteger",
+         QT_TRANSLATE_NOOP("App::Property", "Blanks on the sheet"), d["count"]),
         ("YieldPercent", "App::PropertyFloat",
-         "Board in the blanks as a share of the sheet, %", 100 * d["yield"]),
+         QT_TRANSLATE_NOOP("App::Property", "Board in the blanks as a share of the sheet, %"),
+         100 * d["yield"]),
         ("YieldUsedPercent", "App::PropertyFloat",
-         "Board in the blanks as a share of the area the layout uses, %",
+         QT_TRANSLATE_NOOP("App::Property",
+                           "Board in the blanks as a share of the area the layout uses, %"),
          100 * d["yield_used"]),
-        ("KnifeLength", "App::PropertyLength", "Total cut length on the sheet",
+        ("KnifeLength", "App::PropertyLength",
+         QT_TRANSLATE_NOOP("App::Property", "Total cut length on the sheet"),
          d["knife_length"]),
-        ("Summary", "App::PropertyString", "One line summary", summary(lay)),
+        ("Summary", "App::PropertyString",
+         QT_TRANSLATE_NOOP("App::Property", "One line summary"), summary(lay)),
     ]
     for name, typ, doc_, value in props:
         part.addProperty(typ, name, GROUP, doc_)

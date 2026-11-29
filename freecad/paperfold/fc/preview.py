@@ -42,7 +42,7 @@ import Part
 
 from ..core import FlatPattern
 from ..core import fold as kin
-from .feature import MAIN_GROUP, is_box
+from .feature import MAIN_GROUP, QT_TRANSLATE_NOOP, is_box
 
 TYPE = "PaperFold::FoldPreview"
 CHECK_GROUP = "Check"
@@ -91,26 +91,31 @@ class FoldPreview:
         obj.Proxy = self
         self.Type = TYPE
         add = obj.addProperty
-        add("App::PropertyLink", "Box", MAIN_GROUP, "The PaperFold Box to fold")
+        add("App::PropertyLink", "Box", MAIN_GROUP,
+            QT_TRANSLATE_NOOP("App::Property", "The PaperFold Box to fold"))
         obj.Box = box
         add("App::PropertyFloatConstraint", "Fraction", MAIN_GROUP,
-            "0 = flat blank, 1 = erected and closed")
+            QT_TRANSLATE_NOOP("App::Property", "0 = flat blank, 1 = erected and closed"))
         obj.Fraction = (1.0, 0.0, 1.0, 0.05)
         add("App::PropertyBool", "Sequential", MAIN_GROUP,
-            "Fold in stages: walls, glued joint, minor flaps, tucks, major flaps")
+            QT_TRANSLATE_NOOP("App::Property", "Fold in stages: walls, glued joint, minor flaps, "
+                                               "tucks, major flaps"))
         obj.Sequential = True
         add("App::PropertyString", "BasePanel", MAIN_GROUP,
-            "Panel that stays where it lies on the blank (empty: the first wall)")
+            QT_TRANSLATE_NOOP("App::Property", "Panel that stays where it lies on the blank "
+                                               "(empty: the first wall)"))
         add("App::PropertyBool", "Check", CHECK_GROUP,
-            "Run the structural check (OCCT interference, gaps) at Fraction 1")
+            QT_TRANSLATE_NOOP("App::Property", "Run the structural check (OCCT interference, "
+                                               "gaps) at Fraction 1"))
         obj.Check = True
         add("App::PropertyStringList", "Report", CHECK_GROUP,
-            "Structural check of the closed box")
+            QT_TRANSLATE_NOOP("App::Property", "Structural check of the closed box"))
         add("App::PropertyFloat", "InterferenceVolume", CHECK_GROUP,
-            "Total OCCT common volume, mm^3, of unexpected overlaps between "
-            "panels not joined by a crease")
+            QT_TRANSLATE_NOOP("App::Property", "Total OCCT common volume, mm^3, of unexpected "
+                                               "overlaps between panels not joined by a crease"))
         add("App::PropertyStringList", "Interferences", CHECK_GROUP,
-            "Pairs of panels that interfere, with their common volume")
+            QT_TRANSLATE_NOOP("App::Property",
+                              "Pairs of panels that interfere, with their common volume"))
         self._add_new_props(obj)
 
     def _add_new_props(self, obj):
@@ -118,12 +123,13 @@ class FoldPreview:
         add = obj.addProperty
         if not hasattr(obj, "ExpectedVolume"):
             add("App::PropertyFloat", "ExpectedVolume", CHECK_GROUP,
-                "OCCT common volume, mm^3, of overlaps inherent to the "
-                "construction (inside glue tab under its target's flaps)")
+                QT_TRANSLATE_NOOP("App::Property", "OCCT common volume, mm^3, of overlaps "
+                                                   "inherent to the construction (inside glue "
+                                                   "tab under its target's flaps)"))
         if not hasattr(obj, "CheckOK"):
             add("App::PropertyBool", "CheckOK", CHECK_GROUP,
-                "True when the last check found no issue and no unexpected "
-                "interference")
+                QT_TRANSLATE_NOOP("App::Property", "True when the last check found no issue "
+                                                   "and no unexpected interference"))
         for name in ("Report", "InterferenceVolume", "Interferences", "ExpectedVolume",
                      "CheckOK"):
             obj.setEditorMode(name, 1)

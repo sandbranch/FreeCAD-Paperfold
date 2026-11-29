@@ -102,6 +102,18 @@ jobs:
               status=1
             fi
           done
+          # the workbench in Swedish: language set in a throwaway user config
+          rm -f renders/gui_i18n.log
+          QT_QPA_PLATFORM=xcb timeout 600 tests/run_gui_i18n.sh \
+            xvfb-run -a -s "-screen 0 1600x1200x24" ./squashfs-root/usr/bin/freecad \
+            > /dev/null 2>&1 || true
+          echo "::group::freecad_gui_i18n"
+          cat renders/gui_i18n.log 2>/dev/null || echo "(no log written)"
+          echo "::endgroup::"
+          if ! grep -q PAPERFOLD-I18N-OK renders/gui_i18n.log 2>/dev/null; then
+            echo "::error::freecad_gui_i18n did not log PAPERFOLD-I18N-OK"
+            status=1
+          fi
           exit $status
 
       - name: Upload renders

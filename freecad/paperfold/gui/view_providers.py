@@ -6,6 +6,7 @@ import FreeCAD as App
 import FreeCADGui as Gui
 
 from ..resources import icon
+from .i18n import translate
 
 
 def attach(box, sketches) -> None:
@@ -73,7 +74,7 @@ class ViewProviderBox:
         return True
 
     def setupContextMenu(self, vobj, menu):
-        action = menu.addAction("Edit box")
+        action = menu.addAction(translate("PaperFold", "Edit box"))
         action.triggered.connect(lambda: edit_box(vobj.Object))
 
     def onDelete(self, vobj, subelements):
@@ -209,7 +210,7 @@ class ViewProviderFoldPreview:
         return True
 
     def setupContextMenu(self, vobj, menu):
-        action = menu.addAction("Fold preview...")
+        action = menu.addAction(translate("PaperFold", "Fold preview..."))
         action.triggered.connect(lambda: Gui.ActiveDocument.setEdit(vobj.Object.Name, 0))
 
     def dumps(self):

@@ -36,6 +36,7 @@ from ..fc.feature import (
     write_kwargs,
 )
 from ..resources import icon
+from .i18n import tr_style, translate
 
 PREVIEW_DELAY_MS = 150
 MAIN_PROPS = ("Style", "Length", "Width", "Height", "BoardThickness", "Placement")
@@ -66,7 +67,7 @@ class BoxTaskPanel:
         self.snapshot = self._snapshot()
         if not new:
             # a new Box is made inside the command's own open transaction
-            self.doc.openTransaction("Edit PaperFold box")
+            self.doc.openTransaction(translate("PaperFold", "Edit PaperFold box"))
         self._loading = False
         self.timer = QtCore.QTimer()
         self.timer.setSingleShot(True)
@@ -74,19 +75,26 @@ class BoxTaskPanel:
         self.timer.timeout.connect(self.apply)
 
         self.form = QtWidgets.QWidget()
-        self.form.setWindowTitle("PaperFold box")
+        self.form.setWindowTitle(translate("PaperFold", "PaperFold box"))
         self.form.setWindowIcon(QtGui.QIcon(icon("PaperFold_Box")))
         lay = QtWidgets.QVBoxLayout(self.form)
 
         self.style = QtWidgets.QComboBox()
         for code in STYLES:
-            self.style.addItem(f"{code}  ({SCHEMAS[code].name})", code)
-        self.style.setToolTip("FEFCO (corrugated) or ECMA (folding carton) style")
+            self.style.addItem(f"{code}  ({tr_style(SCHEMAS[code].name)})", code)
+        # long (translated) style names must not widen the task panel; the
+        # popup list still shows them in full
+        self.style.setSizeAdjustPolicy(
+            QtWidgets.QComboBox.AdjustToMinimumContentsLengthWithIcon)
+        self.style.setMinimumContentsLength(28)
+        self.style.view().setMinimumWidth(self.style.view().sizeHintForColumn(0) + 24)
+        self.style.setToolTip(translate("PaperFold",
+                                        "FEFCO (corrugated) or ECMA (folding carton) style"))
         top = QtWidgets.QFormLayout()
-        top.addRow("Style", self.style)
+        top.addRow(translate("PaperFold", "Style"), self.style)
         lay.addLayout(top)
 
-        self.dims_box = QtWidgets.QGroupBox("Dimensions")
+        self.dims_box = QtWidgets.QGroupBox(translate("PaperFold", "Dimensions"))
         self.dims = QtWidgets.QFormLayout(self.dims_box)
         self.length, self.width, self.height = LengthField(), LengthField(), LengthField()
         self.thickness = LengthField()
@@ -100,7 +108,7 @@ class BoxTaskPanel:
         lay.addWidget(self.dims_box)
 
         self.adv_toggle = QtWidgets.QToolButton()
-        self.adv_toggle.setText("Advanced")
+        self.adv_toggle.setText(translate("PaperFold", "Advanced"))
         self.adv_toggle.setCheckable(True)
         self.adv_toggle.setToolButtonStyle(QtCore.Qt.ToolButtonTextBesideIcon)
         self.adv_toggle.setArrowType(QtCore.Qt.RightArrow)
@@ -109,6 +117,10 @@ class BoxTaskPanel:
         lay.addWidget(self.adv_toggle)
         self.adv = QtWidgets.QWidget()
         self.adv_form = QtWidgets.QFormLayout(self.adv)
+        # in a narrow task dock a field goes under its label instead of
+        # pushing the panel wider (translated labels can be long)
+        for form in (self.dims, self.adv_form):
+            form.setRowWrapPolicy(QtWidgets.QFormLayout.WrapLongRows)
         self.adv.setVisible(False)
         lay.addWidget(self.adv)
 
@@ -147,7 +159,8 @@ class BoxTaskPanel:
     def _value_widget(self, p: Param) -> QtWidgets.QWidget:
         if p.kind == "choice":
             w = QtWidgets.QComboBox()
-            w.addItems(list(p.choices))
+            for c in p.choices:  # shown translated, the value kept as item data
+                w.addItem(tr_style(c), c)
             w.currentIndexChanged.connect(self.changed)
         elif p.kind == "int":
             w = QtWidgets.QSpinBox()
@@ -156,9 +169,10 @@ class BoxTaskPanel:
         else:
             w = LengthField(p.minimum)
             w.valueChanged.connect(self.changed)
-        tip = p.tooltip
+        tip = tr_style(p.tooltip)
         if p.unconfirmed:
-            tip += " (default not backed by a published source; see README)"
+            tip += " " + translate("PaperFold",
+                                   "(default not backed by a published source; see README)")
         w.setToolTip(tip)
         return w
 
@@ -167,14 +181,15 @@ class BoxTaskPanel:
         schema = get_schema(code)
         for d, label in zip((schema.length, schema.width, schema.height,
                              schema.board_thickness), self.dim_labels):
-            label.setText(d.label)
-            label.setToolTip(d.tooltip)
+            label.setText(tr_style(d.label))
+            label.setToolTip(tr_style(d.tooltip))
         for p in schema.params:
             w = self._value_widget(p)
             auto = None
             if p.is_auto:
-                auto = QtWidgets.QCheckBox("auto")
-                auto.setToolTip(f"Derive automatically: {p.auto}")
+                auto = QtWidgets.QCheckBox(translate("PaperFold", "auto"))
+                auto.setToolTip(translate("PaperFold", "Derive automatically: {rule}")
+                                .format(rule=tr_style(p.auto)))
                 auto.toggled.connect(w.setDisabled)
                 auto.toggled.connect(self.changed)
                 row = QtWidgets.QWidget()
@@ -185,7 +200,7 @@ class BoxTaskPanel:
                 cell = row
             else:
                 cell = w
-            label = QtWidgets.QLabel(p.label + (" *" if p.unconfirmed else ""))
+            label = QtWidgets.QLabel(tr_style(p.label) + (" *" if p.unconfirmed else ""))
             label.setToolTip(w.toolTip())
             if p.main:
                 self.dims.addRow(label, cell)
@@ -197,7 +212,7 @@ class BoxTaskPanel:
     @staticmethod
     def _set(w, value) -> None:
         if isinstance(w, QtWidgets.QComboBox):
-            w.setCurrentIndex(max(0, w.findText(str(value))))
+            w.setCurrentIndex(max(0, w.findData(str(value))))
         elif isinstance(w, QtWidgets.QSpinBox):
             w.setValue(int(value))
         else:
@@ -206,7 +221,7 @@ class BoxTaskPanel:
     @staticmethod
     def _get(w):
         if isinstance(w, QtWidgets.QComboBox):
-            return w.currentText()
+            return w.currentData()
         return w.value()
 
     def _load_from_box(self) -> None:
@@ -273,7 +288,8 @@ class BoxTaskPanel:
             pattern = get_style(code)(*dims, **kw)
         except (ValueError, TypeError) as exc:
             self.error = str(exc)
-            self.status.setText(f'<span style="color:#c0392b">Not applied: {exc}</span>')
+            msg = translate("PaperFold", "Not applied: {error}").format(error=exc)
+            self.status.setText(f'<span style="color:#c0392b">{msg}</span>')
             return False
         self.error = ""
         b = self.box
@@ -314,12 +330,17 @@ class BoxTaskPanel:
     def _update_status(self, pattern) -> None:
         bw, bh = pattern.blank_size
         face = pattern.metadata.get("viewed_from", "inside")
+        blank = (translate("PaperFold", "Blank {w} x {h} mm, drawn from the outside.")
+                 if face == "outside" else
+                 translate("PaperFold", "Blank {w} x {h} mm, drawn from the inside."))
+        lines = translate("PaperFold", "{cut} cut, {crease} crease, {perf} perforation lines.")
+        note = translate("PaperFold", "* default not backed by a published source")
         self.status.setText(
-            f"Blank {bw:.1f} x {bh:.1f} mm, drawn from the {face}. "
-            f"{len(pattern.edges_of(LineType.CUT))} cut, "
-            f"{len(pattern.edges_of(LineType.CREASE))} crease, "
-            f"{len(pattern.edges_of(LineType.PERFORATION))} perforation lines."
-            "<br><small>* default not backed by a published source</small>")
+            blank.format(w=f"{bw:.1f}", h=f"{bh:.1f}") + " "
+            + lines.format(cut=len(pattern.edges_of(LineType.CUT)),
+                           crease=len(pattern.edges_of(LineType.CREASE)),
+                           perf=len(pattern.edges_of(LineType.PERFORATION)))
+            + f"<br><small>{note}</small>")
 
     def _update_status_from_box(self) -> None:
         if self.box.PatternJSON:

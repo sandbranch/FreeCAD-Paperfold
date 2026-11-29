@@ -8,6 +8,7 @@ import FreeCAD as App
 import FreeCADGui as Gui
 
 from ..resources import icon
+from .i18n import QT_TRANSLATE_NOOP, translate
 
 # the task panel most recently opened by a command (lets tests drive it)
 last_panel = None
@@ -28,9 +29,13 @@ class NewBox:
     def GetResources(self):
         return {
             "Pixmap": icon("PaperFold_NewBox"),
-            "MenuText": "New box",
-            "ToolTip": "Create a parametric box from a FEFCO or ECMA style "
-                       "and edit it in a task panel",
+            "MenuText": QT_TRANSLATE_NOOP(
+                "PaperFold_NewBox",
+                "New box"),
+            "ToolTip": QT_TRANSLATE_NOOP(
+                "PaperFold_NewBox",
+                "Create a parametric box from a FEFCO or ECMA style "
+                "and edit it in a task panel"),
         }
 
     def IsActive(self):
@@ -42,7 +47,7 @@ class NewBox:
         from .task_panel import BoxTaskPanel
 
         doc = App.ActiveDocument or App.newDocument("PaperFold")
-        doc.openTransaction("New PaperFold box")
+        doc.openTransaction(translate("PaperFold", "New PaperFold box"))
         box = make_parametric_box("0201", 300, 200, 150, 4, doc=doc)
         last_panel = BoxTaskPanel(box, new=True)
         Gui.Control.showDialog(last_panel)
@@ -55,8 +60,12 @@ class EditBox:
     def GetResources(self):
         return {
             "Pixmap": icon("PaperFold_Box"),
-            "MenuText": "Edit box",
-            "ToolTip": "Edit the selected PaperFold box in the task panel",
+            "MenuText": QT_TRANSLATE_NOOP(
+                "PaperFold_EditBox",
+                "Edit box"),
+            "ToolTip": QT_TRANSLATE_NOOP(
+                "PaperFold_EditBox",
+                "Edit the selected PaperFold box in the task panel"),
         }
 
     def IsActive(self):
@@ -77,11 +86,15 @@ class ExportDieline:
     def GetResources(self):
         return {
             "Pixmap": icon("PaperFold_Export"),
-            "MenuText": "Export dieline...",
-            "ToolTip": "Export the selected box's flat pattern as DXF (layers "
-                       "CUT, CREASE_VALLEY, CREASE_MOUNTAIN, PERF), layered SVG "
-                       "or CFF2 (die makers' Common File Format: 1 cut, 2 crease, "
-                       "3 perforation)",
+            "MenuText": QT_TRANSLATE_NOOP(
+                "PaperFold_ExportDieline",
+                "Export dieline..."),
+            "ToolTip": QT_TRANSLATE_NOOP(
+                "PaperFold_ExportDieline",
+                "Export the selected box's flat pattern as DXF (layers "
+                "CUT, CREASE_VALLEY, CREASE_MOUNTAIN, PERF), layered SVG "
+                "or CFF2 (die makers' Common File Format: 1 cut, 2 crease, "
+                "3 perforation)"),
         }
 
     def IsActive(self):
@@ -102,8 +115,9 @@ class ExportDieline:
         base = os.path.join(os.path.dirname(doc_path) if doc_path else os.path.expanduser("~"),
                             obj.Label.replace(" ", "_") + ".dxf")
         path, flt = QtWidgets.QFileDialog.getSaveFileName(
-            Gui.getMainWindow(), "Export dieline", base,
-            "DXF R12 (*.dxf);;SVG, layered, mm (*.svg);;CFF2 die file (*.cf2)")
+            Gui.getMainWindow(), translate("PaperFold", "Export dieline"), base,
+            translate("PaperFold", "DXF R12 (*.dxf);;SVG, layered, mm (*.svg);;"
+                                   "CFF2 die file (*.cf2)"))
         if not path:
             return
         if not os.path.splitext(path)[1]:
@@ -117,11 +131,15 @@ class SpecSheet:
     def GetResources(self):
         return {
             "Pixmap": icon("PaperFold_Spec"),
-            "MenuText": "Specification sheet...",
-            "ToolTip": "Save a dimensioned specification sheet of the selected "
-                       "box as PDF or SVG: the flat blank to scale, overall and "
-                       "panel dimensions, line legend, grain / flute direction, "
-                       "title block",
+            "MenuText": QT_TRANSLATE_NOOP(
+                "PaperFold_SpecSheet",
+                "Specification sheet..."),
+            "ToolTip": QT_TRANSLATE_NOOP(
+                "PaperFold_SpecSheet",
+                "Save a dimensioned specification sheet of the selected "
+                "box as PDF or SVG: the flat blank to scale, overall and "
+                "panel dimensions, line legend, grain / flute direction, "
+                "title block"),
         }
 
     def IsActive(self):
@@ -142,8 +160,8 @@ class SpecSheet:
         base = os.path.join(os.path.dirname(doc_path) if doc_path else os.path.expanduser("~"),
                             obj.Label.replace(" ", "_") + "_spec.pdf")
         path, flt = QtWidgets.QFileDialog.getSaveFileName(
-            Gui.getMainWindow(), "Specification sheet", base,
-            "PDF (*.pdf);;SVG, mm (*.svg)")
+            Gui.getMainWindow(), translate("PaperFold", "Specification sheet"), base,
+            translate("PaperFold", "PDF (*.pdf);;SVG, mm (*.svg)"))
         if not path:
             return
         if not os.path.splitext(path)[1]:
@@ -173,9 +191,13 @@ class FoldPreview:
     def GetResources(self):
         return {
             "Pixmap": icon("PaperFold_Fold"),
-            "MenuText": "Fold preview",
-            "ToolTip": "Fold the selected box into 3D with a slider, and check "
-                       "the closed box for interference and gaps",
+            "MenuText": QT_TRANSLATE_NOOP(
+                "PaperFold_FoldPreview",
+                "Fold preview"),
+            "ToolTip": QT_TRANSLATE_NOOP(
+                "PaperFold_FoldPreview",
+                "Fold the selected box into 3D with a slider, and check "
+                "the closed box for interference and gaps"),
         }
 
     def IsActive(self):
@@ -195,7 +217,7 @@ class FoldPreview:
             Gui.ActiveDocument.setEdit(preview.Name, 0)
             return
         doc = box.Document
-        doc.openTransaction("New fold preview")
+        doc.openTransaction(translate("PaperFold", "New fold preview"))
         preview = make_fold_preview(box, 1.0)
         # the flat blank would sit inside the folded box; hide it while the
         # preview is shown (Cancel shows it again)
@@ -213,10 +235,14 @@ class SheetLayout:
     def GetResources(self):
         return {
             "Pixmap": icon("PaperFold_Sheet"),
-            "MenuText": "Sheet layout...",
-            "ToolTip": "Nest copies of the selected box's blank on a sheet (step "
-                       "and repeat), with gutter or common-line cutting, and "
-                       "report the material yield",
+            "MenuText": QT_TRANSLATE_NOOP(
+                "PaperFold_SheetLayout",
+                "Sheet layout..."),
+            "ToolTip": QT_TRANSLATE_NOOP(
+                "PaperFold_SheetLayout",
+                "Nest copies of the selected box's blank on a sheet (step "
+                "and repeat), with gutter or common-line cutting, and "
+                "report the material yield"),
         }
 
     def IsActive(self):

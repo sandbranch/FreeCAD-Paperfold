@@ -1,0 +1,1812 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!DOCTYPE TS>
+<TS version="2.1" language="sv_SE">
+<context>
+    <name>App::Property</name>
+    <message>
+        <location filename="../../fc/feature.py" line="+249"/>
+        <source>FEFCO or ECMA style code</source>
+        <translation>FEFCO- eller ECMA-kod för typen</translation>
+    </message>
+    <message>
+        <location line="+4"/>
+        <source>First main dimension (see the style)</source>
+        <translation>Första huvudmåttet (se typen)</translation>
+    </message>
+    <message>
+        <location line="+2"/>
+        <source>Second main dimension</source>
+        <translation>Andra huvudmåttet</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>Third main dimension</source>
+        <translation>Tredje huvudmåttet</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>Board caliper T</source>
+        <translation>Materialtjocklek T</translation>
+    </message>
+    <message>
+        <location line="+4"/>
+        <source>Name of the style</source>
+        <translation>Typens namn</translation>
+    </message>
+    <message>
+        <location line="+2"/>
+        <source>Face the blank is drawn from (inside: FEFCO, outside: ECMA printed side)</source>
+        <translation>Sidan ämnet är ritat från (insidan: FEFCO, utsidan: ECMA tryckt sida)</translation>
+    </message>
+    <message>
+        <location line="+3"/>
+        <source>Width of the flat blank</source>
+        <translation>Bredd på det plana ämnet</translation>
+    </message>
+    <message>
+        <location line="+2"/>
+        <source>Height of the flat blank</source>
+        <translation>Höjd på det plana ämnet</translation>
+    </message>
+    <message>
+        <location line="+2"/>
+        <source>The full FlatPattern as JSON</source>
+        <translation>Hela FlatPattern som JSON</translation>
+    </message>
+    <message>
+        <location line="+65"/>
+        <source>The Box this sketch shows</source>
+        <translation>Lådan som skissen visar</translation>
+    </message>
+    <message>
+        <location line="+3"/>
+        <source>Line class</source>
+        <translation>Linjeklass</translation>
+    </message>
+    <message>
+        <location filename="../../fc/layout.py" line="+48"/>
+        <source>Sheet width</source>
+        <translation>Arkbredd</translation>
+    </message>
+    <message>
+        <location line="+2"/>
+        <source>Sheet height</source>
+        <translation>Arkhöjd</translation>
+    </message>
+    <message>
+        <location line="+2"/>
+        <source>Clear margin round the sheet edge</source>
+        <translation>Fri marginal längs arkets kant</translation>
+    </message>
+    <message>
+        <location line="+2"/>
+        <source>Gap between blanks (0 with common line)</source>
+        <translation>Mellanrum mellan ämnena (0 med gemensam skärlinje)</translation>
+    </message>
+    <message>
+        <location line="+3"/>
+        <source>Coinciding cut lines merged</source>
+        <translation>Sammanfallande skärlinjer sammanslagna</translation>
+    </message>
+    <message>
+        <location line="+2"/>
+        <source>Copies laid in pairs, one turned 180 degrees</source>
+        <translation>Kopior lagda parvis, den ena vriden 180 grader</translation>
+    </message>
+    <message>
+        <location line="+3"/>
+        <source>Blanks on the sheet</source>
+        <translation>Ämnen på arket</translation>
+    </message>
+    <message>
+        <location line="+2"/>
+        <source>Board in the blanks as a share of the sheet, %</source>
+        <translation>Material i ämnena som andel av arket, %</translation>
+    </message>
+    <message>
+        <location line="+3"/>
+        <source>Board in the blanks as a share of the area the layout uses, %</source>
+        <translation>Material i ämnena som andel av ytan layouten använder, %</translation>
+    </message>
+    <message>
+        <location line="+4"/>
+        <source>Total cut length on the sheet</source>
+        <translation>Total skärlängd på arket</translation>
+    </message>
+    <message>
+        <location line="+3"/>
+        <source>One line summary</source>
+        <translation>Sammanfattning på en rad</translation>
+    </message>
+    <message>
+        <location filename="../../fc/preview.py" line="+95"/>
+        <source>The PaperFold Box to fold</source>
+        <translation>PaperFold-lådan som ska vikas</translation>
+    </message>
+    <message>
+        <location line="+3"/>
+        <source>0 = flat blank, 1 = erected and closed</source>
+        <translation>0 = plant ämne, 1 = rest och stängd</translation>
+    </message>
+    <message>
+        <location line="+3"/>
+        <source>Fold in stages: walls, glued joint, minor flaps, tucks, major flaps</source>
+        <translation>Vik i steg: väggar, limskarv, småflikar, insticksflikar, stora flikar</translation>
+    </message>
+    <message>
+        <location line="+4"/>
+        <source>Panel that stays where it lies on the blank (empty: the first wall)</source>
+        <translation>Panelen som ligger kvar där den ligger på ämnet (tom: första väggen)</translation>
+    </message>
+    <message>
+        <location line="+3"/>
+        <source>Run the structural check (OCCT interference, gaps) at Fraction 1</source>
+        <translation>Kör konstruktionskontrollen (OCCT-kollisioner, glipor) vid Fraction 1</translation>
+    </message>
+    <message>
+        <location line="+4"/>
+        <source>Structural check of the closed box</source>
+        <translation>Konstruktionskontroll av den stängda lådan</translation>
+    </message>
+    <message>
+        <location line="+2"/>
+        <source>Total OCCT common volume, mm^3, of unexpected overlaps between panels not joined by a crease</source>
+        <translation>Total gemensam OCCT-volym, mm^3, för oväntade överlapp mellan paneler som inte förenas av en bigg</translation>
+    </message>
+    <message>
+        <location line="+3"/>
+        <source>Pairs of panels that interfere, with their common volume</source>
+        <translation>Par av paneler som kolliderar, med sin gemensamma volym</translation>
+    </message>
+    <message>
+        <location line="+9"/>
+        <source>OCCT common volume, mm^3, of overlaps inherent to the construction (inside glue tab under its target&apos;s flaps)</source>
+        <translation>Gemensam OCCT-volym, mm^3, för överlapp som hör till konstruktionen (invändig limflik under målpanelens flikar)</translation>
+    </message>
+    <message>
+        <location line="+5"/>
+        <source>True when the last check found no issue and no unexpected interference</source>
+        <translation>Sant när senaste kontrollen inte hittade något problem och ingen oväntad kollision</translation>
+    </message>
+</context>
+<context>
+    <name>PaperFold</name>
+    <message>
+        <location filename="../../gui/commands.py" line="+50"/>
+        <source>New PaperFold box</source>
+        <translation>Ny PaperFold-låda</translation>
+    </message>
+    <message>
+        <location line="+68"/>
+        <source>Export dieline</source>
+        <translation>Exportera stansritning</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>DXF R12 (*.dxf);;SVG, layered, mm (*.svg);;CFF2 die file (*.cf2)</source>
+        <translation>DXF R12 (*.dxf);;SVG, med lager, mm (*.svg);;CFF2-stansfil (*.cf2)</translation>
+    </message>
+    <message>
+        <location line="+44"/>
+        <source>Specification sheet</source>
+        <translation>Specifikationsblad</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>PDF (*.pdf);;SVG, mm (*.svg)</source>
+        <translation>PDF (*.pdf);;SVG, mm (*.svg)</translation>
+    </message>
+    <message>
+        <location line="+56"/>
+        <source>New fold preview</source>
+        <translation>Ny vikningsvy</translation>
+    </message>
+    <message>
+        <location filename="../../gui/fold_panel.py" line="+36"/>
+        <location line="+7"/>
+        <source>Fold preview</source>
+        <translation>Vikningsvy</translation>
+    </message>
+    <message>
+        <location line="+13"/>
+        <source>Flat</source>
+        <translation>Plan</translation>
+    </message>
+    <message>
+        <location line="+2"/>
+        <source>Closed</source>
+        <translation>Stängd</translation>
+    </message>
+    <message>
+        <location line="+4"/>
+        <source>Fold in stages (walls, joint, minor flaps, tucks, major flaps)</source>
+        <translation>Vik i steg (väggar, skarv, småflikar, insticksflikar, stora flikar)</translation>
+    </message>
+    <message>
+        <location line="+5"/>
+        <source>Structural check (at 100 %):</source>
+        <translation>Konstruktionskontroll (vid 100 %):</translation>
+    </message>
+    <message>
+        <location filename="../../gui/layout_panel.py" line="+39"/>
+        <location line="+80"/>
+        <source>Sheet layout</source>
+        <translation>Arklayout</translation>
+    </message>
+    <message>
+        <location line="-64"/>
+        <source>Sheet width</source>
+        <translation>Arkbredd</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>Sheet height</source>
+        <translation>Arkhöjd</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>Gutter</source>
+        <translation>Mellanrum</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>Margin</source>
+        <translation>Marginal</translation>
+    </message>
+    <message>
+        <location line="+2"/>
+        <source>Common line (gutter 0, shared cuts merged)</source>
+        <translation>Gemensam skärlinje (mellanrum 0, delade snitt sammanslagna)</translation>
+    </message>
+    <message>
+        <location line="+2"/>
+        <source>Head to tail pairs (one copy turned 180 degrees)</source>
+        <translation>Par huvud mot fot (en kopia vriden 180 grader)</translation>
+    </message>
+    <message>
+        <location line="+4"/>
+        <source>Allow turning the blank by 90 degrees</source>
+        <translation>Tillåt att ämnet vrids 90 grader</translation>
+    </message>
+    <message>
+        <location line="+4"/>
+        <source>Off by default: the blank has a {direction}, which turning would turn on the sheet</source>
+        <translation>Av som standard: ämnet har en {direction}, som en vridning skulle vrida på arket</translation>
+    </message>
+    <message>
+        <location line="+2"/>
+        <source>flute direction</source>
+        <translation>vågriktning</translation>
+    </message>
+    <message>
+        <location line="+2"/>
+        <source>fibre (machine) direction</source>
+        <translation>fiberriktning (maskinriktning)</translation>
+    </message>
+    <message>
+        <location filename="../../gui/task_panel.py" line="+70"/>
+        <source>Edit PaperFold box</source>
+        <translation>Redigera PaperFold-låda</translation>
+    </message>
+    <message>
+        <location line="+8"/>
+        <source>PaperFold box</source>
+        <translation>PaperFold-låda</translation>
+    </message>
+    <message>
+        <location line="+13"/>
+        <source>FEFCO (corrugated) or ECMA (folding carton) style</source>
+        <translation>FEFCO-typ (wellpapp) eller ECMA-typ (kartong)</translation>
+    </message>
+    <message>
+        <location line="+3"/>
+        <source>Style</source>
+        <translation>Typ</translation>
+    </message>
+    <message>
+        <location line="+3"/>
+        <source>Dimensions</source>
+        <translation>Mått</translation>
+    </message>
+    <message>
+        <location line="+14"/>
+        <source>Advanced</source>
+        <translation>Avancerat</translation>
+    </message>
+    <message>
+        <location line="+59"/>
+        <source>(default not backed by a published source; see README)</source>
+        <translation>(standardvärdet stöds inte av någon publicerad källa; se README)</translation>
+    </message>
+    <message>
+        <location line="+16"/>
+        <source>auto</source>
+        <translation>auto</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>Derive automatically: {rule}</source>
+        <translation>Beräkna automatiskt: {rule}</translation>
+    </message>
+    <message>
+        <location line="+100"/>
+        <source>Not applied: {error}</source>
+        <translation>Inte tillämpat: {error}</translation>
+    </message>
+    <message>
+        <location line="+42"/>
+        <source>Blank {w} x {h} mm, drawn from the outside.</source>
+        <translation>Ämne {w} x {h} mm, ritat från utsidan.</translation>
+    </message>
+    <message>
+        <location line="+2"/>
+        <source>Blank {w} x {h} mm, drawn from the inside.</source>
+        <translation>Ämne {w} x {h} mm, ritat från insidan.</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>{cut} cut, {crease} crease, {perf} perforation lines.</source>
+        <translation>{cut} skär-, {crease} bigg- och {perf} perforeringslinjer.</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>* default not backed by a published source</source>
+        <translation>* standardvärdet stöds inte av någon publicerad källa</translation>
+    </message>
+    <message>
+        <location filename="../../gui/view_providers.py" line="+77"/>
+        <source>Edit box</source>
+        <translation>Redigera låda</translation>
+    </message>
+    <message>
+        <location line="+136"/>
+        <source>Fold preview...</source>
+        <translation>Vikningsvy...</translation>
+    </message>
+</context>
+<context>
+    <name>PaperFoldStyle</name>
+    <message>
+        <location filename="../../gui/_schema_strings.py" line="+12"/>
+        <source>Half slotted container (HSC)</source>
+        <translation>Halv amerikanerlåda (HSC)</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>Length L (inside)</source>
+        <translation>Längd L (invändig)</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>Inside length, the longer side at the opening (FEFCO L)</source>
+        <translation>Invändig längd, den längre sidan vid öppningen (FEFCO L)</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>Width B (inside)</source>
+        <translation>Bredd B (invändig)</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>Inside width at the opening (FEFCO B)</source>
+        <translation>Invändig bredd vid öppningen (FEFCO B)</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>Height H (inside)</source>
+        <translation>Höjd H (invändig)</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>Inside depth of the case (FEFCO H)</source>
+        <translation>Lådans invändiga djup (FEFCO H)</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>Board thickness T</source>
+        <translation>Materialtjocklek T</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>Board caliper in mm</source>
+        <translation>Materialets tjocklek i mm</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>Length allowance</source>
+        <translation>Längdtillägg</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>Added to L to get the score-to-score length panels</source>
+        <translation>Läggs till L för längdpanelernas mått bigg till bigg</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>T (one board caliper)</source>
+        <translation>T (en materialtjocklek)</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>Width allowance</source>
+        <translation>Breddtillägg</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>Added to B to get the score-to-score width panels</source>
+        <translation>Läggs till B för breddpanelernas mått bigg till bigg</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>Height allowance</source>
+        <translation>Höjdtillägg</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>Added to H to get the score-to-score height (flap crease to open edge)</source>
+        <translation>Läggs till H för höjden bigg till kant (flikbigg till öppen kant)</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>T (one board caliper: one closure)</source>
+        <translation>T (en materialtjocklek: en förslutning)</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>Slot width</source>
+        <translation>Slitsbredd</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>Width of the slots between flaps</source>
+        <translation>Bredd på slitsarna mellan flikarna</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>Outer flap gap</source>
+        <translation>Glipa mellan ytterflikar</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>Designed gap between the outer flaps when closed; PMMI B155-TR2.1 allows up to 6.4 mm, never overlapping</source>
+        <translation>Avsiktlig glipa mellan ytterflikarna i stängt läge; PMMI B155-TR2.1 tillåter upp till 6,4 mm, aldrig överlapp</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>Joint gap</source>
+        <translation>Skarvglipa</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>Gap at the manufacturer&apos;s joint; B155-TR2.1: 3 to 12.7 mm</source>
+        <translation>Glipa vid fabrikantskarven; B155-TR2.1: 3 till 12,7 mm</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>Glue flap width</source>
+        <translation>Limflikens bredd</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>Width of the glue tab</source>
+        <translation>Limflikens bredd</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>Glue tab taper</source>
+        <translation>Limflikens avfasning</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>How far each end of the glue tab&apos;s free edge is cut back</source>
+        <translation>Hur långt varje ände av limflikens fria kant skärs tillbaka</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>Glue tab on</source>
+        <translation>Limflik på</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>Which panel type carries the glue tab</source>
+        <translation>Vilken paneltyp som bär limfliken</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>length</source>
+        <translation>längd</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>width</source>
+        <translation>bredd</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>Glue tab folds</source>
+        <translation>Limfliken viks</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>Whether the glue tab sits inside or outside the case</source>
+        <translation>Om limfliken sitter innanför eller utanför lådan</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>inside</source>
+        <translation>invändigt</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>outside</source>
+        <translation>utvändigt</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>Flute direction (FD)</source>
+        <translation>Vågriktning (FD)</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>Direction of the flutes on the blank as drawn: vertical runs along the drawing&apos;s y axis. FEFCO gives the FD symbol, not a rule</source>
+        <translation>Vågornas riktning på ämnet som det är ritat: lodrät går längs ritningens y-axel. FEFCO anger symbolen FD, ingen regel</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>unspecified</source>
+        <translation>ej angiven</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>vertical</source>
+        <translation>lodrät</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>horizontal</source>
+        <translation>vågrät</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>Open end</source>
+        <translation>Öppen ände</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>Which end of the case has no flaps</source>
+        <translation>Vilken ände av lådan som saknar flikar</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>top</source>
+        <translation>topp</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>bottom</source>
+        <translation>botten</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>Regular slotted container (RSC)</source>
+        <translation>Amerikanerlåda (RSC)</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>Added to H to get the distance between the flap scores</source>
+        <translation>Läggs till H för avståndet mellan flikbiggarna</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>2T (two board calipers)</source>
+        <translation>2T (två materialtjocklekar)</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>Full overlap slotted container (FOL)</source>
+        <translation>Låda med helt överlappande ytterflikar (FOL)</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>Outer flap length</source>
+        <translation>Ytterflikarnas längd</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>Length of the outer flaps; full overlap means each reaches the opposite wall</source>
+        <translation>Ytterflikarnas längd; hel överlappning betyder att var och en når motsatt vägg</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>B + width allowance</source>
+        <translation>B + breddtillägg</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>Inner flap length</source>
+        <translation>Innerflikarnas längd</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>Length of the inner flaps (FEFCO draws them as long as the outer ones)</source>
+        <translation>Innerflikarnas längd (FEFCO ritar dem lika långa som ytterflikarna)</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>outer flap length</source>
+        <translation>ytterflikarnas längd</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>Telescope box, tray and lid with corner flaps</source>
+        <translation>Teleskoplåda, tråg och lock med hörnflikar</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>Inside length of the body tray</source>
+        <translation>Underdelens invändiga längd</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>Inside width of the body tray</source>
+        <translation>Underdelens invändiga bredd</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>Inside height of the body tray</source>
+        <translation>Underdelens invändiga höjd</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>Lid height H+ (inside)</source>
+        <translation>Lockhöjd H+ (invändig)</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>Inside height of the lid</source>
+        <translation>Lockets invändiga höjd</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>H (full telescope)</source>
+        <translation>H (helteleskop)</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>Lid clearance</source>
+        <translation>Lockspel</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>Total play between body and lid on each horizontal axis</source>
+        <translation>Totalt spel mellan underdel och lock längs varje horisontell axel</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>T</source>
+        <translation>T</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>Body corner flap length</source>
+        <translation>Underdelens hörnfliklängd</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>How far the body&apos;s corner flaps reach along the side walls</source>
+        <translation>Hur långt underdelens hörnflikar når längs sidoväggarna</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>wall height, at most L/2 - T</source>
+        <translation>vägghöjd, högst L/2 - T</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>Lid corner flap length</source>
+        <translation>Lockets hörnfliklängd</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>How far the lid&apos;s corner flaps reach along its end walls</source>
+        <translation>Hur långt lockets hörnflikar når längs dess gavlar</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>lid wall height, at most lid width/2 - T</source>
+        <translation>lockets vägghöjd, högst lockbredd/2 - T</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>Full telescope half slotted box (body and lid)</source>
+        <translation>Helteleskoplåda av halva amerikanerlådor (underdel och lock)</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>Lid height h</source>
+        <translation>Lockhöjd h</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>FEFCO h: the lid&apos;s inside height (full telescope: H)</source>
+        <translation>FEFCO h: lockets invändiga höjd (helteleskop: H)</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>Total extra inside length and width of the lid over the body&apos;s outside</source>
+        <translation>Lockets totala extra invändiga längd och bredd utöver underdelens utsida</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>Lid glue tab folds</source>
+        <translation>Lockets limflik viks</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>Whether the lid&apos;s glue tab sits inside or outside the lid (inside, it lies between lid and body)</source>
+        <translation>Om lockets limflik sitter innanför eller utanför locket (innanför ligger den mellan lock och underdel)</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>Wrap-around blank with front panel end flaps</source>
+        <translation>Omslagsämne (wrap-around) med gavelflikar på frampanelen</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>Inside length, along the creases</source>
+        <translation>Invändig längd, längs biggarna</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>Inside depth, front to rear</source>
+        <translation>Invändigt djup, fram till bak</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>Inside height, base to lid</source>
+        <translation>Invändig höjd, botten till lock</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>Added to L for the panel length between the end creases</source>
+        <translation>Läggs till L för panellängden mellan gavelbiggarna</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>3T (end wall plus the inner end flaps)</source>
+        <translation>3T (gavel plus de inre gavelflikarna)</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>Added to B for the base and lid depth</source>
+        <translation>Läggs till B för bottnens och lockets djup</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>Added to H for the rear wall height</source>
+        <translation>Läggs till H för bakväggens höjd</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>Front panel height</source>
+        <translation>Frampanelens höjd</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>Height of the front panel, which stays under the lid</source>
+        <translation>Höjd på frampanelen, som hamnar under locket</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>H + allowance - T</source>
+        <translation>H + tillägg - T</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>Front flap length</source>
+        <translation>Framflikens längd</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>Depth of the lid&apos;s front flap, glued outside the front panel</source>
+        <translation>Djup på lockets framflik, limmad utanpå frampanelen</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>H + allowance - 2T</source>
+        <translation>H + tillägg - 2T</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>Inner end flap reach</source>
+        <translation>Inre gavelflikars räckvidd</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>How far the end flaps that fold inside the end walls reach along B</source>
+        <translation>Hur långt gavelflikarna som viks in innanför gavlarna når längs B</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>H, capped by B</source>
+        <translation>H, begränsad av B</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>Lid end flap length</source>
+        <translation>Lockets gavelfliklängd</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>How far the lid&apos;s end flaps hang down outside the end walls</source>
+        <translation>Hur långt lockets gavelflikar hänger ned utanför gavlarna</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>Front flap end flap reach</source>
+        <translation>Framflikens gavelflikars räckvidd</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>How far the front flap&apos;s end flaps reach along B</source>
+        <translation>Hur långt framflikens gavelflikar når längs B</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>End flap clearance</source>
+        <translation>Gavelflikarnas spel</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>End flaps stop this far short of the creases they would otherwise run into</source>
+        <translation>Gavelflikarna slutar så här långt före de biggar de annars skulle gå in i</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>Wrap-around blank</source>
+        <translation>Omslagsämne (wrap-around)</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>Folder with double front wall, eared end walls and tuck-in lid</source>
+        <translation>Vikask med dubbel framvägg, gavlar med öron och instickslock</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>Inside length, along the lid&apos;s hinge</source>
+        <translation>Invändig längd, längs lockets gångjärnsbigg</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>Inside depth, front wall to rear wall</source>
+        <translation>Invändigt djup, framvägg till bakvägg</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>Added to L for the base length between the end creases</source>
+        <translation>Läggs till L för bottnens längd mellan gavelbiggarna</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>T (single end walls)</source>
+        <translation>T (enkla gavlar)</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>Added to B for the base width between the wall creases</source>
+        <translation>Läggs till B för bottnens bredd mellan väggbiggarna</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>3T (double front wall)</source>
+        <translation>3T (dubbel framvägg)</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>Added to H for the wall height</source>
+        <translation>Läggs till H för vägghöjden</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>Front ear length</source>
+        <translation>Främre örats längd</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>How far the end walls&apos; front ears reach along L, between the two front panels</source>
+        <translation>Hur långt gavlarnas främre öron når längs L, mellan de två frampanelerna</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>L/2 - T</source>
+        <translation>L/2 - T</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>Rear ear length</source>
+        <translation>Bakre örats längd</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>How far the end walls&apos; rear ears reach along L, inside the rear wall</source>
+        <translation>Hur långt gavlarnas bakre öron når längs L, innanför bakväggen</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>L/2 - T, at most H + T</source>
+        <translation>L/2 - T, högst H + T</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>Lid side flap length</source>
+        <translation>Lockets sidofliklängd</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>Depth of the lid&apos;s side flaps</source>
+        <translation>Djup på lockets sidoflikar</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>height - 2T</source>
+        <translation>höjd - 2T</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>Lid flap radius (rear)</source>
+        <translation>Lockflikens radie (bak)</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>Radius of the side flap&apos;s corner on the hinge side</source>
+        <translation>Radie på sidoflikens hörn på gångjärnssidan</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>0.4 x flap length</source>
+        <translation>0,4 x fliklängd</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>Lid flap radius (front)</source>
+        <translation>Lockflikens radie (fram)</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>Radius of the side flap&apos;s corner on the tuck side</source>
+        <translation>Radie på sidoflikens hörn på insticksidan</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>0.6 x flap length</source>
+        <translation>0,6 x fliklängd</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>Tuck flap length</source>
+        <translation>Insticksflikens längd</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>Depth of the lid&apos;s front tuck flap</source>
+        <translation>Djup på lockets främre insticksflik</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>Tuck corner radius</source>
+        <translation>Insticksflikens hörnradie</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>Radius of the tuck flap&apos;s two corners</source>
+        <translation>Radie på insticksflikens två hörn</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>0.45 x tuck length</source>
+        <translation>0,45 x instickslängd</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>Locking tabs</source>
+        <translation>Låsflikar</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>The inner front panel locks into two slots in the base</source>
+        <translation>Den inre frampanelen låses i två slitsar i bottnen</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>yes</source>
+        <translation>ja</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>no</source>
+        <translation>nej</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>Locking tab width</source>
+        <translation>Låsflikens bredd</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>Width of each locking tab</source>
+        <translation>Bredd på varje låsflik</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>min(0.12 L, 40)</source>
+        <translation>min(0,12 L; 40)</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>Locking tab position</source>
+        <translation>Låsflikens läge</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>Distance from each base end to a locking tab&apos;s centre</source>
+        <translation>Avstånd från varje bottenände till låsflikens mitt</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>0.16 L</source>
+        <translation>0,16 L</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>Arc samples</source>
+        <translation>Punkter per båge</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>Points per arc in panel polygons (the cut edges keep exact arcs)</source>
+        <translation>Punkter per båge i panelpolygonerna (skärkanterna behåller exakta bågar)</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>Folder with double end walls and tuck-in lid (mailer)</source>
+        <translation>Vikask med dubbla gavlar och instickslock (postlåda)</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>5T (double end walls, 2.5T per end)</source>
+        <translation>5T (dubbla gavlar, 2,5T per gavel)</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>Ear length</source>
+        <translation>Örats längd</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>How far the front and rear walls&apos; ears reach into the end walls</source>
+        <translation>Hur långt fram- och bakväggarnas öron når in i gavlarna</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>B/2 - T</source>
+        <translation>B/2 - T</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>0.5 x height</source>
+        <translation>0,5 x höjd</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>Lid side flap taper</source>
+        <translation>Lockets sidofliksavsmalning</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>How far each side of the lid flaps is cut back at the tip</source>
+        <translation>Hur långt varje sida av lockflikarna skärs tillbaka vid spetsen</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>0.35 x lid flap length</source>
+        <translation>0,35 x lockfliklängd</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>0.6 x tuck length</source>
+        <translation>0,6 x instickslängd</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>Tuck ears</source>
+        <translation>Insticksöron</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>The tuck has an ear at each end that folds in along the end wall, as FEFCO draws it (no: a plain tuck with rounded corners)</source>
+        <translation>Insticksfliken har ett öra i varje ände som viks in längs gaveln, som FEFCO ritar den (nej: en enkel insticksflik med rundade hörn)</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>Tuck ear reach</source>
+        <translation>Insticksörats räckvidd</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>How far each tuck ear reaches along B from the front</source>
+        <translation>Hur långt varje insticksöra når längs B framifrån</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>tuck length - T, at most B - 2T</source>
+        <translation>instickslängd - T, högst B - 2T</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>Tuck ear radius</source>
+        <translation>Insticksörats radie</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>Radius of the tuck ear&apos;s far lower corner; equal to the reach and the ear depth it is a quarter circle</source>
+        <translation>Radie på insticksörats bortre nedre hörn; lika med räckvidden och örats djup blir det en kvartscirkel</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>min(reach, tuck length - T)</source>
+        <translation>min(räckvidd; instickslängd - T)</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>Inner end panels lock into slots in the base</source>
+        <translation>De inre gavelpanelerna låses i slitsar i bottnen</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>min(0.3 B, 40)</source>
+        <translation>min(0,3 B; 40)</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>Crash-lock bottom case</source>
+        <translation>Låda med automatbotten (crash-lock)</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>2T (two layers per closure, as 0201)</source>
+        <translation>2T (två lager per förslutning, som 0201)</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>Crash L flap depth</source>
+        <translation>Djup för bottenflikar på L-sidan</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>Depth of the long-side bottom flaps (they overlap at the middle)</source>
+        <translation>Djup på långsidans bottenflikar (de överlappar på mitten)</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>0.75 x B panel</source>
+        <translation>0,75 x B-panel</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>Crash B flap depth</source>
+        <translation>Djup för bottenflikar på B-sidan</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>Depth of the short-side bottom flaps, which the glue areas are glued to</source>
+        <translation>Djup på kortsidans bottenflikar, som limytorna limmas mot</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>lock offset</source>
+        <translation>låsavstånd</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>Lock notch width</source>
+        <translation>Låsurtagets bredd</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>Width of the notch in each long-side flap</source>
+        <translation>Bredd på urtaget i varje långsidesflik</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>min(0.15 x L panel, 0.25 x L flap depth)</source>
+        <translation>min(0,15 x L-panel; 0,25 x L-flikdjup)</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>Lock notch offset</source>
+        <translation>Låsurtagets avstånd</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>Distance from the diagonal&apos;s corner to the notch, where the 45 degree crease ends</source>
+        <translation>Avstånd från diagonalens hörn till urtaget, där 45-gradersbiggen slutar</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>min(L panel / 2 - notch width, 0.75 x L flap depth)</source>
+        <translation>min(L-panel / 2 - urtagsbredd; 0,75 x L-flikdjup)</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>Crash corner clearance</source>
+        <translation>Hörnspel för automatbotten</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>Flaps stop this far short of the corners; the diagonal starts on the 45 degree line through the corner</source>
+        <translation>Flikarna slutar så här långt före hörnen; diagonalen börjar på 45-graderslinjen genom hörnet</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>Crash B flap taper</source>
+        <translation>Avsmalning för B-sidans bottenflik</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>How far the short-side flap&apos;s slanted edge is set back at its tip</source>
+        <translation>Hur långt kortsidesflikens sneda kant är indragen vid spetsen</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>0.25 x B flap depth</source>
+        <translation>0,25 x B-flikdjup</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>Crash corner nick</source>
+        <translation>Hörnhack för automatbotten</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>The diagonal starts as a cut from the corner and becomes a crease this far along; the glue area&apos;s corner is cut off square to the diagonal (= corner clearance: plain corner)</source>
+        <translation>Diagonalen börjar som ett snitt från hörnet och blir en bigg så här långt in; limytans hörn skärs av vinkelrätt mot diagonalen (= hörnspelet: enkelt hörn)</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>0.13 x L flap depth</source>
+        <translation>0,13 x L-flikdjup</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>Notch chamfer</source>
+        <translation>Urtagets fas</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>45 degree chamfer on the glue side of the lock notch, at the free edge</source>
+        <translation>45-gradersfas på låsurtagets limsida, vid den fria kanten</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>0.45 x notch width</source>
+        <translation>0,45 x urtagsbredd</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>Notch lead-in width</source>
+        <translation>Urtagets införingsbredd</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>How far along the free edge the notch&apos;s other side slants out (guides the other flap in)</source>
+        <translation>Hur långt längs den fria kanten urtagets andra sida lutar ut (styr in den andra fliken)</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>1.05 x notch width</source>
+        <translation>1,05 x urtagsbredd</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>Notch lead-in depth</source>
+        <translation>Urtagets införingsdjup</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>How deep the lead-in slant reaches into the notch</source>
+        <translation>Hur djupt införingens lutning når in i urtaget</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>Crash L flap taper</source>
+        <translation>Avsmalning för L-sidans bottenflik</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>How far the long-side flap&apos;s outer side is set back at its free edge</source>
+        <translation>Hur långt långsidesflikens yttre sida är indragen vid den fria kanten</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>0</source>
+        <translation>0</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>Straight tuck end carton</source>
+        <translation>Kartong med rak insticksförslutning</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>A (along the lid hinge)</source>
+        <translation>A (längs lockets gångjärnsbigg)</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>ECMA A: panel length along the hinge of the lid</source>
+        <translation>ECMA A: panellängd längs lockets gångjärnsbigg</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>B</source>
+        <translation>B</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>ECMA B: the other base dimension</source>
+        <translation>ECMA B: det andra bottenmåttet</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>H (between the end creases)</source>
+        <translation>H (mellan ändbiggarna)</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>ECMA H: height between the side flap creases</source>
+        <translation>ECMA H: höjd mellan sidoflikarnas biggar</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>Dimensions are</source>
+        <translation>Måtten är</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>crease: A, B, H crease centre to crease centre (the ECMA convention); inside: inner dimensions of the carton</source>
+        <translation>bigg till bigg: A, B, H från biggmitt till biggmitt (ECMA:s konvention); invändigt: kartongens invändiga mått</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>crease</source>
+        <translation>bigg till bigg</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>A allowance</source>
+        <translation>A-tillägg</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>Added to A to get the panel size on the blank</source>
+        <translation>Läggs till A för panelens mått på ämnet</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>0 for crease, T for inside</source>
+        <translation>0 för bigg till bigg, T för invändigt</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>B allowance</source>
+        <translation>B-tillägg</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>Added to B to get the panel size on the blank</source>
+        <translation>Läggs till B för panelens mått på ämnet</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>H allowance</source>
+        <translation>H-tillägg</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>Added to H to get the panel size on the blank</source>
+        <translation>Läggs till H för panelens mått på ämnet</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>Lid crease offset</source>
+        <translation>Lockbiggens förskjutning</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>How far the lid creases sit beyond the side flap creases</source>
+        <translation>Hur långt lockbiggarna ligger bortom sidoflikarnas biggar</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>Lid depth</source>
+        <translation>Lockdjup</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>Depth of the lid from its hinge to the tuck flap crease</source>
+        <translation>Lockets djup från gångjärnsbiggen till insticksflikens bigg</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>B - T</source>
+        <translation>B - T</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>Depth of the tuck flap</source>
+        <translation>Insticksflikens djup</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>min(max(B/2, 10), 0.4 H)</source>
+        <translation>min(max(B/2; 10); 0,4 H)</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>Radius of the tuck flap&apos;s two free corners</source>
+        <translation>Radie på insticksflikens två fria hörn</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>0.4 x tuck length</source>
+        <translation>0,4 x instickslängd</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>Tuck side clearance</source>
+        <translation>Insticksflikens sidospel</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>How much narrower than the lid the tuck flap is on its plain side</source>
+        <translation>Hur mycket smalare än locket insticksfliken är på sin enkla sida</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>Tuck seam side clearance</source>
+        <translation>Insticksflikens spel mot skarven</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>How much narrower than the lid the tuck flap is on the side next to the glue seam, where the glue flap lies one caliper inside panel 4</source>
+        <translation>Hur mycket smalare än locket insticksfliken är på sidan närmast limskarven, där limfliken ligger en materialtjocklek innanför panel 4</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>tuck side clearance + T</source>
+        <translation>insticksflikens sidospel + T</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>Dust flap length</source>
+        <translation>Dammflikens längd</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>Depth of the dust (side) flaps</source>
+        <translation>Djup på dammflikarna (sidoflikarna)</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>min((A - T)/2 - T, B)</source>
+        <translation>min((A - T)/2 - T; B)</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>Dust flap clearance</source>
+        <translation>Dammflikens spel</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>Relief at the plain end of the dust flap hinge</source>
+        <translation>Frigång vid den enkla änden av dammflikens bigg</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>Dust flap tuck clearance</source>
+        <translation>Dammflikens spel mot insticksfliken</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>Relief at the end of the dust flap hinge facing the tuck flap, which lies one caliper inside that wall</source>
+        <translation>Frigång vid den ände av dammflikens bigg som vetter mot insticksfliken, som ligger en materialtjocklek innanför den väggen</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>dust flap clearance + T</source>
+        <translation>dammflikens spel + T</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>Dust flap taper</source>
+        <translation>Dammflikens avsmalning</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>How far the dust flap&apos;s slanted edge is set back at the tip</source>
+        <translation>Hur långt dammflikens sneda kant är indragen vid spetsen</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>0.25 x hinge length</source>
+        <translation>0,25 x biggens längd</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>Width of the glue flap</source>
+        <translation>Limflikens bredd</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>min(15, B/2)</source>
+        <translation>min(15; B/2)</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>Glue flap taper</source>
+        <translation>Limflikens avfasning</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>How far each end of the glue flap&apos;s free edge is cut back</source>
+        <translation>Hur långt varje ände av limflikens fria kant skärs tillbaka</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>0.3 x glue flap width</source>
+        <translation>0,3 x limflikens bredd</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>Panel 4 is shortened by this much at its free edge</source>
+        <translation>Panel 4 kortas så här mycket vid sin fria kant</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>Grain (MD)</source>
+        <translation>Fiberriktning (MD)</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>Fibre (machine) direction on the blank as drawn: vertical runs along H. ECMA gives the symbol, not a rule</source>
+        <translation>Fiberriktning (maskinriktning) på ämnet som det är ritat: lodrät går längs H. ECMA anger symbolen, ingen regel</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>Reverse tuck end carton</source>
+        <translation>Kartong med omvänd insticksförslutning</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>Crash-lock bottom carton, tuck top</source>
+        <translation>Kartong med automatbotten, instick upptill</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>ECMA H: height between the bottom and top creases</source>
+        <translation>ECMA H: höjd mellan botten- och toppbiggarna</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>0.16 x L flap depth</source>
+        <translation>0,16 x L-flikdjup</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>notch depth (continues the diagonal)</source>
+        <translation>urtagets djup (fortsätter diagonalen)</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>notch width</source>
+        <translation>urtagsbredd</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>0.1 x L flap depth</source>
+        <translation>0,1 x L-flikdjup</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>Glued four-corner tray</source>
+        <translation>Limmat fyrhörnstråg</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>A (side walls)</source>
+        <translation>A (sidoväggar)</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>ECMA A: length of the side walls, which carry the corner flaps</source>
+        <translation>ECMA A: sidoväggarnas längd, de bär hörnflikarna</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>B (end walls)</source>
+        <translation>B (gavlar)</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>ECMA B: length of the end walls</source>
+        <translation>ECMA B: gavlarnas längd</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>H</source>
+        <translation>H</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>ECMA H: wall height</source>
+        <translation>ECMA H: vägghöjd</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>crease: A, B, H crease centre to crease centre (the ECMA convention); inside: inner dimensions of the tray</source>
+        <translation>bigg till bigg: A, B, H från biggmitt till biggmitt (ECMA:s konvention); invändigt: trågets invändiga mått</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>Added to A to get the base length on the blank</source>
+        <translation>Läggs till A för bottnens längd på ämnet</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>Added to B to get the base width on the blank</source>
+        <translation>Läggs till B för bottnens bredd på ämnet</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>Added to H to get the wall height on the blank</source>
+        <translation>Läggs till H för vägghöjden på ämnet</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>0 for crease, T/2 for inside</source>
+        <translation>0 för bigg till bigg, T/2 för invändigt</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>End wall clearance</source>
+        <translation>Gavelspel</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>How far each end wall stops short of the side creases</source>
+        <translation>Hur långt före sidobiggarna varje gavel slutar</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>Corner flap length</source>
+        <translation>Hörnflikens längd</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>How far each corner glue flap reaches along the end wall</source>
+        <translation>Hur långt varje hörnlimflik når längs gaveln</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>min(0.75 H, B/2 - T)</source>
+        <translation>min(0,75 H; B/2 - T)</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>Corner flap clearance</source>
+        <translation>Hörnflikens spel</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>How far each corner flap stops short of the base crease, so it clears the base inside the end wall</source>
+        <translation>Hur långt före bottenbiggen varje hörnflik slutar, så att den går fri från bottnen innanför gaveln</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>Fibre (machine) direction on the blank as drawn: vertical runs along A. ECMA gives the symbol, not a rule</source>
+        <translation>Fiberriktning (maskinriktning) på ämnet som det är ritat: lodrät går längs A. ECMA anger symbolen, ingen regel</translation>
+    </message>
+</context>
+<context>
+    <name>PaperFold_EditBox</name>
+    <message>
+        <location filename="../../gui/commands.py" line="-157"/>
+        <source>Edit box</source>
+        <translation>Redigera låda</translation>
+    </message>
+    <message>
+        <location line="+3"/>
+        <source>Edit the selected PaperFold box in the task panel</source>
+        <translation>Redigera den valda PaperFold-lådan i uppgiftspanelen</translation>
+    </message>
+</context>
+<context>
+    <name>PaperFold_ExportDieline</name>
+    <message>
+        <location line="+23"/>
+        <source>Export dieline...</source>
+        <translation>Exportera stansritning...</translation>
+    </message>
+    <message>
+        <location line="+3"/>
+        <source>Export the selected box&apos;s flat pattern as DXF (layers CUT, CREASE_VALLEY, CREASE_MOUNTAIN, PERF), layered SVG or CFF2 (die makers&apos; Common File Format: 1 cut, 2 crease, 3 perforation)</source>
+        <translation>Exportera den valda lådans utbredning som DXF (lager CUT, CREASE_VALLEY, CREASE_MOUNTAIN, PERF), SVG med lager eller CFF2 (stansmakarnas Common File Format: 1 skär, 2 bigg, 3 perforering)</translation>
+    </message>
+</context>
+<context>
+    <name>PaperFold_FoldPreview</name>
+    <message>
+        <location line="+102"/>
+        <source>Fold preview</source>
+        <translation>Vikningsvy</translation>
+    </message>
+    <message>
+        <location line="+3"/>
+        <source>Fold the selected box into 3D with a slider, and check the closed box for interference and gaps</source>
+        <translation>Vik den valda lådan i 3D med ett reglage och kontrollera den stängda lådan för kollisioner och glipor</translation>
+    </message>
+</context>
+<context>
+    <name>PaperFold_NewBox</name>
+    <message>
+        <location line="-165"/>
+        <source>New box</source>
+        <translation>Ny låda</translation>
+    </message>
+    <message>
+        <location line="+3"/>
+        <source>Create a parametric box from a FEFCO or ECMA style and edit it in a task panel</source>
+        <translation>Skapa en parametrisk låda från en FEFCO- eller ECMA-typ och redigera den i en uppgiftspanel</translation>
+    </message>
+</context>
+<context>
+    <name>PaperFold_SheetLayout</name>
+    <message>
+        <location line="+203"/>
+        <source>Sheet layout...</source>
+        <translation>Arklayout...</translation>
+    </message>
+    <message>
+        <location line="+3"/>
+        <source>Nest copies of the selected box&apos;s blank on a sheet (step and repeat), with gutter or common-line cutting, and report the material yield</source>
+        <translation>Placera kopior av den valda lådans ämne på ett ark (steg och upprepa), med mellanrum eller gemensam skärlinje, och redovisa materialutnyttjandet</translation>
+    </message>
+</context>
+<context>
+    <name>PaperFold_SpecSheet</name>
+    <message>
+        <location line="-107"/>
+        <source>Specification sheet...</source>
+        <translation>Specifikationsblad...</translation>
+    </message>
+    <message>
+        <location line="+3"/>
+        <source>Save a dimensioned specification sheet of the selected box as PDF or SVG: the flat blank to scale, overall and panel dimensions, line legend, grain / flute direction, title block</source>
+        <translation>Spara ett måttsatt specifikationsblad för den valda lådan som PDF eller SVG: det plana ämnet i skala, total- och panelmått, linjeförklaring, fiber-/vågriktning, namnruta</translation>
+    </message>
+</context>
+<context>
+    <name>Workbench</name>
+    <message>
+        <location filename="../../init_gui.py" line="+15"/>
+        <source>Parametric FEFCO and ECMA packaging dielines</source>
+        <translation>Parametriska stansritningar för FEFCO- och ECMA-förpackningar</translation>
+    </message>
+    <message>
+        <location line="+7"/>
+        <location line="+1"/>
+        <source>PaperFold</source>
+        <translation>PaperFold</translation>
+    </message>
+</context>
+</TS>

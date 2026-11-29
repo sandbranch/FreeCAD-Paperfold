@@ -73,6 +73,10 @@ FEFCO 0320 telescope box, body and lid folded, then the lid placed:
    sheet...* to save a PDF (or SVG) for the customer and production: see
    [Specification sheet](#specification-sheet).
 
+8. **Language.** The workbench is translated to Swedish (svenska); it
+   follows FreeCAD's own language setting (Edit > Preferences > General >
+   Language), see [Translations](#translations).
+
 ![Sheet layout task panel](docs/images/layout_panel.png)
 
 New styles folded (ECMA B40.20.00.00 tray, FEFCO 0711 and ECMA
@@ -113,11 +117,13 @@ freecad/                       namespace package (no __init__.py)
     init_gui.py                registers the workbench (FreeCAD imports it)
     cli.py                     the paperfold command line tool
     resources/icons/           SVG icons
+    resources/translations/    Qt .ts/.qm translations (Swedish)
 macros/PaperFold_MakeBox.FCMacro   bare macro, values at the top
 package.xml                    Addon Manager manifest
 docs/images/                   README screenshots
 tests/                         pytest (no FreeCAD needed), plus FreeCAD scripts
-tools/                         generators for checked-in data (Helvetica widths)
+tools/                         generators for checked-in data (Helvetica widths,
+                               schema texts) and the translation update script
 ```
 
 ## Use
@@ -867,6 +873,40 @@ comes from them.
 
 No dimensions or drawings were taken from pattern books.
 
+## Translations
+
+The workbench uses Qt translation files the way FreeCAD addons do (Addon
+Academy, "Translations (i18n)"): `init_gui.py` calls
+`FreeCADGui.addLanguagePath()` on `freecad/paperfold/resources/translations`
+and `FreeCADGui.updateLocale()`; FreeCAD loads `PaperFold_<code>.qm` for
+its language, the code from FreeCAD's own table (`sv-SE` for Swedish, from
+`src/Gui/Language/Translator.cpp`). Translated: command menu texts and
+tooltips (context = the command name), toolbar and menu (`Workbench`), the
+box, fold and layout task panels (`PaperFold`), every style name, field
+label, tooltip, auto rule and choice value from the style schemas
+(`PaperFoldStyle`; choices are shown translated, the stored value stays
+English), and property descriptions (`App::Property`). Not translated:
+the structural check report, the layout summary and error messages
+(they come from the pure-Python core), the spec sheet and export files,
+Report view messages (the Academy says not to).
+
+* `PaperFold.ts` is the template, `PaperFold_sv-SE.ts` the Swedish
+  translation (355 texts, all finished), `PaperFold_sv-SE.qm` the compiled
+  file FreeCAD loads. Both `.ts` and `.qm` are committed.
+* The core stays free of Qt, so `tools/gen_schema_strings.py` writes the
+  schema texts into `gui/_schema_strings.py` as `QT_TRANSLATE_NOOP` calls
+  for lupdate; `tests/test_i18n.py` fails when it, the template or a
+  `.qm` is out of date, when a translation is unfinished, or when a
+  `{placeholder}` or a file filter pattern is lost.
+* `tools/update_translations.sh` runs Qt 6 `lupdate` and `lrelease` (from
+  PATH, else from the `org.kde.Sdk//6.11` flatpak). To add a language:
+  copy the template to `PaperFold_<code>.ts` with FreeCAD's code, translate
+  it in Qt Linguist, run the script.
+* `tests/run_gui_i18n.sh` starts FreeCAD with its language set to Swedish
+  in a throwaway user config (`-u renders/i18n/user.cfg`) and
+  `tests/freecad_gui_i18n.py` checks the commands, the menu and the task
+  panels show Swedish (PAPERFOLD-I18N-OK; also run in CI).
+
 ## Continuous integration
 
 `.github/workflows/test.yml`; first GitHub run green on 2026-11-28
@@ -882,8 +922,9 @@ No dimensions or drawings were taken from pattern books.
   an exception). GUI on Xvfb (`QT_QPA_PLATFORM=xcb`; Qt offscreen has no
   GL context for view images): `freecad_gui_screenshot`,
   `freecad_gui_taskpanel`, `freecad_gui_fold`, `freecad_gui_styles`,
-  `freecad_gui_layout`, each checked by the marker in its own log. Renders
-  are uploaded as an artifact.
+  `freecad_gui_layout`, each checked by the marker in its own log, and
+  `freecad_gui_i18n` through `tests/run_gui_i18n.sh` (FreeCAD in Swedish).
+  Renders are uploaded as an artifact.
 
 Mirrored locally on 2026-11-29 with the same AppImage and the workflow's
 own step scripts (extracted from the YAML) run through bash: all eleven
