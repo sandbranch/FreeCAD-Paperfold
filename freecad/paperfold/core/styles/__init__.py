@@ -11,7 +11,7 @@ from typing import Callable
 
 from ..params import StyleSchema
 from ..pattern import FlatPattern
-from . import ecma_a01_01_00_00, ecma_a10_10_03_03, ecma_a20_20_01_01, ecma_a20_20_03_01, ecma_a20_21_03_03, ecma_a55_20_01_03, ecma_a60_20_00_03, ecma_b40_20_00_00, fefco_0200, fefco_0201, fefco_0203, fefco_0215, fefco_0216, fefco_0301, fefco_0320, fefco_0409, fefco_0410, fefco_0421, fefco_0426, fefco_0427, fefco_0427_1, fefco_0601, fefco_0711
+from . import ecma_a01_01_00_00, ecma_a10_10_03_03, ecma_a20_20_01_01, ecma_a20_20_03_01, ecma_a20_21_03_03, ecma_a55_20_01_03, ecma_a60_20_00_03, ecma_b20_01_00_50, ecma_b40_20_00_00, fefco_0200, fefco_0201, fefco_0203, fefco_0215, fefco_0216, fefco_0301, fefco_0320, fefco_0409, fefco_0410, fefco_0421, fefco_0426, fefco_0427, fefco_0427_1, fefco_0601, fefco_0711
 
 Generator = Callable[..., FlatPattern]
 
@@ -38,6 +38,7 @@ STYLES: dict[str, Generator] = {
     "ECMA A20.21.03.03": ecma_a20_21_03_03.generate,
     "ECMA A55.20.01.03": ecma_a55_20_01_03.generate,
     "ECMA A60.20.00.03": ecma_a60_20_00_03.generate,
+    "ECMA B20.01.00.50": ecma_b20_01_00_50.generate,
     "ECMA B40.20.00.00": ecma_b40_20_00_00.generate,
 }
 
@@ -65,6 +66,7 @@ SCHEMAS: dict[str, StyleSchema] = {
     "ECMA A20.21.03.03": ecma_a20_21_03_03.SCHEMA,
     "ECMA A55.20.01.03": ecma_a55_20_01_03.SCHEMA,
     "ECMA A60.20.00.03": ecma_a60_20_00_03.SCHEMA,
+    "ECMA B20.01.00.50": ecma_b20_01_00_50.SCHEMA,
     "ECMA B40.20.00.00": ecma_b40_20_00_00.SCHEMA,
 }
 

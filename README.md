@@ -4,7 +4,7 @@ A FreeCAD workbench (in progress) for parametric structural packaging
 dielines from the FEFCO (corrugated) and ECMA (folding carton) style codes.
 
 Status: milestones 1 to 6 of the plan in `CLAUDE.md`, milestone 7
-prepared but not submitted. The pure-Python geometry core has 23
+prepared but not submitted. The pure-Python geometry core has 24
 styles: FEFCO 0200, 0201, 0203 (slotted cases), 0215 and 0216 (slotted
 cases with a snap-lock bottom), 0301 (telescope box of
 two cornered trays), 0320 (full telescope, body and lid), 0409 and 0410 (wrap-arounds), 0421, 0426, 0427 and 0427.1
@@ -13,7 +13,8 @@ pieces), 0711 (crash-lock bottom) and ECMA A01.01.00.00 (sleeve), A10.10.03.03
 (seal end carton, glued full overlapping flaps), A20.20.01.01 and
 A20.20.03.01 (straight and reverse tuck end cartons), A20.21.03.03 (tuck
 end carton with a hanging tab and euro slot), A55.20.01.03 (snap lock bottom carton),
-A60.20.00.03 (crash-lock bottom carton) and
+A60.20.00.03 (crash-lock bottom carton),
+B20.01.00.50 (tray with nib-locked fold-over ends and a tuck-in lid) and
 B40.20.00.00 (glued four-corner tray). In FreeCAD, the PaperFold
 workbench makes a parametric Box from a task panel with live preview,
 folds it into 3D with a slider and checks the closed box (interference,
@@ -678,6 +679,7 @@ mountains.
 | ECMA A20.21.03.03 | Tuck end with hanging tab (euro slot) | ECMA code p. 25 (600 dpi), pp. 17 to 18, options p. 88 | as A20.20.03.01; folded tab half behind the tab, clear of the lid |
 | ECMA A55.20.01.03 | Lock bottom (snap lock) carton, tuck top | ECMA code p. 27 (400 dpi), closures p. 18, coding p. 17 | tuck lands inside; tongue under panel 3's flap one tongue length; no interference |
 | ECMA A60.20.00.03 | Crash-lock bottom carton, tuck top | ECMA code p. 29, coding p. 17 | tuck lands in panel 1; interlock expected |
+| ECMA B20.01.00.50 | Tray with nib-locked fold-over ends and tuck-in lid | ECMA code p. 39 (vector paths, 600 dpi), coding pp. 34 to 35, dimension rule p. 7 | inside exact in both modes; end wall, corner flaps, fold-over touch in order; nibs reach the base's outer face; tuck lands inside the front wall; no interference |
 | ECMA B40.20.00.00 | Glued four-corner tray | ECMA code p. 41, coding pp. 34 to 35 | corner flaps glued inside the end walls, no interference |
 
 Two editions of the FEFCO code were read, both FEFCO's own PDFs: the
@@ -1053,6 +1055,33 @@ top). Unconfirmed: corner flap length (min(0.75 H, B/2 - T)). Fold order:
 side walls, corner flaps, end walls (`metadata["stages"]`). The GUI render
 turns the tray over (`Placement`) because it folds away from the printed
 side.
+
+**B20.01.00.50** (ECMA p. 39, read from the vector paths): 20 tray with
+fold-over end walls, 01 "locking flaps system with fold over ends with
+nib locks", 00 no dust flaps, 50 "tuck in flap cover system". Layout as
+drawn: base; front and rear walls with a corner flap at each end; end
+walls H with a fold-over panel H beyond a single crease, its free edge
+tapered and carrying two nibs (B/5 wide at 0.3 and 0.7 B, as drawn) that
+go into two slots along the base's end crease; the lid on the rear wall,
+as deep as the base, with a short tuck (0.25 H) whose corners are rounded
+to its full depth; no lid side flaps. p. 7 puts A along the hinge of the
+flap that closes last, so A runs along the lid hinge here; p. 39's
+drawing letters them the other way round, and the p. 7 rule is followed.
+First principles: layers end wall 0, corner flaps -1, fold-over -2 (it
+turns 180 degrees over the rim, `fold_layer` +2 relative to the end
+wall); end walls, fold-overs and corner flaps stop T under the lid (end
+wall H - T, fold-over H - 2T, so its edge is T/2 above the base), nibs
+1.5T long reach the base's outer face through slots 3T deep and T longer
+than the nib; tuck 3T short of each end, lid depth B - T;
+`dimensions="inside"` adds 5T, T, T. Deviations from the drawing: the
+walls stop T under the lid (drawn flush), the slots are rectangles (drawn
+with 45 degree ends, straddling the crease less deeply), the tuck stops
+3T short of the lid's ends (drawn full width). Unconfirmed: corner flap
+reach (min(H, B/2 - T); drawn H on a base whose B is 2H) and slant
+(0.27 H), fold-over taper (0.125 H, capped for tall trays), nib size,
+tuck length and radius. Negative controls in the test: fold-over on the
+corner flaps' layer, corner flaps on the end wall's or the fold-over's
+layer, the base without slots (the nibs run into it).
 
 **A01.01.00.00** (sleeve): closures 01 "without flaps" at both ends.
 Panels B, A, B, A from the left as drawn, glue flap on the right hand A

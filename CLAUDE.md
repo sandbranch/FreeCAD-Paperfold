@@ -1020,3 +1020,18 @@ comparatively mechanical once the math is right.
   PAPERFOLD-LEGACY-OK (278 boxes), -STYLES-OK, -FEATURE-OK; blank SVG
   looked at against p. 53. Not modelled: the drawing's crease 3 pt in
   from the end crease (our layer offset) and the hinge relief nicks.
+- 2026-11-29: ECMA B20.01.00.50 (piece 2, first of the two trays with lid),
+  p. 39 read from the vector paths (`pdftocairo -svg`, `.refs/ecma/p39.svg`)
+  plus 600/500 dpi crops (`z_b2001*.png`). Code: 20 tray with fold-over
+  ends (group B matrix), 01 nib-locked fold-over ends, 00, 50 tuck-in
+  cover (closures p. 35). A along the lid hinge per p. 7's rule for
+  cartons with a cover (the p. 39 drawing letters A and B the other way).
+  `styles/ecma_b20_01_00_50.py`: layers end wall 0 / corner flap -1 /
+  fold-over (PANEL, 180 degree mountain crease, `fold_layer` +2) inside,
+  walls T under the lid, nibs through 3T slots split out of the base end
+  crease, tuck with quarter-circle corners (exact arcs). Tall-tray caps
+  on the fold-over taper and tuck radius found by `test_params` at
+  60 x 30 x 120. Tests `test_ecma_b20_01_00_50.py` (13, negative controls
+  on three layers and the slots). 48 Swedish texts. 948 pytest (3.14),
+  PAPERFOLD-STYLES-OK and -GUISTYLES-OK (B20 renders looked at against the
+  p. 39 3D sketch, blank SVG against the layout).

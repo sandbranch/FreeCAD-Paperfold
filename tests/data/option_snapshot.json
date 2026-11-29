@@ -154,6 +154,21 @@
   "tuck_side_clearance",
   "width_allowance"
  ],
+ "ECMA B20.01.00.50": [
+  "arc_segments",
+  "corner_flap_length",
+  "corner_flap_slant",
+  "dimensions",
+  "fold_over_taper",
+  "grain",
+  "height_allowance",
+  "length_allowance",
+  "nib_length",
+  "nib_width",
+  "tuck_corner_radius",
+  "tuck_length",
+  "width_allowance"
+ ],
  "ECMA B40.20.00.00": [
   "dimensions",
   "end_wall_clearance",
