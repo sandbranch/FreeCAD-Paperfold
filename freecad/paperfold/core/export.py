@@ -40,6 +40,8 @@ lifting), arcs as SVG arc commands, no fills unless ``fill_panels=True``.
 
 from __future__ import annotations
 
+from .messages import error
+
 import math
 import os
 import sys
@@ -111,7 +113,7 @@ def resolve_layers(layers: str | Mapping[str, str] | None) -> dict[str, str]:
     out.update(layers)
     for k, v in out.items():
         if not v or any(c in v for c in '<>/\\":;?*|=`'):
-            raise ValueError(f"layer name {v!r} for {k} is not valid in DXF")
+            raise error("layer name {layer} for {kind} is not valid in DXF", layer=repr(v), kind=k)
     return out
 
 
@@ -123,7 +125,7 @@ def as_viewed_from(pattern: FlatPattern, face: str = "drawn") -> FlatPattern:
     if face in ("drawn", None, drawn):
         return pattern
     if face not in ("inside", "outside"):
-        raise ValueError("face must be 'drawn', 'inside' or 'outside'")
+        raise error("face must be 'drawn', 'inside' or 'outside'")
     x0, _, x1, _ = pattern.bbox
     m = x0 + x1
 
@@ -195,7 +197,7 @@ def _offset(pattern: FlatPattern, origin: str) -> tuple[float, float]:
         return (-x0, -y0)
     if origin == "pattern":
         return (0.0, 0.0)
-    raise ValueError("origin must be 'blank' or 'pattern'")
+    raise error("origin must be 'blank' or 'pattern'")
 
 
 # DXF ------------------------------------------------------------------------
@@ -628,7 +630,7 @@ def export(pattern: FlatPattern, path: str, **kwargs) -> str:
     elif ext in (".cf2", ".cff2"):
         text = to_cff2(pattern, **kwargs)
     else:
-        raise ValueError(f"unsupported extension {ext!r}; use .dxf, .svg or .cf2")
+        raise error("unsupported extension {ext}; use .dxf, .svg or .cf2", ext=repr(ext))
     # DXF R12 and CFF2 are ASCII; names and notes are ASCII by construction
     ascii_ = ext in (".dxf", ".cf2", ".cff2")
     with open(path, "w", encoding="ascii" if ascii_ else "utf-8",

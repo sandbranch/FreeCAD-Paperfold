@@ -42,6 +42,8 @@ lid's and front flap's end flaps (H as drawn, capped likewise).
 
 from __future__ import annotations
 
+from ..messages import error, out_of_range
+
 from ..params import FEFCO_EDITIONS, Param
 from ..pattern import (
     Edge,
@@ -67,7 +69,7 @@ def build(style: str, name: str, variant: str, L: float, W: float,
           flap_clearance=None, lid_end_offset=None, edition="2022") -> FlatPattern:
     _slotted.check_dims(length=L, width=W, height=H, board_thickness=T)
     if edition not in FEFCO_EDITIONS:
-        raise ValueError("edition must be '2022' or '2007'")
+        raise error("edition must be '2022' or '2007'")
     new = edition == "2022"
     # 0409 has end flaps on the front panel and on the front flap in both
     # editions; 0410 has them on the front flap in the 11th edition, on the
@@ -108,7 +110,7 @@ def build(style: str, name: str, variant: str, L: float, W: float,
     )
     for nm, ok in checks:
         if not ok:
-            raise ValueError(f"{nm} out of range")
+            raise out_of_range(nm)
 
     y0, y1 = 0.0, Hf
     y2 = y1 + Bp

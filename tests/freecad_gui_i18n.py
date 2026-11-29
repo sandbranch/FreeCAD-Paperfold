@@ -133,6 +133,31 @@ try:
     # a fresh config docks the task panel narrow (about 380 to 400 px,
     # depending on the fonts); the panel must not need more than that
     assert panel.form.minimumSizeHint().width() <= 420, panel.form.minimumSizeHint()
+    # core messages (core.messages) and property editor texts
+    from freecad.paperfold.core import get_schema
+    from freecad.paperfold.core.messages import out_of_range
+    from freecad.paperfold.gui.i18n import tr_core
+
+    t = tr_core(out_of_range("slot_width").args[0], get_schema("0201"))
+    say("out of range ->", t)
+    assert t == "Slitsbredd utanför tillåtet intervall", t
+    assert translate("App::Property", "Slot Width") == "Slitsbredd"
+    assert translate("App::Property", "Width of the slots between flaps") == \
+        "Bredd på slitsarna mellan flikarna"
+    sw = panel.fields["slot_width"]
+    sw[2].setChecked(False)
+    sw[1].setValue(5000.0)
+    pump(0.3)
+    assert not panel.apply()
+    status = panel.status.text()
+    say("error status", status)
+    # the generator's own message, in Swedish too (which check trips first
+    # depends on the order of the generator's checks)
+    assert "Inte tillämpat: " in status and ("lämnar ingen panel" in status
+                                             or "bredare än en panel" in status), status
+    sw[2].setChecked(True)
+    pump(0.3)
+    assert panel.apply()
     path = os.path.join(out, "i18n_panel_sv.png")
     mw.grab().save(path)
     say("screenshot", path)
@@ -148,6 +173,12 @@ try:
     fold = commands.last_panel
     assert fold.form.windowTitle() == "Vikningsvy", fold.form.windowTitle()
     assert fold.sequential.text().startswith("Vik i steg"), fold.sequential.text()
+    fold.slider.setValue(fold.slider.maximum())
+    fold.apply()
+    pump(0.5)
+    rep = fold.report.toPlainText()
+    say("fold report:", rep.replace("\n", " | ")[:400])
+    assert "kontroll: OK" in rep and "invändigt (väggar/förslutningar)" in rep, rep
     fold.reject()
     pump(0.5)
     Gui.Selection.clearSelection()
@@ -157,6 +188,10 @@ try:
     lay = commands.last_panel
     assert lay.form.windowTitle() == "Arklayout"
     assert lay.common.text().startswith("Gemensam skärlinje"), lay.common.text()
+    lay.update()
+    pump(0.3)
+    say("layout summary:", lay.report.text())
+    assert "ämnen på" in lay.report.text() and "utnyttjande" in lay.report.text()
     lay.reject()
     pump(0.3)
     say("PAPERFOLD-I18N-OK")

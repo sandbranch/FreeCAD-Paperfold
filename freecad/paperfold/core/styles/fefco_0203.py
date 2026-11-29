@@ -29,6 +29,8 @@ FEFCO 0201.
 
 from __future__ import annotations
 
+from ..messages import error
+
 from .. import grain as _grain
 
 from dataclasses import replace
@@ -73,7 +75,7 @@ def generate(
     Fo = W + aW if flap_length is None else float(flap_length)
     Fi = Fo if inner_flap_length is None else float(inner_flap_length)
     if not (Fo > 0 and Fi > 0):
-        raise ValueError("flap lengths must be positive")
+        raise error("flap lengths must be positive")
     inner_overlap = 2 * Fi > L + aL - T + 1e-9
     flaps = _slotted.Closure(Fo, Fi, outer_overlap=True, inner_overlap=inner_overlap)
     pat = _slotted.build(

@@ -19,7 +19,7 @@ except ImportError:  # older shims put the widgets in QtGui
 
 from ..core.layout import nest, summary
 from ..resources import icon
-from .i18n import translate
+from .i18n import tr_core, translate
 
 DELAY_MS = 200
 
@@ -99,10 +99,10 @@ class LayoutTaskPanel:
         try:
             self.result = nest(self.pattern, self.width.value(), self.height.value(),
                                **self.kwargs())
-            self.report.setText(summary(self.result))
+            self.report.setText(tr_core(summary(self.result)))
         except ValueError as exc:
             self.result = None
-            self.report.setText(f"<span style='color:#b00'>{exc}</span>")
+            self.report.setText(f"<span style='color:#b00'>{tr_core(exc.args[0])}</span>")
 
     def getStandardButtons(self):
         b = QtWidgets.QDialogButtonBox.Ok | QtWidgets.QDialogButtonBox.Cancel

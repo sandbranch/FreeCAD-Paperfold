@@ -44,6 +44,8 @@ them.
 
 from __future__ import annotations
 
+from ..messages import out_of_range
+
 from .. import grain as _grain
 from ..params import Dimension, Param, StyleSchema
 from ..pattern import (Edge, EdgeRole, FlatPattern, Fold, LineType, Panel, PanelKind,
@@ -102,7 +104,7 @@ def generate(length, width, height, board_thickness, *, length_allowance=None,
     )
     for name, ok in checks:
         if not ok:
-            raise ValueError(f"{name} out of range")
+            raise out_of_range(name)
 
     x0, xL = 0.0, s
     xF = xL + Hf

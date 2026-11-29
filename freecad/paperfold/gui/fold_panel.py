@@ -19,7 +19,7 @@ except ImportError:  # older shims put the widgets in QtGui
     QtWidgets = QtGui
 
 from ..resources import icon
-from .i18n import translate
+from .i18n import report_lines, translate
 
 STEPS = 100
 DELAY_MS = 30
@@ -93,7 +93,7 @@ class FoldTaskPanel:
 
     def _show(self):
         self.value.setText(f"{self.slider.value()} %")
-        self.report.setPlainText("\n".join(self.obj.Report))
+        self.report.setPlainText("\n".join(report_lines(self.obj)))
 
     # task dialog API --------------------------------------------------------
 

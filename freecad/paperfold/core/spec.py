@@ -37,6 +37,8 @@ Helvetica metrics (``_helvetica.py``).
 
 from __future__ import annotations
 
+from .messages import error
+
 import datetime as _dt
 import math
 import os
@@ -346,15 +348,17 @@ def layout(pattern: FlatPattern, *, sheet: str = "auto", scale: float | None = N
                 choice = (nm, n)
                 break
         if choice is None:
-            raise ValueError("blank too large for A0 at 1:50")
+            raise error("blank too large for A0 at 1:50")
         sheet, n = choice
     else:
         if sheet not in SHEETS:
-            raise ValueError(f"unknown sheet {sheet!r}; known: {', '.join(SHEETS)} or auto")
+            raise error("unknown sheet {sheet}; known: {known} or auto", sheet=repr(sheet),
+                        known=", ".join(SHEETS))
         cands = [scale] if scale else SCALES
         n = next((c for c in cands if fits(sheet, c)), None)
         if n is None:
-            raise ValueError(f"blank does not fit on {sheet} at 1:{_fmt(cands[-1])}")
+            raise error("blank does not fit on {sheet} at 1:{scale}", sheet=sheet,
+                        scale=_fmt(cands[-1]))
     W, H = SHEETS[sheet]
     s = 1.0 / n
     prims: list[Prim] = []
@@ -712,7 +716,7 @@ def write(pattern: FlatPattern, path: str, **kw) -> str:
         with open(path, "w", encoding="utf-8") as f:
             f.write(to_svg(sh))
     else:
-        raise ValueError("spec sheet path must end in .pdf or .svg")
+        raise error("spec sheet path must end in .pdf or .svg")
     return path
 
 

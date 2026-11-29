@@ -27,6 +27,8 @@ Unconfirmed defaults
 
 from __future__ import annotations
 
+from ..messages import error
+
 from .. import grain as _grain
 
 from dataclasses import replace
@@ -72,9 +74,9 @@ def generate(
     h = H if lid_height is None else float(lid_height)
     cl = T if lid_clearance is None else float(lid_clearance)
     if not h > 0:
-        raise ValueError("lid_height must be positive")
+        raise error("lid_height must be positive")
     if cl < 0:
-        raise ValueError("lid_clearance must not be negative")
+        raise error("lid_clearance must not be negative")
     common = dict(length_allowance=length_allowance, width_allowance=width_allowance,
                   height_allowance=height_allowance, slot_width=slot_width,
                   joint_gap=joint_gap, glue_flap_width=glue_flap_width,

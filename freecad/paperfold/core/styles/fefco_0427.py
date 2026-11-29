@@ -52,6 +52,8 @@ Unconfirmed defaults (explicit parameters)
 
 from __future__ import annotations
 
+from ..messages import error, out_of_range
+
 from .. import grain as _grain
 
 from ..params import FEFCO_EDITIONS, Dimension, Param, StyleSchema
@@ -148,16 +150,16 @@ def _build(
     L, W, H, T = (float(v) for v in (length, width, height, board_thickness))
     _slotted.check_dims(length=L, width=W, height=H, board_thickness=T)
     if lock_tabs not in ("yes", "no"):
-        raise ValueError("lock_tabs must be 'yes' or 'no'")
+        raise error("lock_tabs must be 'yes' or 'no'")
     if tuck_ears not in ("yes", "no"):
-        raise ValueError("tuck_ears must be 'yes' or 'no'")
+        raise error("tuck_ears must be 'yes' or 'no'")
     flaps = _variant == "0427"  # 0421: a plain lid, no side flaps
     if edition not in EDITIONS:
-        raise ValueError("edition must be '2022' or '2007'")
+        raise error("edition must be '2022' or '2007'")
     if lock_tab_count is None:
         lock_tab_count = 2 if edition == "2022" else 1
     if int(lock_tab_count) not in (1, 2):
-        raise ValueError("lock_tab_count out of range")
+        raise out_of_range("lock_tab_count")
     ntab = int(lock_tab_count)
 
     def pick(v, default):
@@ -215,7 +217,7 @@ def _build(
     )
     for name, ok in checks:
         if not ok:
-            raise ValueError(f"{name} out of range")
+            raise out_of_range(name)
 
     panels: list[Panel] = []
     edges: list[Edge] = []

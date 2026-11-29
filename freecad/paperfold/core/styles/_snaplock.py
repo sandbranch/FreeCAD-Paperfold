@@ -43,6 +43,8 @@ depth, tongue width and shoulder depth.
 
 from __future__ import annotations
 
+from ..messages import out_of_range
+
 from dataclasses import asdict, dataclass
 
 from ..params import Param
@@ -106,7 +108,7 @@ def resolve(Lw: float, Ww: float, Wp: float, T: float, c: float, *, l_depth=None
     )
     for name, ok in checks:
         if not ok:
-            raise ValueError(f"{name} out of range")
+            raise out_of_range(name)
     return Resolved(DL, t, tw, g, DW, wt, Ds)
 
 

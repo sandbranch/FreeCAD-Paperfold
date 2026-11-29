@@ -63,6 +63,8 @@ drawing where it shows one
 
 from __future__ import annotations
 
+from ..messages import error, out_of_range
+
 from .. import grain as _grain
 
 from ..params import FEFCO_EDITIONS, Dimension, Param, StyleSchema
@@ -161,12 +163,12 @@ def generate(
     L, W, H, T = (float(v) for v in (length, width, height, board_thickness))
     _slotted.check_dims(length=L, width=W, height=H, board_thickness=T)
     if lock_tabs not in ("yes", "no"):
-        raise ValueError("lock_tabs must be 'yes' or 'no'")
+        raise error("lock_tabs must be 'yes' or 'no'")
     if edition not in FEFCO_EDITIONS:
-        raise ValueError("edition must be '2022' or '2007'")
+        raise error("edition must be '2022' or '2007'")
     ntab = (3 if edition == "2022" else 2) if lock_tab_count is None else int(lock_tab_count)
     if ntab not in (2, 3):
-        raise ValueError("lock_tab_count out of range")
+        raise out_of_range("lock_tab_count")
 
     def pick(v, default):
         return default if v is None else float(v)
@@ -224,7 +226,7 @@ def generate(
     )
     for name, ok in checks:
         if not ok:
-            raise ValueError(f"{name} out of range")
+            raise out_of_range(name)
 
     panels: list[Panel] = []
     edges: list[Edge] = []

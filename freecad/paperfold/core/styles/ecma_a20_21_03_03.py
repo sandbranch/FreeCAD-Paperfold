@@ -48,6 +48,8 @@ parameters are those of A20.20.03.01.
 
 from __future__ import annotations
 
+from ..messages import out_of_range
+
 import inspect
 import math
 
@@ -131,7 +133,7 @@ def generate(length, width, height, board_thickness, *, header_height=None,
     )
     for name, ok in checks:
         if not ok:
-            raise ValueError(f"{name} out of range")
+            raise out_of_range(name)
 
     edges = [e for e in pat.edges]
     panels = list(pat.panels)

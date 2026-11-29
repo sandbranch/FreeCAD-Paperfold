@@ -14,6 +14,8 @@ length_2, width_2`` (or width first), flaps ``<panel>_bottom`` and
 
 from __future__ import annotations
 
+from ..messages import error, word
+
 from dataclasses import dataclass
 
 from ..pattern import (
@@ -54,7 +56,7 @@ class Closure:
 def check_dims(**dims: float) -> None:
     for name, v in dims.items():
         if not v > 0:
-            raise ValueError(f"{name} must be positive, got {v}")
+            raise error("{name} must be positive, got {value}", name=name, value=v)
 
 
 def build(
@@ -80,26 +82,26 @@ def build(
     """The blank of a slotted case; returns a pattern whose metadata the
     caller completes (style specific entries, ``params``)."""
     if joint_panel not in ("length", "width"):
-        raise ValueError("joint_panel must be 'length' or 'width'")
+        raise error("joint_panel must be 'length' or 'width'")
     if joint_side not in ("inside", "outside"):
-        raise ValueError("joint_side must be 'inside' or 'outside'")
+        raise error("joint_side must be 'inside' or 'outside'")
     s = float(slot_width)
     for nm, v in (("allowances", min(aL, aW, aH)), ("joint_gap", joint_gap)):
         if v < 0:
-            raise ValueError(f"{nm} must not be negative")
+            raise error("{name} must not be negative", name=nm)
     if not s > 0:
-        raise ValueError("slot_width must be positive")
+        raise error("slot_width must be positive")
     if not glue_flap_width > 0:
-        raise ValueError("glue_flap_width must be positive")
+        raise error("glue_flap_width must be positive")
     for where, c in (("bottom", bottom), ("top", top)):
         if c is not None and not (c.outer > 0 and c.inner > 0):
-            raise ValueError(f"{where} flaps must have a positive length")
+            raise error("{where} flaps must have a positive length", where=word(where))
 
     Lp, Wp, Hp = L + aL, W + aW, H + aH
     if not Hp > 0:
-        raise ValueError("height allowance leaves no panel")
+        raise error("height allowance leaves no panel")
     if not 0 <= glue_tab_taper < Hp / 2:
-        raise ValueError("glue_tab_taper must be in [0, panel height / 2)")
+        raise error("glue_tab_taper must be in [0, panel height / 2)")
 
     kinds = ["length", "width"] if joint_panel == "length" else ["width", "length"]
     sizes = {"length": Lp, "width": Wp}
@@ -108,9 +110,9 @@ def build(
     widths = [sizes[k] for k in order]
     widths[-1] -= joint_gap
     if widths[-1] <= s:
-        raise ValueError("joint_gap leaves no free-end panel")
+        raise error("joint_gap leaves no free-end panel")
     if s >= min(widths):
-        raise ValueError("slot_width is wider than a panel")
+        raise error("slot_width is wider than a panel")
 
     xs = [0.0]
     for w in widths:

@@ -36,7 +36,7 @@ from ..fc.feature import (
     write_kwargs,
 )
 from ..resources import icon
-from .i18n import tr_style, translate
+from .i18n import tr_core, tr_style, translate
 
 PREVIEW_DELAY_MS = 150
 MAIN_PROPS = ("Style", "Length", "Width", "Height", "BoardThickness", "Placement")
@@ -288,7 +288,8 @@ class BoxTaskPanel:
             pattern = get_style(code)(*dims, **kw)
         except (ValueError, TypeError) as exc:
             self.error = str(exc)
-            msg = translate("PaperFold", "Not applied: {error}").format(error=exc)
+            text = tr_core(exc.args[0] if exc.args else str(exc), get_schema(code))
+            msg = translate("PaperFold", "Not applied: {error}").format(error=text)
             self.status.setText(f'<span style="color:#c0392b">{msg}</span>')
             return False
         self.error = ""

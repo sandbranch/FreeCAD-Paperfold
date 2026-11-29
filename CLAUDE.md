@@ -790,3 +790,26 @@ comparatively mechanical once the math is right.
   Tests `test_fefco_snaplock.py` (15, negative controls); 492 pytest (3.14
   and 3.11); PAPERFOLD-STYLES-OK and -GUISTYLES-OK (20 styles), blank and
   fold renders looked at against the drawing. 33 Swedish texts added.
+- 2026-11-29: core messages translated (piece 3). `core/messages.py`:
+  `Msg(str)` keeps template + args (pickle, JSON via `to_data`/`from_data`),
+  `msg`, `word`, `error`, `out_of_range`, `render(m, translate,
+  decimal_point, name)`. Every core `raise ValueError` now goes through it
+  (test checks by AST; params.py excepted), `fold.format_report`, tree
+  issues, expected-overlap reasons and `layout.summary` return Msg.
+  `tools/gen_core_strings.py` -> `gui/_core_strings.py` (context
+  PaperFoldCore; literals of msg/error/word plus report words read from
+  every style's panels, plus PAPERFOLD_DECIMAL_POINT). GUI: `i18n.tr_core`
+  (parameter identifiers named in errors shown as translated labels),
+  `report_lines(preview)`; FoldPreview gains hidden `ReportData` (JSON,
+  added on restore). Property editor: FreeCAD 1.1.4 translates property
+  names and docs with context App::Property (checked in
+  Gui/propertyeditor/PropertyItem.cpp: toolTip() and setPropertyName(),
+  which splits CamelCase into words); `gen_schema_strings` now lists
+  option tooltips, "Derive ... automatically: ..." docs and display names
+  there, `tools/fill_property_texts.py` (run by update_translations.sh)
+  fills them from the PaperFoldStyle translations. 926 Swedish texts.
+  `tests/test_messages.py` (10); GUI i18n test extended (fold report,
+  layout summary, a generator error, property texts): PAPERFOLD-I18N-OK;
+  all other headless and GUI markers OK. 502 pytest (3.14 and 3.11).
+  Known: a property shared by two styles (LockTabCount) gets one display
+  name translation.

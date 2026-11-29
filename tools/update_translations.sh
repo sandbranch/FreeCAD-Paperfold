@@ -6,7 +6,7 @@
 #
 # Uses Qt 6 lupdate/lrelease from PATH, else from the org.kde.Sdk flatpak
 # (flatpak install flathub org.kde.Sdk//6.11). Regenerate the schema texts
-# first: python3 tools/gen_schema_strings.py
+# first: python3 tools/gen_schema_strings.py and tools/gen_core_strings.py
 set -e
 root=$(cd "$(dirname "$0")/.." && pwd)
 tr="$root/freecad/paperfold/resources/translations"
@@ -27,6 +27,8 @@ if [ "$1" != "release" ]; then
         [ -e "$ts" ] || continue
         qt lupdate -extensions py -no-obsolete -locations relative "$root/freecad/paperfold" -ts "$ts"
     done
+    # property editor texts derived from the schema texts
+    python3 "$root/tools/fill_property_texts.py"
 fi
 for ts in "$tr"/PaperFold_*.ts; do
     [ -e "$ts" ] || continue

@@ -30,6 +30,8 @@ tuck end cartons).
 
 from __future__ import annotations
 
+from ..messages import error, out_of_range
+
 from ..params import Dimension, Param, StyleSchema
 from ..pattern import Edge, EdgeRole, FlatPattern, Fold, LineType, Panel, PanelKind, rect
 from .ecma_a20_20_03_01 import _ccw
@@ -65,9 +67,9 @@ def generate(
     A, B, H, T = (float(v) for v in (length, width, height, board_thickness))
     for name, v in (("length", A), ("width", B), ("height", H), ("board_thickness", T)):
         if not v > 0:
-            raise ValueError(f"{name} must be positive, got {v}")
+            raise error("{name} must be positive, got {value}", name=name, value=v)
     if dimensions not in ("crease", "inside"):
-        raise ValueError("dimensions must be 'crease' or 'inside'")
+        raise error("dimensions must be 'crease' or 'inside'")
     base = 0.0 if dimensions == "crease" else T
 
     def pick(v, default):
@@ -77,7 +79,7 @@ def generate(
         pick(height_allowance, 0.0)
     Ap, Bp, Hp = A + aA, B + aB, H + aH
     if min(Ap, Bp, Hp) <= 0:
-        raise ValueError("allowances leave no panel")
+        raise error("allowances leave no panel")
     G = pick(glue_flap_width, min(15.0, 0.5 * Bp))
     tg = pick(glue_flap_taper, 0.3 * G)
     jg = pick(joint_gap, T)
@@ -85,7 +87,7 @@ def generate(
                      ("joint_gap", 0 <= jg < Bp),
                      ("grain", grain in ("unspecified", "vertical", "horizontal"))):
         if not ok:
-            raise ValueError(f"{name} out of range")
+            raise out_of_range(name)
 
     # left to right as drawn: panel 4 (B, free edge at x = jg), 3 (A),
     # 2 (B), 1 (A), glue flap

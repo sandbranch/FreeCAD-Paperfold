@@ -39,6 +39,8 @@ and the crash-lock ones listed in ``_crashlock``.
 
 from __future__ import annotations
 
+from ..messages import error
+
 from .. import grain as _grain
 
 from dataclasses import replace
@@ -91,7 +93,7 @@ def generate(
     p. 61).
     """
     if edition not in FEFCO_EDITIONS:
-        raise ValueError("edition must be '2022' or '2007'")
+        raise error("edition must be '2022' or '2007'")
     L, W, H, T = (float(v) for v in (length, width, height, board_thickness))
     _slotted.check_dims(length=L, width=W, height=H, board_thickness=T)
     aL = T if length_allowance is None else float(length_allowance)
@@ -99,10 +101,10 @@ def generate(
     aH = 2 * T if height_allowance is None else float(height_allowance)
     s = T if slot_width is None else float(slot_width)
     if flap_gap < 0:
-        raise ValueError("flap_gap must not be negative")
+        raise error("flap_gap must not be negative")
     F = (W + aW - flap_gap) / 2.0
     if not F > 0:
-        raise ValueError("flap_gap leaves no flap")
+        raise error("flap_gap leaves no flap")
     pat = _slotted.build(
         STYLE, NAME, L, W, H, T, aL=aL, aW=aW, aH=aH, slot_width=s,
         joint_gap=joint_gap, glue_flap_width=glue_flap_width,

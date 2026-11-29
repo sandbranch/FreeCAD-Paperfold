@@ -14,6 +14,14 @@ Contexts:
 ``"PaperFold_<Command>"``
     command menu texts and tooltips (FreeCAD looks them up with the command
     name as context);
+``"PaperFoldCore"``
+    the core's reports and error messages (structural check, sheet layout
+    summary, generator validation). The core builds them as
+    ``core.messages.Msg`` (English text that keeps its template and
+    arguments); ``_core_strings.py`` lists the templates for lupdate
+    (``tools/gen_core_strings.py``) and :func:`tr_core` renders them. The
+    entry ``PAPERFOLD_DECIMAL_POINT`` (Qt's ``QT_LAYOUT_DIRECTION`` idiom)
+    gives the language's decimal separator for numbers in those messages;
 ``"Workbench"``
     toolbar and menu names; ``"App::Property"`` property descriptions.
 
@@ -54,6 +62,48 @@ def tr(text: str) -> str:
 def tr_style(text: str) -> str:
     """A text declared by a style schema (context "PaperFoldStyle")."""
     return translate("PaperFoldStyle", text)
+
+
+def decimal_point() -> str:
+    """The current language's decimal separator (from the catalogue)."""
+    d = translate("PaperFoldCore", "PAPERFOLD_DECIMAL_POINT")
+    return "." if d in ("", "PAPERFOLD_DECIMAL_POINT") else d
+
+
+def tr_core(m, schema=None) -> str:
+    """A core message (``core.messages.Msg``, or a plain English string)
+    in the user's language. With a style ``schema``, a parameter
+    identifier passed as ``name`` (the generators' validation errors) is
+    shown as that parameter's translated label."""
+    from ..core.messages import render
+
+    labels = {}
+    if schema is not None:
+        labels = {p.name: p.label for p in schema.params}
+        labels.update(length=schema.length.label, width=schema.width.label,
+                      height=schema.height.label,
+                      board_thickness=schema.board_thickness.label)
+
+    def name(n):
+        return tr_style(labels[n]) if n in labels else n
+
+    return render(m, lambda t: translate("PaperFoldCore", t), decimal_point(), name)
+
+
+def report_lines(obj) -> list[str]:
+    """A FoldPreview's report, translated (from ReportData when the
+    document has it, else line by line from the English Report)."""
+    import json
+
+    from ..core.messages import from_data
+
+    data = getattr(obj, "ReportData", "")
+    if data:
+        try:
+            return [tr_core(from_data(d)) for d in json.loads(data)]
+        except (ValueError, TypeError, KeyError):
+            pass
+    return [tr_core(s) for s in obj.Report]
 
 
 def install() -> None:

@@ -1001,17 +1001,36 @@ tooltips (context = the command name), toolbar and menu (`Workbench`), the
 box, fold and layout task panels (`PaperFold`), every style name, field
 label, tooltip, auto rule and choice value from the style schemas
 (`PaperFoldStyle`; choices are shown translated, the stored value stays
-English), and property descriptions (`App::Property`). Not translated:
-the structural check report, the layout summary and error messages
-(they come from the pure-Python core), the spec sheet and export files,
-Report view messages (the Academy says not to).
+English), property descriptions, option property names and tooltips in
+the property editor (`App::Property`; FreeCAD translates both there), and
+the core's messages (`PaperFoldCore`): the structural check report in the
+fold panel, the sheet layout summary and every generator or exporter error
+the panels show (a parameter named in an error is shown by its translated
+label). Not translated: the spec sheet and export files, the English
+`Report` and `Summary` properties stored in the document, Report view
+messages (the Academy says not to).
+
+Core messages without Qt: the core builds each message with
+`core.messages.msg(template, **args)` (or `error(...)` for a
+`ValueError`). The result is a `Msg`, a `str` subclass that *is* the
+English text (tests, CLI, files and properties see plain English) and keeps
+the template and arguments; the GUI renders it with `gui.i18n.tr_core()`.
+Arguments can be nested messages or report words (`word("inside")`);
+numbers get the language's decimal separator from the catalogue entry
+`PAPERFOLD_DECIMAL_POINT` (Qt's `QT_LAYOUT_DIRECTION` idiom). The fold
+preview stores its report twice: English lines in `Report`, templates and
+arguments as JSON in the hidden `ReportData`, which the panel translates
+(older documents fall back to translating the English lines).
 
 * `PaperFold.ts` is the template, `PaperFold_sv-SE.ts` the Swedish
-  translation (355 texts, all finished), `PaperFold_sv-SE.qm` the compiled
+  translation (926 texts, all finished), `PaperFold_sv-SE.qm` the compiled
   file FreeCAD loads. Both `.ts` and `.qm` are committed.
 * The core stays free of Qt, so `tools/gen_schema_strings.py` writes the
   schema texts into `gui/_schema_strings.py` as `QT_TRANSLATE_NOOP` calls
-  for lupdate; `tests/test_i18n.py` fails when it, the template or a
+  for lupdate (with the property editor's derived names and tooltips, whose
+  translations `tools/fill_property_texts.py` fills from the schema ones),
+  and `tools/gen_core_strings.py` writes the core's message templates into
+  `gui/_core_strings.py`; `tools/ts_fill.py` fills new texts from a TSV; `tests/test_i18n.py` fails when it, the template or a
   `.qm` is out of date, when a translation is unfinished, or when a
   `{placeholder}` or a file filter pattern is lost.
 * `tools/update_translations.sh` runs Qt 6 `lupdate` and `lrelease` (from
@@ -1021,7 +1040,9 @@ Report view messages (the Academy says not to).
 * `tests/run_gui_i18n.sh` starts FreeCAD with its language set to Swedish
   in a throwaway user config (`-u renders/i18n/user.cfg`) and
   `tests/freecad_gui_i18n.py` checks the commands, the menu and the task
-  panels show Swedish (PAPERFOLD-I18N-OK; also run in CI).
+  panels show Swedish, including a fold report, a layout summary, a
+  generator error and property editor texts (PAPERFOLD-I18N-OK; also run
+  in CI).
 
 ## Continuous integration
 

@@ -29,6 +29,8 @@ Conventions, chosen to match the FEFCO code:
 
 from __future__ import annotations
 
+from .messages import error
+
 import math
 from dataclasses import dataclass, field, replace
 from enum import Enum
@@ -91,16 +93,16 @@ class Edge:
 
     def __post_init__(self) -> None:
         if self.line_type is LineType.CREASE and self.fold is None:
-            raise ValueError("a crease needs a fold direction")
+            raise error("a crease needs a fold direction")
         if self.line_type is not LineType.CREASE and self.fold is not None:
-            raise ValueError("only creases carry a fold direction")
+            raise error("only creases carry a fold direction")
         if self.center is not None:
             r0 = math.dist(self.center, self.start)
             r1 = math.dist(self.center, self.end)
             if abs(r0 - r1) > 1e-6 * max(1.0, r0):
-                raise ValueError("arc start and end are not on one circle")
+                raise error("arc start and end are not on one circle")
             if r0 < EPS:
-                raise ValueError("arc radius is zero")
+                raise error("arc radius is zero")
 
     @property
     def is_arc(self) -> bool:

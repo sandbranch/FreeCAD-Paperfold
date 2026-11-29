@@ -41,6 +41,8 @@ less T so the two flaps on one wall cannot meet.
 
 from __future__ import annotations
 
+from ..messages import error
+
 from dataclasses import replace
 
 from .. import grain as _grain
@@ -116,7 +118,7 @@ def generate(
     h = H if lid_height is None else float(lid_height)
     cl = T if lid_clearance is None else float(lid_clearance)
     if not (0 < h and cl >= 0):
-        raise ValueError("lid_height must be positive and lid_clearance not negative")
+        raise error("lid_height must be positive and lid_clearance not negative")
     Ll, Bl = L + 4 * T + cl, B + 2 * T + cl  # lid inside
 
     # body: B40 with A = B (end walls carry the flaps), B = L

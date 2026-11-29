@@ -39,6 +39,8 @@ Unconfirmed defaults (explicit parameters; no public source was found)
 
 from __future__ import annotations
 
+from ..messages import error, out_of_range
+
 from ..params import Dimension, Param, StyleSchema
 from ..pattern import (
     Edge,
@@ -102,9 +104,9 @@ def generate(
     A, B, H, T = (float(v) for v in (length, width, height, board_thickness))
     for name, v in (("length", A), ("width", B), ("height", H), ("board_thickness", T)):
         if not v > 0:
-            raise ValueError(f"{name} must be positive, got {v}")
+            raise error("{name} must be positive, got {value}", name=name, value=v)
     if dimensions not in ("crease", "inside"):
-        raise ValueError("dimensions must be 'crease' or 'inside'")
+        raise error("dimensions must be 'crease' or 'inside'")
     inside = dimensions == "inside"
 
     def pick(v, default):
@@ -127,7 +129,7 @@ def generate(
     )
     for name, ok in checks:
         if not ok:
-            raise ValueError(f"{name} out of range")
+            raise out_of_range(name)
 
     panels: list[Panel] = []
     edges: list[Edge] = []

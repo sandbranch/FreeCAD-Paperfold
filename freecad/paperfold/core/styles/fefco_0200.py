@@ -22,6 +22,8 @@ parameters and values as FEFCO 0201 (see that module).
 
 from __future__ import annotations
 
+from ..messages import error
+
 from .. import grain as _grain
 
 from dataclasses import replace
@@ -62,16 +64,16 @@ def generate(
     L, W, H, T = (float(v) for v in (length, width, height, board_thickness))
     _slotted.check_dims(length=L, width=W, height=H, board_thickness=T)
     if open_end not in ("top", "bottom"):
-        raise ValueError("open_end must be 'top' or 'bottom'")
+        raise error("open_end must be 'top' or 'bottom'")
     aL = T if length_allowance is None else float(length_allowance)
     aW = T if width_allowance is None else float(width_allowance)
     aH = T if height_allowance is None else float(height_allowance)
     s = T if slot_width is None else float(slot_width)
     if flap_gap < 0:
-        raise ValueError("flap_gap must not be negative")
+        raise error("flap_gap must not be negative")
     F = (W + aW - flap_gap) / 2.0
     if not F > 0:
-        raise ValueError("flap_gap leaves no flap")
+        raise error("flap_gap leaves no flap")
     flaps = _slotted.Closure(F, F)
     pat = _slotted.build(
         STYLE, NAME, L, W, H, T, aL=aL, aW=aW, aH=aH, slot_width=s,

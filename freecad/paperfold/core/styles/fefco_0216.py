@@ -16,6 +16,8 @@ lock's (see ``_snaplock``).
 
 from __future__ import annotations
 
+from ..messages import error
+
 from dataclasses import replace
 
 from .. import grain as _grain
@@ -41,7 +43,7 @@ def build(style, name, length, width, height, board_thickness, *, top, aH_defaul
     aH = aH_default * T if height_allowance is None else float(height_allowance)
     s = T if slot_width is None else float(slot_width)
     if flap_gap < 0:
-        raise ValueError("flap_gap must not be negative")
+        raise error("flap_gap must not be negative")
     pat = _slotted.build(
         style, name, L, W, H, T, aL=aL, aW=aW, aH=aH, slot_width=s,
         joint_gap=joint_gap, glue_flap_width=glue_flap_width,
@@ -130,7 +132,7 @@ def generate(
     def top(Lp, Wp):
         F = (Wp - flap_gap) / 2.0
         if not F > 0:
-            raise ValueError("flap_gap leaves no flap")
+            raise error("flap_gap leaves no flap")
         return _slotted.Closure(F, F)
 
     pat = build(STYLE, NAME, length, width, height, board_thickness, top=top,

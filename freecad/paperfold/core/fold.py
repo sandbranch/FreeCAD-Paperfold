@@ -85,6 +85,7 @@ from dataclasses import dataclass, field
 from typing import Iterable
 
 from .pattern import EdgeRole, FlatPattern, Fold, LineType, Panel, PanelKind
+from .messages import msg, word
 
 Vec = tuple[float, float, float]
 
@@ -328,11 +329,11 @@ def build_tree(pattern: FlatPattern, base: str | None = None) -> FoldTree:
         if e.line_type is not LineType.CREASE:
             continue
         if len(e.panels) != 2 or e.panels[0] == e.panels[1]:
-            issues.append(f"crease {i} does not join two panels: {e.panels}")
+            issues.append(msg("crease {i} does not join two panels: {panels}", i=i, panels=e.panels))
             continue
         missing = [n for n in e.panels if n not in known]
         if missing:
-            issues.append(f"crease {i} names unknown panel(s) {missing}")
+            issues.append(msg("crease {i} names unknown panel(s) {missing}", i=i, missing=missing))
             continue
         a, b = e.panels
         graph[a].append((i, b))
@@ -367,7 +368,7 @@ def build_tree(pattern: FlatPattern, base: str | None = None) -> FoldTree:
     for piece, spec in (pattern.metadata.get("pieces") or {}).items():
         root = spec.get("base")
         if root not in known:
-            issues.append(f"piece {piece}: no base panel {root!r}")
+            issues.append(msg("piece {piece}: no base panel {root}", piece=piece, root=repr(root)))
             continue
         if root in seen:
             continue  # the piece the folding starts from
@@ -377,7 +378,8 @@ def build_tree(pattern: FlatPattern, base: str | None = None) -> FoldTree:
     loops = sorted({i for n in graph for i, _ in graph[n]} - tree_edges)
     unreached = [n for n in names if n not in seen]
     if unreached:
-        issues.append(f"panels not joined to {base} by any crease: {unreached}")
+        issues.append(msg("panels not joined to {base} by any crease: {unreached}", base=base,
+                          unreached=unreached))
     tree = FoldTree(pattern, base, hinges, order, loops, issues, places)
     if loops:
         T = transforms(tree, 1.0, sequential=False)
@@ -386,9 +388,9 @@ def build_tree(pattern: FlatPattern, base: str | None = None) -> FoldTree:
             h = _hinge_for(pattern, i, a, b)
             want = T[a] @ Rigid.rotation(h.point, h.axis, h.angle)
             if not want.close_to(T[b], 1e-6):
-                tree.issues.append(
-                    f"crease {i} ({a} / {b}) closes a loop and conflicts with "
-                    "the other creases when folded")
+                tree.issues.append(msg(
+                    "crease {i} ({a} / {b}) closes a loop and conflicts with the "
+                    "other creases when folded", i=i, a=a, b=b))
     return tree
 
 
@@ -905,16 +907,16 @@ def expected_pairs(folded: Folded, joints: list[dict] | None = None) -> dict[fro
             if fp.panel.kind is not PanelKind.FLAP:
                 continue
             if md.get("parent") == j["target"]:
-                out[frozenset((j["tab"], fp.name))] = (
-                    f"inside glue tab under the flap crease of {j['target']}, "
-                    "the panel it is glued to; board crushes at the joint")
+                out[frozenset((j["tab"], fp.name))] = msg(
+                    "inside glue tab under the flap crease of {target}, the panel it "
+                    "is glued to; board crushes at the joint", target=j["target"])
             elif carrier and md.get("parent") == carrier:
-                out[frozenset((j["tab"], fp.name))] = (
-                    f"inside glue tab at the joint corner, under the edge of a "
-                    f"flap of {carrier}, the panel carrying it; board crushes "
-                    "at the joint")
+                out[frozenset((j["tab"], fp.name))] = msg(
+                    "inside glue tab at the joint corner, under the edge of a flap of "
+                    "{carrier}, the panel carrying it; board crushes at the joint",
+                    carrier=carrier)
     for a, b, why in folded.pattern.metadata.get("expected_overlaps", []):
-        out[frozenset((a, b))] = str(why)
+        out[frozenset((a, b))] = why if isinstance(why, str) else str(why)
     return out
 
 
@@ -973,36 +975,48 @@ def is_ok(rep: dict) -> bool:
 
 
 def format_report(rep: dict) -> list[str]:
-    """Human readable lines for :func:`check` output."""
+    """Human readable lines for :func:`check` output (English
+    :class:`~.messages.Msg` strings the GUI can translate)."""
     def f(v):
         return f"{0.0 if abs(v) < 0.005 else v:.2f}"  # no "-0.00"
 
-    lines = [f"{rep['style']}, board {f(rep['thickness'])} mm, base panel {rep['base']}"]
-    for msg in rep["issues"]:
-        lines.append(f"ISSUE: {msg}")
+    def vol(v):
+        return f"{v:.3g}"
+
+    lines = [msg("{style}, board {t} mm, base panel {base}", style=rep["style"],
+                 t=f(rep["thickness"]), base=rep["base"])]
+    for m in rep["issues"]:
+        lines.append(msg("ISSUE: {issue}", issue=m))
     i, c = rep["inside"], rep["clear"]
-    lines.append("inside (walls/closures) x {} y {} z {} mm".format(*(f(i[k]) for k in "xyz")))
-    lines.append("clear (all panels)      x {} y {} z {} mm".format(*(f(c[k]) for k in "xyz")))
+    lines.append(msg("inside (walls/closures) x {x} y {y} z {z} mm",
+                     **{k: f(i[k]) for k in "xyz"}))
+    lines.append(msg("clear (all panels)      x {x} y {y} z {z} mm",
+                     **{k: f(c[k]) for k in "xyz"}))
     for j in rep["joints"]:
         if j.get("target") is None:
-            lines.append(f"joint {j['tab']}: no panel to glue to")
+            lines.append(msg("joint {tab}: no panel to glue to", tab=j["tab"]))
             continue
-        lines.append(f"joint {j['tab']} -> {j['target']} ({j['side']}): gap {f(j['gap'])}, "
-                     f"glued overlap {f(j['overlap'])}, mid-surfaces {f(j['mid_separation'])} "
-                     "apart")
+        lines.append(msg("joint {tab} -> {target} ({side}): gap {gap}, glued overlap "
+                         "{overlap}, mid-surfaces {mid} apart", tab=j["tab"],
+                         target=j["target"], side=word(j["side"]), gap=f(j["gap"]),
+                         overlap=f(j["overlap"]), mid=f(j["mid_separation"])))
     for g in rep["flap_gaps"]:
-        lines.append(f"{g['role']} flaps {g['closure']}: gap {f(g['gap'])} "
-                     f"({g['flaps'][0]}, {g['flaps'][1]})")
+        lines.append(msg("{role} flaps {closure}: gap {gap} ({a}, {b})",
+                         role=word(str(g["role"])), closure=word(str(g["closure"])),
+                         gap=f(g["gap"]), a=g["flaps"][0], b=g["flaps"][1]))
     for t in rep["tucks"]:
         dust = ", ".join(f"{k} {f(v)}" for k, v in t["dust"].items())
-        lines.append(f"{t['tuck']} lands {t['side']} {t['wall']}, clearance "
-                     f"{f(t['wall_clearance'])}; dust flap clearance: {dust}")
+        lines.append(msg("{tuck} lands {side} {wall}, clearance {clearance}; dust flap "
+                         "clearance: {dust}", tuck=t["tuck"], side=word(t["side"]),
+                         wall=t["wall"], clearance=f(t["wall_clearance"]), dust=dust))
     bad, ok = split_interferences(rep)
     for a, b, v in bad:
-        lines.append(f"INTERFERENCE {a} / {b}: {v:.3g} mm^3")
+        lines.append(msg("INTERFERENCE {a} / {b}: {volume} mm^3", a=a, b=b, volume=vol(v)))
     for a, b, v, why in ok:
-        lines.append(f"expected overlap {a} / {b}: {v:.3g} mm^3 ({why})")
+        lines.append(msg("expected overlap {a} / {b}: {volume} mm^3 ({why})", a=a, b=b,
+                         volume=vol(v), why=why))
     if not bad:
-        lines.append("no unexpected interference between panels not joined by a crease")
-    lines.append("check: " + ("OK" if not rep["issues"] and not bad else "PROBLEMS"))
+        lines.append(msg("no unexpected interference between panels not joined by a crease"))
+    lines.append(msg("check: OK") if not rep["issues"] and not bad
+                 else msg("check: PROBLEMS"))
     return lines

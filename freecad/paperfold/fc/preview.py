@@ -42,6 +42,7 @@ import Part
 
 from ..core import FlatPattern
 from ..core import fold as kin
+from ..core.messages import Msg, msg
 from .feature import MAIN_GROUP, QT_TRANSLATE_NOOP, is_box
 
 TYPE = "PaperFold::FoldPreview"
@@ -130,9 +131,14 @@ class FoldPreview:
             add("App::PropertyBool", "CheckOK", CHECK_GROUP,
                 QT_TRANSLATE_NOOP("App::Property", "True when the last check found no issue "
                                                    "and no unexpected interference"))
+        if not hasattr(obj, "ReportData"):
+            add("App::PropertyString", "ReportData", CHECK_GROUP,
+                QT_TRANSLATE_NOOP("App::Property", "The report as message templates and "
+                                                   "arguments (JSON), for translation"))
         for name in ("Report", "InterferenceVolume", "Interferences", "ExpectedVolume",
                      "CheckOK"):
             obj.setEditorMode(name, 1)
+        obj.setEditorMode("ReportData", 2)  # hidden
 
     def onDocumentRestored(self, obj):
         self._add_new_props(obj)
@@ -150,11 +156,20 @@ class FoldPreview:
         if obj.Check and obj.Fraction >= 1.0 - 1e-9:
             self._check(obj, pattern, base, solids)
         else:
-            obj.Report = ["Set Fraction to 1 to run the structural check"]
+            self._set_report(obj, [msg("Set Fraction to 1 to run the structural check")])
             obj.InterferenceVolume = 0.0
             obj.ExpectedVolume = 0.0
             obj.CheckOK = False
             obj.Interferences = []
+
+    @staticmethod
+    def _set_report(obj, lines):
+        """English lines in Report, templates and arguments in ReportData
+        (the GUI shows them translated)."""
+        obj.Report = [str(m) for m in lines]
+        data = json.dumps([m.to_data() if isinstance(m, Msg) else m for m in lines])
+        if hasattr(obj, "ReportData") and obj.ReportData != data:
+            obj.ReportData = data
 
     def _check(self, obj, pattern, base, solids):
         rep = kin.check(pattern, base=base)
@@ -165,8 +180,8 @@ class FoldPreview:
         lines = kin.format_report(rep)
         bad = [n for n, s in solids.items() if not s.isValid() or s.Volume <= 0]
         if bad:
-            lines.append(f"invalid solids: {bad}")
-        obj.Report = lines
+            lines.append(msg("invalid solids: {bad}", bad=bad))
+        self._set_report(obj, lines)
         obj.InterferenceVolume = float(sum(v for _, _, v in unexpected))
         obj.ExpectedVolume = float(sum(r[2] for r in expected))
         obj.CheckOK = not bad and kin.is_ok(rep)

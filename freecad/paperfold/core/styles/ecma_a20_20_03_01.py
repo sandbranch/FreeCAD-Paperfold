@@ -67,6 +67,8 @@ Unconfirmed defaults (explicit parameters; override them per converter)
 
 from __future__ import annotations
 
+from ..messages import error, out_of_range
+
 from ..params import Dimension, Param, StyleSchema
 from ..pattern import (
     Edge,
@@ -164,9 +166,9 @@ def _build(
     A, B, H, T = (float(v) for v in (length, width, height, board_thickness))
     for name, v in (("length", A), ("width", B), ("height", H), ("board_thickness", T)):
         if not v > 0:
-            raise ValueError(f"{name} must be positive, got {v}")
+            raise error("{name} must be positive, got {value}", name=name, value=v)
     if dimensions not in ("crease", "inside"):
-        raise ValueError("dimensions must be 'crease' or 'inside'")
+        raise error("dimensions must be 'crease' or 'inside'")
     base = 0.0 if dimensions == "crease" else T
 
     def pick(v: float | None, default: float) -> float:
@@ -177,7 +179,7 @@ def _build(
     aH = pick(height_allowance, base)
     Ap, Bp, Hp = A + aA, B + aB, H + aH
     if min(Ap, Bp, Hp) <= 0:
-        raise ValueError("allowances leave no panel")
+        raise error("allowances leave no panel")
 
     o = pick(lid_crease_offset, T)
     Ld = pick(lid_depth, Bp - T)
@@ -210,7 +212,7 @@ def _build(
     )
     for name, ok in checks:
         if not ok:
-            raise ValueError(f"{name} out of range")
+            raise out_of_range(name)
 
     x0, x1, x2, x3 = 0.0, Ap, Ap + Bp, 2 * Ap + Bp
     x4 = 2 * Ap + 2 * Bp - jg
@@ -233,10 +235,10 @@ def _build(
         spans["panel_4_bottom"] = (x3 + cu, r4b)
     dust_w = {k: b - a for k, (a, b) in spans.items()}
     if min(dust_w.values()) <= 0:
-        raise ValueError("dust flap clearance leaves no dust flap")
+        raise error("dust flap clearance leaves no dust flap")
     d = pick(dust_flap_taper, 0.25 * min(dust_w.values()))
     if not 0 <= d < min(dust_w.values()):
-        raise ValueError("dust_flap_taper out of range")
+        raise out_of_range("dust_flap_taper")
     yb, yt = -o, Hp + o  # ends of the A panels (lid creases)
 
     panels: list[Panel] = []

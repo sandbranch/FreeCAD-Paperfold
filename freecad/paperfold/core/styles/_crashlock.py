@@ -65,6 +65,8 @@ B panel width, ``lock_width`` min(0.15 x L panel, 0.25 x l_depth),
 
 from __future__ import annotations
 
+from ..messages import out_of_range, msg
+
 from dataclasses import dataclass
 
 from ..pattern import Edge, EdgeRole, Fold, LineType, Panel, PanelKind, polygon_area
@@ -171,7 +173,7 @@ def resolve(Lw: float, Bw: float, T: float, *, l_depth=None, b_depth=None,
     )
     for name, ok in checks:
         if not ok:
-            raise ValueError(f"{name} out of range")
+            raise out_of_range(name)
     return Resolved(DL, DB, w, Dd, c, e, k, ch, li_w, li_d, tl)
 
 
@@ -254,7 +256,7 @@ def bottom(spans: list[Span], y0: float, r: Resolved, inward: Fold, angle: float
             pts = [(0, 0), (c, 0), (c + DB, DB), (W - c - e, DB), (W - c, 0), (W, 0)]
         run(pts)
 
-    why = ("crash lock: the two long-side flaps interweave at their notches "
+    why = msg("crash lock: the two long-side flaps interweave at their notches "
            "(each passes over the other on one side), which flat slabs cannot "
            "show")
     expected = []

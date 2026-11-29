@@ -28,6 +28,8 @@ parameters of 0201 and the snap lock.
 
 from __future__ import annotations
 
+from ..messages import out_of_range
+
 from dataclasses import replace
 
 from .. import grain as _grain
@@ -103,7 +105,7 @@ def generate(
     )
     for nm, ok in checks:
         if not ok:
-            raise ValueError(f"{nm} out of range")
+            raise out_of_range(nm)
 
     # replace the open top edge with the lid, dust flaps and plain L2 top
     y = Hp

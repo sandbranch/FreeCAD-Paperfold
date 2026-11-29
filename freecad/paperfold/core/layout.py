@@ -43,6 +43,8 @@ Yield
 
 from __future__ import annotations
 
+from .messages import error, msg
+
 import math
 from dataclasses import replace
 from typing import Iterable
@@ -73,7 +75,7 @@ def _rot(p, angle: int):
         return (-x, -y)
     if a == 270:
         return (y, -x)
-    raise ValueError("rotation must be a multiple of 90 degrees")
+    raise error("rotation must be a multiple of 90 degrees")
 
 
 def _place(p, angle, dx, dy):
@@ -351,15 +353,15 @@ def nest(pattern: FlatPattern, sheet_width: float, sheet_height: float, *,
     W, H = float(sheet_width), float(sheet_height)
     m, g = float(margin), 0.0 if common_line else float(gutter)
     if not (W > 0 and H > 0):
-        raise ValueError("sheet size must be positive")
+        raise error("sheet size must be positive")
     if m < 0 or g < 0:
-        raise ValueError("margin and gutter must not be negative")
+        raise error("margin and gutter must not be negative")
     Wu, Hu = W - 2 * m, H - 2 * m
     if rotations is None:
         rotations = (0,) if pattern.metadata.get("grain") else (0, 90)
     base = outline_polygons(pattern)
     if not base:
-        raise ValueError("the pattern has no closed outline")
+        raise error("the pattern has no closed outline")
 
     candidates = []
     for rot in rotations:
@@ -376,7 +378,7 @@ def nest(pattern: FlatPattern, sheet_width: float, sheet_height: float, *,
                 count = res[0] * len(unit.members)
                 candidates.append((count, -res[1], unit, res))
     if not candidates:
-        raise ValueError("the blank does not fit on the sheet")
+        raise error("the blank does not fit on the sheet")
     candidates.sort(key=lambda c: (c[0], c[1]), reverse=True)
     count, _, unit, (_, used, dx, dy, st, pos) = candidates[0]
 
@@ -444,13 +446,15 @@ def nest(pattern: FlatPattern, sheet_width: float, sheet_height: float, *,
 def summary(layout: FlatPattern) -> str:
     """One line: count, yield, knife length."""
     d = layout.metadata["layout"]
-    s = (f"{d['count']} blanks on {d['sheet'][0]:g} x {d['sheet'][1]:g} mm, "
-         f"yield {100 * d['yield']:.1f} % of the sheet "
-         f"({100 * d['yield_used']:.1f} % of the used area)")
+    args = dict(count=d["count"], w=f"{d['sheet'][0]:g}", h=f"{d['sheet'][1]:g}",
+                sheet_yield=f"{100 * d['yield']:.1f}", used=f"{100 * d['yield_used']:.1f}")
     if d["common_line"]:
         saved = d["knife_length_separate"] - d["knife_length"]
-        s += f", common line saves {saved:.0f} mm of knife"
-    return s
+        return msg("{count} blanks on {w} x {h} mm, yield {sheet_yield} % of the sheet "
+                   "({used} % of the used area), common line saves {saved} mm of knife",
+                   saved=f"{saved:.0f}", **args)
+    return msg("{count} blanks on {w} x {h} mm, yield {sheet_yield} % of the sheet "
+               "({used} % of the used area)", **args)
 
 
 __all__ = ["nest", "summary", "merge_common_lines", "outline_polygons", "min_offset",

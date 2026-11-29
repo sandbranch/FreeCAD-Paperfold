@@ -17,6 +17,8 @@ FreeCAD Grain sketch draw it as a double-headed arrow
 
 from __future__ import annotations
 
+from .messages import error
+
 import functools
 import inspect
 from dataclasses import replace
@@ -29,7 +31,8 @@ LABELS = {"MD": "fibre (machine) direction", "FD": "flute direction"}
 
 def grain_meta(value: str, kind: str) -> dict | None:
     if value not in CHOICES:
-        raise ValueError(f"grain direction must be one of {CHOICES}, got {value!r}")
+        raise error("grain direction must be one of {choices}, got {value}", choices=CHOICES,
+                    value=repr(value))
     if value == "unspecified":
         return None
     return {"axis": "y" if value == "vertical" else "x", "kind": kind,
