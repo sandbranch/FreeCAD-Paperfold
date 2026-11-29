@@ -2,6 +2,7 @@ __pycache__/
 *.pyc
 .claude/settings.local.json
 *.FCStd
+!tests/data/*.FCStd
 *.FCBak
 .refs/
 renders/

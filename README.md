@@ -110,6 +110,7 @@ freecad/                       namespace package (no __init__.py)
       styles/fefco_0215.py, fefco_0216.py, _snaplock.py   snap-lock bottoms
       messages.py              translatable messages (Msg: English text + template)
       params.py                declared parameter schema (labels, tooltips, defaults)
+      legacy.py                keeps the blanks of documents saved by older versions
       export.py                production DXF (R12), SVG and CFF2 export
       fold.py                  fold kinematics and the structural check
       layout.py                sheet layout (step and repeat) and yield
@@ -133,9 +134,10 @@ macros/PaperFold_MakeBox.FCMacro   bare macro, values at the top
 package.xml                    Addon Manager manifest
 docs/images/                   README screenshots
 tests/                         pytest (no FreeCAD needed), plus FreeCAD scripts
+tests/data/                    documents saved by older versions (legacy fixtures)
 tools/                         generators for checked-in data (Helvetica widths,
-                               schema and core message texts), the translation
-                               update script and .ts fill helpers
+                               schema and core message texts, legacy fixtures),
+                               the translation update script and .ts fill helpers
 ```
 
 ## Use
@@ -704,8 +706,35 @@ Old behaviour stays reachable: `edition="2007"` gives exactly the blanks
 the earlier versions made (checked edge for edge against the previous
 commit for 0409, 0410, 0426, 0427, 0711), and the single parameters
 (`lock_tab_count`, `lid_end_offset`, the crash details) can be set on
-their own. Documents saved before carry no Edition property, so they take
-the 2022 defaults on their next recompute.
+their own.
+
+### Documents saved by older versions
+
+Opening a document saved before an option existed keeps the blanks it was
+saved with. A missing property dates the document, and for each option
+whose default would change a saved Box's blank, `core/legacy.py` sets the
+value the older version effectively used: `Edition` "2007" (0409, 0410,
+0426, 0427, 0711), `TuckCorners` "round" (0421), `TuckEars` "no" (0427),
+the crash-lock cut details off (0711, ECMA A60.20.00.03; explicit values
+with Auto off, nick = corner clearance) and the older ECMA tuck end dust
+flap and seam clearances (explicit values). New Boxes get the current
+defaults. Switch `Edition` to "2022" (or turn an option's Auto back on) to
+take the newer drawing. Options added without a geometry change
+(`grain`, `flute_direction`) need nothing. A 0427 saved with an explicit
+`LockTabCount` other than 1 keeps it (Auto off).
+
+Checked against real old documents: `tests/data/legacy_<commit>.FCStd`,
+saved by FreeCAD running six older commits (`tools/make_legacy_fixtures.sh`
+makes them from git worktrees), 140 Boxes over every style each version
+had. `tests/test_legacy.py` (pure Python, reads Document.xml) and
+`tests/freecad_legacy_check.py` (FreeCAD: open, recompute, compare with
+the saved PatternJSON, switch to 2022, resave and reopen) both find every
+blank unchanged edge for edge; with the legacy step disabled both fail.
+The one difference allowed: an outside 0201 joint tab saved before the
+fold preview had a mountain joint crease (a bug: it folds the tab away
+from the case); it reopens as a valley, same lines. `test_option_snapshot`
+fails when an option is added to an existing style, as a reminder to
+decide whether it needs a legacy step.
 
 **0200**: 0201 without top flaps; flaps 1/2 B on one end (`open_end`).
 Height allowance T (one closure stacks, the other end is a plain edge).
@@ -1071,7 +1100,8 @@ arguments as JSON in the hidden `ReportData`, which the panel translates
   verified, extracted with `--appimage-extract` (no FUSE), the extracted
   tree cached by version. Headless: `freecad_headless_check`,
   `freecad_feature_check`, `freecad_fold_check`, `freecad_styles_check`,
-  `freecad_layout_check`, `freecad_package_check` with `freecadcmd`, each
+  `freecad_layout_check`, `freecad_package_check`,
+  `freecad_legacy_check` with `freecadcmd`, each
   grepped for its `PAPERFOLD-...-OK` marker (freecadcmd exits 0 even after
   an exception). GUI on Xvfb (`QT_QPA_PLATFORM=xcb`; Qt offscreen has no
   GL context for view images): `freecad_gui_screenshot`,

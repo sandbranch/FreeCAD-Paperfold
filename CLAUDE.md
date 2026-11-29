@@ -835,3 +835,33 @@ comparatively mechanical once the math is right.
   Taskpanel GUI test exercises it (20 items, click 0427, combo back to
   0201, collapse), PAPERFOLD-TASKPANEL-OK and -I18N-OK;
   `docs/images/style_browser.png`. 3 Swedish texts (949 total).
+- 2026-11-29: CI for the push of 46ba26a green (run 46223316239). Backward
+  compatibility (piece 1, David's decision: old documents keep old
+  geometry). `core/legacy.py`: `STEPS` keyed by the property each version
+  introduced (its absence dates the document), `legacy_updates(style,
+  saved values)`; `BoxFeature.onDocumentRestored` reads the saved values
+  (`saved_values`) before `sync_options` adds missing properties, then
+  applies the updates. Steps: Edition "2007" (0409/0410/0426/0427/0711,
+  LockTabCount/LidEndOffset auto; a 0427 LockTabCount stored as a plain
+  number other than 1 stays explicit), TuckCorners "round" (0421),
+  TuckEars "no" (0427), crash details off as explicit values (0711, A60:
+  nick = corner clearance, rest 0), ECMA RTE DustFlapTuckClearance = dust
+  flap clearance and TuckSeamClearance = tuck side clearance (explicit).
+  Grain/flute_direction need nothing (no geometry). Also fixed:
+  `sync_options` left a newly added plain int/length at the property's 0
+  instead of the schema default (would have broken a pre-9f6ae42 0427 with
+  the old non-auto lock_tab_count). Fixtures `tests/data/legacy_<sha>.FCStd`
+  (95e8963, 56005ad, aeef340, 9508a89, 9f6ae42, da56c73; every style each
+  had at two sizes plus extras with explicit values; 140 Boxes, 2 MB) made
+  by `tools/make_legacy_fixtures.sh` (git worktrees in `.refs/wt/`, FreeCAD
+  flatpak via run_freecad.sh; the flatpak cannot see the scratchpad /tmp).
+  `.gitignore` excepts `tests/data/*.FCStd`. Tests: `tests/test_legacy.py`
+  (pure Python, parses Document.xml via `tests/legacy_fixtures.py`: blanks
+  edge for edge, 2022 changes them except where values are explicit, every
+  step needed by some fixture, option snapshot tripwire
+  `tests/data/option_snapshot.json`), `tests/freecad_legacy_check.py`
+  PAPERFOLD-LEGACY-OK (open, recompute, compare, switch to 2022, resave,
+  reopen, new boxes 2022), added to CI. Negative control: with the updates
+  disabled both fail. Only allowed difference: the pre-56005ad outside 0201
+  joint crease was a mountain (bug), now valley, same lines. 683 pytest
+  (3.14 and 3.11), feature and styles checks OK.

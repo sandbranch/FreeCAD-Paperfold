@@ -63,7 +63,8 @@ jobs:
               freecad_fold_check:PAPERFOLD-FOLD-OK \
               freecad_styles_check:PAPERFOLD-STYLES-OK \
               freecad_layout_check:PAPERFOLD-LAYOUT-OK \
-              freecad_package_check:PAPERFOLD-PACKAGE-OK; do
+              freecad_package_check:PAPERFOLD-PACKAGE-OK \
+              freecad_legacy_check:PAPERFOLD-LEGACY-OK; do
             script="${pair%%:*}"; marker="${pair##*:}"
             echo "::group::$script"
             out=$(./squashfs-root/usr/bin/freecadcmd "tests/$script.py" 2>&1 | tr '\r' '\n')

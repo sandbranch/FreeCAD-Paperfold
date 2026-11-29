@@ -54,6 +54,7 @@ import FreeCAD as App
 import Part
 
 from ..core import STYLES, FlatPattern, get_schema, get_style, style_key
+from ..core.legacy import legacy_updates
 from ..core.params import Param, StyleSchema
 from . import sketch as _sk
 
@@ -121,9 +122,11 @@ def sync_options(obj, schema: StyleSchema, reset: bool) -> None:
     styles' properties), while value changes do. Options with the same name
     in two styles share one property; ``reset`` sets the style's defaults.
     """
+    added = set()
     for name, typ in _all_option_names().items():
         if name not in obj.PropertiesList:
             obj.addProperty(typ, name, OPTION_GROUP, "")
+            added.add(name)
             if typ == "App::PropertyBool":
                 setattr(obj, name, True)
     shown = set(_current_names(schema))
@@ -142,7 +145,9 @@ def sync_options(obj, schema: StyleSchema, reset: bool) -> None:
             if list(obj.getEnumerationsOfProperty(name) or []) != list(p.choices):
                 setattr(obj, name, list(p.choices))
             setattr(obj, name, p.default if reset or current not in p.choices else current)
-        elif reset and not p.is_auto:
+        elif (reset or name in added) and not p.is_auto:
+            # a plain number new to this document starts at its default,
+            # not at the property's 0
             setattr(obj, name, p.default)
         if p.is_auto:
             aname = name + "Auto"
@@ -198,6 +203,18 @@ def set_style(box, style: str, **kwargs) -> None:
 
 def _length(v) -> float:
     return float(v.Value if hasattr(v, "Value") else v)
+
+
+def saved_values(obj) -> dict:
+    """The Box's option properties and BoardThickness as plain values
+    (lengths in mm), the input :func:`core.legacy.legacy_updates` takes."""
+    names = set(_all_option_names()) | {"BoardThickness"}
+    out = {}
+    for n in obj.PropertiesList:
+        if n in names:
+            v = getattr(obj, n)
+            out[n] = float(v.Value) if hasattr(v, "Value") else v
+    return out
 
 
 def box_inputs(obj) -> tuple[str, tuple[float, float, float, float], dict]:
@@ -274,11 +291,19 @@ class BoxFeature:
         sync_options(obj, get_schema(obj.Style), reset=True)
 
     def onDocumentRestored(self, obj):
-        # a style added after the document was saved brings new options
+        # A style or option added after the document was saved brings new
+        # option properties. Where a new option's default would change this
+        # Box's blank, core.legacy gives the values that keep the blank the
+        # saving version made (missing properties date the document).
         try:
-            sync_options(obj, get_schema(obj.Style), reset=False)
+            schema = get_schema(obj.Style)
         except KeyError:
-            pass
+            return
+        values = saved_values(obj)
+        sync_options(obj, schema, reset=False)
+        for name, value in legacy_updates(style_key(obj.Style), values).items():
+            if name in obj.PropertiesList:
+                setattr(obj, name, value)
 
     def onChanged(self, obj, prop):
         # Only show and hide here. Resetting values on a Style change would
