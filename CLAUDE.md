@@ -605,3 +605,14 @@ comparatively mechanical once the math is right.
   non-editable `uv pip install` into a fresh 3.11 venv, `paperfold`
   runs, `freecad/` has no `__init__.py`, icons present. Tests
   `test_cli.py` (16, incl. the 0320 negative control for exit 1).
+- 2026-11-29: FEFCO 0301 (`styles/fefco_0301.py`, p. 33 at 500 dpi):
+  two B40-type trays mirrored to the inside view (`as_viewed_from`), body
+  flaps on the end walls inside the side walls, lid flaps on the long
+  walls inside the lid end walls, lid blank turned 90 degrees; `pieces`
+  place = half turn about x onto the body (lid base on the wall tops).
+  Lid inside B + 2T + cl, L + 4T + cl (its flaps sit between its end walls
+  and the body's). Flap reach default = wall height (as drawn), capped.
+  Verified by measuring folded slabs: lid walls and lid flaps T/2 off the
+  body faces (cl = T), base on the wall tops. Tests `test_fefco_0301.py`
+  (4 sizes, placement, negative controls on both flap layers). 385
+  pytest, PAPERFOLD-STYLES-OK (14 styles), GUI render looked at.

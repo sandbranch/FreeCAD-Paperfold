@@ -4,9 +4,9 @@ A FreeCAD workbench (in progress) for parametric structural packaging
 dielines from the FEFCO (corrugated) and ECMA (folding carton) style codes.
 
 Status: milestones 1 to 6 of the plan in `CLAUDE.md`, milestone 7
-prepared but not submitted. The pure-Python geometry core has thirteen
-styles: FEFCO 0200, 0201, 0203 (slotted cases), 0320 (full telescope,
-body and lid), 0409 and 0410 (wrap-arounds), 0426 and 0427 (die-cut
+prepared but not submitted. The pure-Python geometry core has fourteen
+styles: FEFCO 0200, 0201, 0203 (slotted cases), 0301 (telescope box of
+two cornered trays), 0320 (full telescope, body and lid), 0409 and 0410 (wrap-arounds), 0426 and 0427 (die-cut
 folders with a tuck-in lid), 0711
 (crash-lock bottom) and ECMA A20.20.01.01 and A20.20.03.01 (straight and
 reverse tuck end cartons), A60.20.00.03 (crash-lock bottom carton) and
@@ -88,7 +88,8 @@ freecad/                       namespace package (no __init__.py)
     core/                      pure Python, never imports FreeCAD
       pattern.py               FlatPattern, Panel, Edge, LineType, Fold
       styles/fefco_0201.py     generate(length, width, height, board_thickness, **kwargs)
-      styles/fefco_0200.py, fefco_0203.py, fefco_0320.py, fefco_0426.py, fefco_0427.py
+      styles/fefco_0200.py, fefco_0203.py, fefco_0301.py, fefco_0320.py,
+      styles/fefco_0426.py, fefco_0427.py
       styles/_slotted.py       shared builder for the FEFCO 02 slotted cases
       styles/ecma_a20_20_03_01.py, ecma_a20_20_01_01.py   same interface
       styles/ecma_b40_20_00_00.py   glued four-corner tray
@@ -606,6 +607,7 @@ mountains.
 | FEFCO 0200 | Half slotted container | FEFCO code 11th ed. p. 26 | inside exact (H to the open edge), no unexpected interference |
 | FEFCO 0201 | Regular slotted container | p. 26 and converter tables (below) | inside exact |
 | FEFCO 0203 | Full overlap container | p. 27 | inside exact for L >= 2B; shorter cases stack the inner flaps |
+| FEFCO 0301 | Telescope box, tray and lid with corner flaps | p. 33 | inside exact, lid walls and flaps T/2 off the body all round, no interference |
 | FEFCO 0320 | Full telescope half slotted box | p. 36 | lid lands over the body, inside exact |
 | FEFCO 0409 | Wrap-around blank with front panel end flaps | p. 41 | inside exact, front flap glued outside, no interference |
 | FEFCO 0410 | Wrap-around blank | p. 41 | inside exact, front flap glued outside, no interference |
@@ -643,6 +645,19 @@ H, full telescope as drawn); the lid's glue tab goes outside by default
 (inside, it would sit between lid and body; the check shows it running
 into the body wall with no clearance). The fold preview folds both blanks
 and then moves the lid onto the body (stage `assemble`).
+
+**0301**: p. 33 read at 500 dpi. Two trays: in the body the end walls
+carry the corner flaps (the 3D sketch shows a flap edge inside the rear
+wall, so they fold inside the side walls); in the lid the long walls
+carry them, folding inside the lid's end walls. Each tray is the ECMA
+B40.20.00.00 builder (same topology) mirrored to FEFCO's inside view with
+inside dimensions (allowances T, T, T/2); the lid blank is turned so L+
+runs across, as drawn. Lid inside: B + 2T + clearance across (its long
+walls meet the body's), L + 4T + clearance between its end walls (its
+corner flaps lie between them and the body's end walls). Lid height H+
+defaults to H; the lid's top rests on the body's walls. Unconfirmed:
+`lid_clearance` (T), flap reach (as drawn: the wall height, at most half
+the wall the flap lies on less T).
 
 **0409 / 0410** (wrap-around, shared `styles/_wrap.py`): front panel,
 base, rear wall, lid and the lid's front flap across, end flaps on each
