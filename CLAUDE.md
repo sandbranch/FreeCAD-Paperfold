@@ -689,3 +689,26 @@ comparatively mechanical once the math is right.
   AppImage (CI path, added to the GUI step). Screenshot looked at. Not
   translated: core reports (structural check, layout summary, generator
   error messages), FreeCAD's own Cancel/OK buttons (Qt's), file contents.
+- 2026-11-29: ECMA sleeve and hanging-tab carton (piece 3). Codes from
+  the ECMA PDF: group A closure table p. 18 ("01 without flaps", "21 tuck
+  in flap closure system with extended back panel"), p. 17 (4th digit
+  pair = panel carrying the extended back panel / tuck / last flap), option
+  group X p. 88 (61/62 single/double walled extended panel with euroslot).
+  `styles/ecma_a01_01_00_00.py` (p. 19: B, A, B, A from the left, glue flap
+  on panel 1 at the right). `styles/ecma_a20_21_03_03.py` (p. 25 at 600
+  dpi, crops `.refs/ecma/z_a2021_*.png`): A20.20.03.01 post-processed
+  (panel 3's top cut becomes a 0 degree crease, also when lid_crease_offset
+  0 merges it into a longer cut), tab panel (PANEL, inside_measure False),
+  double wall `header_back` FLAP folded 180 degrees mountain. Found while
+  probing: after a half turn `fold_layer` +1 means the carton's inside
+  (the layer sign follows the flap's own normal), -1 put the folded half
+  outside; crease-joined pairs are not interference checked, so the tab /
+  tab-back position is tested by slab intervals, the lid clearance by a
+  negative control (clearance 0 -> lid_top/header_back interference).
+  `euro_slot_ring()` (slot with round ends + centre hole, exact arcs; area
+  checked analytically). Euro slot dims unconfirmed (one web search: vendor
+  pages only). fold.inside_dimensions: tube open at both ends now measured
+  along its walls (was nan). 32 new texts translated to Swedish. Tests
+  `test_ecma_sleeve_hanging.py` (11), 415 pytest, PAPERFOLD-STYLES-OK and
+  PAPERFOLD-GUISTYLES-OK (16 styles), blank SVG and fold renders looked at
+  against the drawings.

@@ -314,7 +314,7 @@
         <translation>Avancerat</translation>
     </message>
     <message>
-        <location line="+59"/>
+        <location line="+63"/>
         <source>(default not backed by a published source; see README)</source>
         <translation>(standardvärdet stöds inte av någon publicerad källa; se README)</translation>
     </message>
@@ -1333,6 +1333,46 @@
     </message>
     <message>
         <location line="+1"/>
+        <source>Sleeve</source>
+        <translation>Hylsa</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>A</source>
+        <translation>A</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>ECMA A: the wider panels</source>
+        <translation>ECMA A: de bredare panelerna</translation>
+    </message>
+    <message>
+        <location line="+2"/>
+        <source>ECMA B: the narrower panels</source>
+        <translation>ECMA B: de smalare panelerna</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>H (tube length)</source>
+        <translation>H (hylsans längd)</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>ECMA H: length of the sleeve, open edge to open edge</source>
+        <translation>ECMA H: hylsans längd, från öppen kant till öppen kant</translation>
+    </message>
+    <message>
+        <location line="+2"/>
+        <source>crease: A, B crease centre to crease centre (the ECMA convention); inside: inner dimensions of the sleeve</source>
+        <translation>bigg till bigg: A, B från biggmitt till biggmitt (ECMA:s konvention); invändigt: hylsans invändiga mått</translation>
+    </message>
+    <message>
+        <location line="+8"/>
+        <source>Added to H to get the panel height on the blank</source>
+        <translation>Läggs till H för panelhöjden på ämnet</translation>
+    </message>
+    <message>
+        <location line="+9"/>
         <source>Straight tuck end carton</source>
         <translation>Kartong med rak insticksförslutning</translation>
     </message>
@@ -1347,12 +1387,12 @@
         <translation>ECMA A: panellängd längs lockets gångjärnsbigg</translation>
     </message>
     <message>
-        <location line="+1"/>
+        <location line="-24"/>
         <source>B</source>
         <translation>B</translation>
     </message>
     <message>
-        <location line="+1"/>
+        <location line="+25"/>
         <source>ECMA B: the other base dimension</source>
         <translation>ECMA B: det andra bottenmåttet</translation>
     </message>
@@ -1367,17 +1407,17 @@
         <translation>ECMA H: höjd mellan sidoflikarnas biggar</translation>
     </message>
     <message>
-        <location line="+1"/>
+        <location line="-23"/>
         <source>Dimensions are</source>
         <translation>Måtten är</translation>
     </message>
     <message>
-        <location line="+1"/>
+        <location line="+24"/>
         <source>crease: A, B, H crease centre to crease centre (the ECMA convention); inside: inner dimensions of the carton</source>
         <translation>bigg till bigg: A, B, H från biggmitt till biggmitt (ECMA:s konvention); invändigt: kartongens invändiga mått</translation>
     </message>
     <message>
-        <location line="+1"/>
+        <location line="-22"/>
         <source>crease</source>
         <translation>bigg till bigg</translation>
     </message>
@@ -1412,7 +1452,7 @@
         <translation>H-tillägg</translation>
     </message>
     <message>
-        <location line="+1"/>
+        <location line="+17"/>
         <source>Added to H to get the panel size on the blank</source>
         <translation>Läggs till H för panelens mått på ämnet</translation>
     </message>
@@ -1542,7 +1582,7 @@
         <translation>0,25 x biggens längd</translation>
     </message>
     <message>
-        <location line="+1"/>
+        <location line="-40"/>
         <source>Width of the glue flap</source>
         <translation>Limflikens bredd</translation>
     </message>
@@ -1582,9 +1622,129 @@
         <translation>Fiberriktning (maskinriktning) på ämnet som det är ritat: lodrät går längs H. ECMA anger symbolen, ingen regel</translation>
     </message>
     <message>
-        <location line="+1"/>
+        <location line="+34"/>
         <source>Reverse tuck end carton</source>
         <translation>Kartong med omvänd insticksförslutning</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>Tuck end carton with hanging tab (euro slot)</source>
+        <translation>Kartong med insticksförslutning och upphängningsflik (eurohål)</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>Hanging tab height</source>
+        <translation>Upphängningsflikens höjd</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>Height of the hanging tab (extended back panel) above the top crease</source>
+        <translation>Upphängningsflikens (den förlängda bakpanelens) höjd ovanför toppbiggen</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>35</source>
+        <translation>35</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>Hanging tab walls</source>
+        <translation>Upphängningsflikens lager</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>double (as ECMA draws it): the upper half folds down behind the lower half; single: one layer</source>
+        <translation>dubbel (som ECMA ritar den): den övre halvan viks ned bakom den nedre; enkel: ett lager</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>double</source>
+        <translation>dubbel</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>single</source>
+        <translation>enkel</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>Tab fold-back clearance</source>
+        <translation>Spel för tillbakavikt flik</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>How much shorter the folded-back half is, so its edge clears the closed lid</source>
+        <translation>Hur mycket kortare den tillbakavikta halvan är, så att dess kant går fri från det stängda locket</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>Euro slot</source>
+        <translation>Eurohål</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>Cut a euro slot (hang hole) in the tab</source>
+        <translation>Stansa ett eurohål (upphängningshål) i fliken</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>Euro slot length</source>
+        <translation>Eurohålets längd</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>Overall length of the euro slot</source>
+        <translation>Eurohålets totala längd</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>30</source>
+        <translation>30</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>Euro slot width</source>
+        <translation>Eurohålets bredd</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>Width of the slot&apos;s arms</source>
+        <translation>Bredd på hålets armar</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>7</source>
+        <translation>7</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>Euro slot centre hole</source>
+        <translation>Eurohålets mitthål</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>Diameter of the round centre hole</source>
+        <translation>Diameter på det runda mitthålet</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>12</source>
+        <translation>12</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>Euro slot position</source>
+        <translation>Eurohålets läge</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>Distance from the tab&apos;s fold crease (double) or top edge (single) down to the slot centre</source>
+        <translation>Avstånd från flikens vikbigg (dubbel) eller överkant (enkel) ned till hålets mitt</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>0.4 x tab height</source>
+        <translation>0,4 x flikhöjd</translation>
     </message>
     <message>
         <location line="+1"/>

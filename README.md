@@ -4,12 +4,13 @@ A FreeCAD workbench (in progress) for parametric structural packaging
 dielines from the FEFCO (corrugated) and ECMA (folding carton) style codes.
 
 Status: milestones 1 to 6 of the plan in `CLAUDE.md`, milestone 7
-prepared but not submitted. The pure-Python geometry core has fourteen
+prepared but not submitted. The pure-Python geometry core has sixteen
 styles: FEFCO 0200, 0201, 0203 (slotted cases), 0301 (telescope box of
 two cornered trays), 0320 (full telescope, body and lid), 0409 and 0410 (wrap-arounds), 0426 and 0427 (die-cut
 folders with a tuck-in lid), 0711
-(crash-lock bottom) and ECMA A20.20.01.01 and A20.20.03.01 (straight and
-reverse tuck end cartons), A60.20.00.03 (crash-lock bottom carton) and
+(crash-lock bottom) and ECMA A01.01.00.00 (sleeve), A20.20.01.01 and
+A20.20.03.01 (straight and reverse tuck end cartons), A20.21.03.03 (tuck
+end carton with a hanging tab and euro slot), A60.20.00.03 (crash-lock bottom carton) and
 B40.20.00.00 (glued four-corner tray). In FreeCAD, the PaperFold
 workbench makes a parametric Box from a task panel with live preview,
 folds it into 3D with a slider and checks the closed box (interference,
@@ -632,8 +633,10 @@ mountains.
 | FEFCO 0426 | Folder with double front wall, eared end walls, tuck-in lid | p. 44 | inside exact, front ears between the front panels, no interference at all |
 | FEFCO 0427 | Folder with double end walls (mailer) | p. 44 | inside exact, tuck ears inside the lid flaps, no interference at all |
 | FEFCO 0711 | Crash-lock bottom case | p. 61 | inside exact; the L flaps' interlock is an expected overlap |
+| ECMA A01.01.00.00 | Sleeve | ECMA code p. 19, closures pp. 17 to 18 | inside exact, open both ends (inside length = H) |
 | ECMA A20.20.01.01 | Straight tuck end | ECMA code p. 24, coding p. 17 | both tucks land in panel 3 |
 | ECMA A20.20.03.01 | Reverse tuck end | ECMA code pp. 6 to 8, 17, 25 | tucks land in panels 3 and 1 |
+| ECMA A20.21.03.03 | Tuck end with hanging tab (euro slot) | ECMA code p. 25 (600 dpi), pp. 17 to 18, options p. 88 | as A20.20.03.01; folded tab half behind the tab, clear of the lid |
 | ECMA A60.20.00.03 | Crash-lock bottom carton, tuck top | ECMA code p. 29, coding p. 17 | tuck lands in panel 1; interlock expected |
 | ECMA B40.20.00.00 | Glued four-corner tray | ECMA code p. 41, coding pp. 34 to 35 | corner flaps glued inside the end walls, no interference |
 
@@ -811,6 +814,30 @@ top). Unconfirmed: corner flap length (min(0.75 H, B/2 - T)). Fold order:
 side walls, corner flaps, end walls (`metadata["stages"]`). The GUI render
 turns the tray over (`Placement`) because it folds away from the printed
 side.
+
+**A01.01.00.00** (sleeve): closures 01 "without flaps" at both ends.
+Panels B, A, B, A from the left as drawn, glue flap on the right hand A
+panel (panel 1, numbering from the glue seam) lying inside panel 4. H is
+the tube length (no allowance in either mode). Unconfirmed: glue flap
+width and taper, joint gap (as the tuck end cartons). The fold check now
+measures a tube open at both ends along the walls (it reported nan).
+
+**A20.21.03.03** (hanging tab): top closure 21 "tuck in flap closure
+system with extended back panel"; the code's 4th pair names panel 3 as
+the one carrying the extended back panel (p. 17). Read from p. 25 at 600
+dpi: body, lid, tucks and dust flaps exactly as A20.20.03.01 (top tuck on
+panel 1, bottom tuck on panel 3), panel 3 running on above the top crease
+as a tab with a crease at the lid's tuck crease height and two euro slots
+mirrored about it, i.e. a double walled tab (option 62; `header_walls =
+"single"` gives option 61). The tab's upper half folds towards the inside
+(both faces show the printed side), lies one caliper behind the lower half
+and is `header_fold_clearance` (T) shorter so it clears the closed lid
+(with 0 the check finds it in the lid). The top crease line crosses the
+tab's root as drawn, kept as a crease that stays flat (0 degrees).
+Unconfirmed: tab height (35 mm) and the euro slot (30 mm long, 7 mm arms,
+12 mm centre hole, centre 0.4 x tab height from the fold): vendors call
+the euro slot standardised, but no dimensioned standard was found
+(search 2026-11-29). All reverse tuck end options apply.
 
 ## FEFCO 0201 numbers and where they come from
 

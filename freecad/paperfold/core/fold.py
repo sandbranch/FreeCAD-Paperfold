@@ -739,6 +739,13 @@ def inside_dimensions(folded: Folded, kinds: Iterable[PanelKind] | None = None) 
                     hi = [max(ends)]
                 else:
                     lo = [min(ends)]
+        if not lo and not hi:
+            # open at both ends (a sleeve): the walls' length along the axis
+            walls = [fp for fp in folded.panels.values()
+                     if fp.panel.kind is PanelKind.PANEL and abs(_dot(fp.normal, ax)) < 1e-6]
+            ends = [_dot(p, ax) for fp in walls for p in fp.mid_points()]
+            if ends:
+                lo, hi = [min(ends)], [max(ends)]
         out[key] = (min(hi) - max(lo)) if lo and hi else float("nan")
     return out
 
