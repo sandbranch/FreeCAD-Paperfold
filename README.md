@@ -733,6 +733,13 @@ the front and rear walls' ends (walls and ears hinge on the end crease
 line), and the end crease is drawn running on across it, so the drawing
 does not settle how the corner is made; left open rather than guessed.
 
+**Not implemented, and why**: 0601 (p. 57; body flaps stitched to two
+separate end pieces, but the generic sketch does not show whether they lie
+outside or inside the end pieces, nor which way the end pieces' top strips
+fold); 0215 / 0216 (snap-lock "1-2-3" bottoms; no public source explains
+how the hooks and tongue lock, and vendor descriptions contradict each
+other).
+
 **A20.20.01.01**: the reverse tuck generator with the bottom closure on
 panel 1 (former code A2320); same clearances and unconfirmed parameters.
 

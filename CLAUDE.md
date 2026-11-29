@@ -616,3 +616,17 @@ comparatively mechanical once the math is right.
   body faces (cl = T), base on the wall tops. Tests `test_fefco_0301.py`
   (4 sizes, placement, negative controls on both flap layers). 385
   pytest, PAPERFOLD-STYLES-OK (14 styles), GUI render looked at.
+- 2026-11-29: left open from this round. FEFCO 0421 (lugs unsettled, see
+  above). 0601 (p. 57 at 500/600 dpi): body lid B+ / rear H+ / base B+ /
+  front H+ / short front flap, side flaps on the three middle panels
+  stitched to two separate end pieces B x H, each with a crease about
+  0.3 H from one edge; whether the body flaps lie outside or inside the
+  end pieces and which way the end pieces' strips fold is not readable
+  from the generic 3D sketch (near and far ends suggest different
+  things), so not built. 0215/0216: one web search (2026-11-29) found
+  vendor configurators and commercial template generators only, vendors
+  even disagree on the base type (crash-lock vs auto-lock); no source
+  explains the snap-lock geometry, so still open. Not attempted: ECMA
+  sleeve / hanging tab carton. Full local run before handing over: 372+
+  pytest (385 now), all 6 headless and 5 GUI markers OK (GUI styles over
+  all 14 styles).
