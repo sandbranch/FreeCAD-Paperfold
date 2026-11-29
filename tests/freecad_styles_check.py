@@ -106,6 +106,17 @@ try:
     assert any(o.Label.endswith("Grain") and len(o.Geometry) == 5 for o in part.Group)
     print("grain sketch: FD vertical 5 lines, cleared when unspecified, MD after a "
           "style switch, static make_box too")
+    # specification sheet from a Box and from a static Part, headless
+    from freecad.paperfold.fc.spec import write_spec_sheet  # noqa: E402
+
+    out_dir = os.path.join(os.getcwd(), "renders")
+    for obj, name in ((gbox, "spec_box.pdf"), (part, "spec_part.svg")):
+        path = write_spec_sheet(obj, os.path.join(out_dir, name), board="test board")
+        head = open(path, "rb").read(64)
+        assert head.startswith(b"%PDF-1.4") or b"<svg" in head, (path, head)
+        print("spec sheet:", path, os.path.getsize(path))
+    svg = open(os.path.join(out_dir, "spec_part.svg")).read()
+    assert "FEFCO 0410" in svg and "test board" in svg and "FD" in svg
     print("PAPERFOLD-STYLES-OK")
 except Exception:  # noqa: BLE001
     traceback.print_exc()

@@ -36,8 +36,9 @@ FEFCO 0320 telescope box, body and lid folded, then the lid placed:
 
 1. **Install.** Link or copy this checkout into FreeCAD's `Mod` folder
    (FreeCAD 1.1 flatpak: `~/.var/app/org.freecad.FreeCAD/data/FreeCAD/v1-1/Mod/PaperFold`),
-   restart FreeCAD and pick the **PaperFold** workbench. Five commands
-   appear: New box, Edit box, Fold preview, Sheet layout, Export dieline.
+   restart FreeCAD and pick the **PaperFold** workbench. Six commands
+   appear: New box, Edit box, Fold preview, Sheet layout, Export dieline,
+   Specification sheet.
 2. **Make a box.** *New box* opens the task panel with a FEFCO 0201.
    Choose the style from the dropdown, then enter the dimensions the way
    that standard gives them: FEFCO styles take the *inside* length,
@@ -68,6 +69,9 @@ FEFCO 0320 telescope box, body and lid folded, then the lid placed:
    PERF (and GRAIN when set), layered SVG in mm, or CFF2 for die makers.
    FEFCO blanks are drawn from the inside of the box, ECMA blanks printed
    side up, as each code draws them.
+7. **Specification sheet.** Select the box and run *Specification
+   sheet...* to save a PDF (or SVG) for the customer and production: see
+   [Specification sheet](#specification-sheet).
 
 ![Sheet layout task panel](docs/images/layout_panel.png)
 
@@ -95,12 +99,14 @@ freecad/                       namespace package (no __init__.py)
       fold.py                  fold kinematics and the structural check
       layout.py                sheet layout (step and repeat) and yield
       grain.py                 grain / flute direction input
+      spec.py                  dimensioned specification sheet, SVG and PDF
       svg.py                   quick SVG preview
     fc/                        FreeCAD document layer (App only, works in FreeCADCmd)
       sketch.py                build(pattern), make_box(style, L, W, H, T, **kwargs)
       feature.py               parametric Box: make_parametric_box(...)
       preview.py               3D fold preview: make_fold_preview(box)
       layout.py                sheet layout Part: make_sheet_layout(box, w, h)
+      spec.py                  write_spec_sheet(obj, path)
     gui/                       workbench commands, task panel, view providers
     init_gui.py                registers the workbench (FreeCAD imports it)
     resources/icons/           SVG icons
@@ -515,6 +521,43 @@ properties `Count`, `YieldPercent`, `YieldUsedPercent`, `KnifeLength`,
 snapshot; rerun it after editing the Box.
 
 ![Sheet layout of a FEFCO 0427 mailer, head to tail with common line](docs/images/sheet_layout.png)
+
+## Specification sheet
+
+`core/spec.py` (pure Python, no dependencies) lays out a dimensioned
+sheet and writes it as PDF or SVG: the flat blank to a standard scale with
+its line types, chain dimensions between the main creases across and along
+the blank (creases at least a fifth of the blank long), the overall blank
+size, a line legend (only the line types the blank uses), the grain or
+flute arrow, notes (the face it is drawn from, the grain rule, the
+parameters PaperFold marks as unconfirmed) and a title block: style code
+and name, box dimensions as the standard gives them, board and caliper,
+blank size and area, cut and crease rule length, customer, job and
+drawing number, scale, sheet and date.
+
+```python
+from freecad.paperfold.core import get_style
+from freecad.paperfold.core.spec import write
+write(get_style("0426")(300, 200, 100, 3, flute_direction="horizontal"),
+      "spec.pdf", board="C flute", customer="Example AB", job="J-1",
+      drawing_no="D-0426-1")            # .pdf or .svg
+```
+
+`sheet` is `"auto"` (A3 at the largest standard scale that fits, 1:1 to
+1:50, else a larger sheet) or `"A3"` to `"A0"`; `scale=1` with
+`sheet="A0"` gives a full size plot. In FreeCAD the *Specification
+sheet...* command and `fc.spec.write_spec_sheet(obj, path, **kw)` (works in
+FreeCADCmd) use the same code.
+
+Why not a TechDraw page: checked in FreeCAD 1.1.4. Headless, a TechDraw
+page computes and `TechDraw.writeDXFPage` works, but the App module has no
+SVG page writer and PDF export lives in TechDrawGui, which refuses to load
+without the GUI ("Cannot load Gui module in console application"). The
+PDF here is PDF 1.4 with vector lines and the standard Helvetica fonts
+(not embedded; every reader has them); `qpdf --check` finds no errors, and
+pdftoppm renders it. Text is ASCII (other characters print as `?`).
+
+![Specification sheet of a FEFCO 0426](docs/images/spec_sheet.png)
 
 ## The data model
 

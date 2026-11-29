@@ -113,6 +113,46 @@ class ExportDieline:
         App.Console.PrintMessage(f"PaperFold: exported {obj.Label} to {path}\n")
 
 
+class SpecSheet:
+    def GetResources(self):
+        return {
+            "Pixmap": icon("PaperFold_Spec"),
+            "MenuText": "Specification sheet...",
+            "ToolTip": "Save a dimensioned specification sheet of the selected "
+                       "box as PDF or SVG: the flat blank to scale, overall and "
+                       "panel dimensions, line legend, grain / flute direction, "
+                       "title block",
+        }
+
+    def IsActive(self):
+        return _selected_paperfold()[1] is not None
+
+    def Activated(self):
+        try:
+            from PySide import QtWidgets
+        except ImportError:
+            from PySide import QtGui as QtWidgets
+
+        from ..fc.spec import write_spec_sheet
+
+        obj, pattern = _selected_paperfold()
+        if pattern is None:
+            return
+        doc_path = App.ActiveDocument.FileName
+        base = os.path.join(os.path.dirname(doc_path) if doc_path else os.path.expanduser("~"),
+                            obj.Label.replace(" ", "_") + "_spec.pdf")
+        path, flt = QtWidgets.QFileDialog.getSaveFileName(
+            Gui.getMainWindow(), "Specification sheet", base,
+            "PDF (*.pdf);;SVG, mm (*.svg)")
+        if not path:
+            return
+        if not os.path.splitext(path)[1]:
+            path += ".svg" if "svg" in flt.lower() else ".pdf"
+        write_spec_sheet(obj, path)
+        App.Console.PrintMessage(f"PaperFold: specification sheet of {obj.Label} "
+                                 f"saved to {path}\n")
+
+
 def _selected_box():
     """The Box behind the selection (a Box, one of its sketches or a fold
     preview), and the preview if one was selected."""
@@ -199,7 +239,8 @@ def register() -> None:
     Gui.addCommand("PaperFold_ExportDieline", ExportDieline())
     Gui.addCommand("PaperFold_FoldPreview", FoldPreview())
     Gui.addCommand("PaperFold_SheetLayout", SheetLayout())
+    Gui.addCommand("PaperFold_SpecSheet", SpecSheet())
 
 
 COMMANDS = ["PaperFold_NewBox", "PaperFold_EditBox", "PaperFold_FoldPreview",
-            "PaperFold_SheetLayout", "PaperFold_ExportDieline"]
+            "PaperFold_SheetLayout", "PaperFold_ExportDieline", "PaperFold_SpecSheet"]

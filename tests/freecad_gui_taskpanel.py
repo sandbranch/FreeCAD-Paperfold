@@ -71,7 +71,8 @@ try:
     Gui.activateWorkbench("PaperFoldWorkbench")
     pump(1.0)
     say("workbench", Gui.activeWorkbench().MenuText)
-    for c in ("PaperFold_NewBox", "PaperFold_EditBox", "PaperFold_ExportDieline"):
+    for c in ("PaperFold_NewBox", "PaperFold_EditBox", "PaperFold_ExportDieline",
+              "PaperFold_SpecSheet"):
         assert c in Gui.listCommands(), c
     from freecad.paperfold.fc.feature import line_sketches, option_properties, pattern_of
     from freecad.paperfold.gui import commands
@@ -219,6 +220,19 @@ try:
     assert text2.startswith("$BOF\nV2\n") and text2.rstrip().endswith("$EOF")
     assert "\nA,2,1,0," in text2 and "\nL,2,2,0," in text2
     say("export command wrote", target2 + ".cf2", len(text2), "bytes")
+
+    # 11. specification sheet command, PDF chosen by filter, no extension
+    target3 = os.path.join(out, "panel_spec")
+    QtWidgets.QFileDialog.getSaveFileName = staticmethod(
+        lambda *a, **k: (target3, "PDF (*.pdf)"))
+    if os.path.exists(target3 + ".pdf"):
+        os.remove(target3 + ".pdf")
+    assert Gui.Command.get("PaperFold_SpecSheet").isActive()
+    Gui.runCommand("PaperFold_SpecSheet")
+    pump(0.3)
+    data = open(target3 + ".pdf", "rb").read()
+    assert data.startswith(b"%PDF-1.4") and data.rstrip().endswith(b"%%EOF")
+    say("spec sheet command wrote", target3 + ".pdf", len(data), "bytes")
 
     shot("final")
     say("PAPERFOLD-TASKPANEL-OK")

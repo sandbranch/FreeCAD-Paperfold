@@ -579,3 +579,18 @@ comparatively mechanical once the math is right.
   (A60 uses "ecma"). Plain outline = nick at clearance, rest 0 (test
   checks the old polygons come back). 345 pytest, PAPERFOLD-STYLES-OK,
   renders of both bottoms compared with the zoomed drawings.
+- 2026-11-29: specification sheet. Checked first: FreeCADCmd 1.1.4 can
+  compute a TechDraw page and `writeDXFPage`, but has no SVG page writer,
+  and `TechDrawGui` (PDF) will not import headless. So `core/spec.py`:
+  `layout()` (primitives in sheet mm) + `to_svg()` + `to_pdf()` (own PDF
+  1.4 writer, Helvetica, Flate; `qpdf --check` clean); A3 to A0, auto =
+  A3 at the largest standard scale (A4 dropped: the band does not fit);
+  chain dims at main creases (>= 0.2 of the blank), overall size, legend
+  of used line types, grain arrow, notes incl. unconfirmed params, title
+  block (style, box dims, board/caliper, blank size/area, rule lengths,
+  customer/job/drawing no, scale, sheet, date). `fc/spec.py`
+  `write_spec_sheet()`, command "Specification sheet..." with icon
+  PaperFold_Spec.svg. Tests `test_spec.py` (11; dims equal crease
+  positions and sum to the blank, xref offsets, escaping, ASCII);
+  PAPERFOLD-STYLES-OK writes spec PDF/SVG headless; PAPERFOLD-TASKPANEL-OK
+  drives the command. Sheets of 0426 and ECMA RTE rendered and looked at.
