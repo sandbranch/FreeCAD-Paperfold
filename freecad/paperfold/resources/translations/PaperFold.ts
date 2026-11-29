@@ -179,7 +179,7 @@
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../gui/_schema_strings.py" line="+430"/>
+        <location filename="../../gui/_schema_strings.py" line="+441"/>
         <source>Added to L to get the score-to-score length panels</source>
         <translation type="unfinished"></translation>
     </message>
@@ -2165,6 +2165,56 @@
     </message>
     <message>
         <location line="+1"/>
+        <source>Depth of the bottom flaps on the A panels (across B)</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>Derive snap lock l flap depth automatically: B/2 + tongue length (the tongue&apos;s shoulders on the notch bottom)</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>Length of panel 1&apos;s tongue, which goes under panel 3&apos;s flap; also the depth of panel 3&apos;s notch</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>Derive snap lock tongue length automatically: 0.3 x B</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>Width of panel 1&apos;s tongue (the notch is wider by twice the notch clearance)</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>Derive snap lock tongue width automatically: 0.5 x A flap width</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>Depth of the bottom flaps on the B panels (along A)</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>Derive snap lock w flap depth automatically: 0.67 x B, at most A/2 - T</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>Width of the full-depth part of each B panel&apos;s flap, on the side towards panel 1</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>Derive snap lock w flap tongue width automatically: B/2</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location line="+1"/>
         <source>Derive crash corner nick automatically: 0.16 x L flap depth</source>
         <translation type="unfinished"></translation>
     </message>
@@ -2489,7 +2539,7 @@
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../gui/_schema_strings.py" line="-421"/>
+        <location filename="../../gui/_schema_strings.py" line="-431"/>
         <source>Derive {label} automatically: {rule}</source>
         <translation type="unfinished"></translation>
     </message>
@@ -3237,7 +3287,7 @@
 <context>
     <name>PaperFoldStyle</name>
     <message>
-        <location filename="../../gui/_schema_strings.py" line="-408"/>
+        <location filename="../../gui/_schema_strings.py" line="-419"/>
         <source>Half slotted container (HSC)</source>
         <translation type="unfinished"></translation>
     </message>
@@ -5153,16 +5203,71 @@
     </message>
     <message>
         <location line="+1"/>
+        <source>Lock bottom (snap lock) carton, tuck top</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location line="+2"/>
+        <source>Depth of the bottom flaps on the A panels (across B)</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>B/2 + tongue length (the tongue&apos;s shoulders on the notch bottom)</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>Length of panel 1&apos;s tongue, which goes under panel 3&apos;s flap; also the depth of panel 3&apos;s notch</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>0.3 x B</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>Width of panel 1&apos;s tongue (the notch is wider by twice the notch clearance)</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>0.5 x A flap width</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>Depth of the bottom flaps on the B panels (along A)</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>0.67 x B, at most A/2 - T</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>Width of the full-depth part of each B panel&apos;s flap, on the side towards panel 1</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>B/2</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location line="+1"/>
         <source>Crash-lock bottom carton, tuck top</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location line="+1"/>
+        <location line="-11"/>
         <source>ECMA H: height between the bottom and top creases</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location line="+1"/>
+        <location line="+12"/>
         <source>0.16 x L flap depth</source>
         <translation type="unfinished"></translation>
     </message>
@@ -5212,12 +5317,12 @@
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location line="-77"/>
+        <location line="-88"/>
         <source>H</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location line="+78"/>
+        <location line="+89"/>
         <source>ECMA H: wall height</source>
         <translation type="unfinished"></translation>
     </message>

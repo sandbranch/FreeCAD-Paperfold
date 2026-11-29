@@ -4,7 +4,7 @@ A FreeCAD workbench (in progress) for parametric structural packaging
 dielines from the FEFCO (corrugated) and ECMA (folding carton) style codes.
 
 Status: milestones 1 to 6 of the plan in `CLAUDE.md`, milestone 7
-prepared but not submitted. The pure-Python geometry core has 22
+prepared but not submitted. The pure-Python geometry core has 23
 styles: FEFCO 0200, 0201, 0203 (slotted cases), 0215 and 0216 (slotted
 cases with a snap-lock bottom), 0301 (telescope box of
 two cornered trays), 0320 (full telescope, body and lid), 0409 and 0410 (wrap-arounds), 0421, 0426, 0427 and 0427.1
@@ -12,7 +12,8 @@ two cornered trays), 0320 (full telescope, body and lid), 0409 and 0410 (wrap-ar
 pieces), 0711 (crash-lock bottom) and ECMA A01.01.00.00 (sleeve), A10.10.03.03
 (seal end carton, glued full overlapping flaps), A20.20.01.01 and
 A20.20.03.01 (straight and reverse tuck end cartons), A20.21.03.03 (tuck
-end carton with a hanging tab and euro slot), A60.20.00.03 (crash-lock bottom carton) and
+end carton with a hanging tab and euro slot), A55.20.01.03 (snap lock bottom carton),
+A60.20.00.03 (crash-lock bottom carton) and
 B40.20.00.00 (glued four-corner tray). In FreeCAD, the PaperFold
 workbench makes a parametric Box from a task panel with live preview,
 folds it into 3D with a slider and checks the closed box (interference,
@@ -665,6 +666,7 @@ mountains.
 | ECMA A20.20.01.01 | Straight tuck end | ECMA code p. 24, coding p. 17 | both tucks land in panel 3 |
 | ECMA A20.20.03.01 | Reverse tuck end | ECMA code pp. 6 to 8, 17, 25 | tucks land in panels 3 and 1 |
 | ECMA A20.21.03.03 | Tuck end with hanging tab (euro slot) | ECMA code p. 25 (600 dpi), pp. 17 to 18, options p. 88 | as A20.20.03.01; folded tab half behind the tab, clear of the lid |
+| ECMA A55.20.01.03 | Lock bottom (snap lock) carton, tuck top | ECMA code p. 27 (400 dpi), closures p. 18, coding p. 17 | tuck lands inside; tongue under panel 3's flap one tongue length; no interference |
 | ECMA A60.20.00.03 | Crash-lock bottom carton, tuck top | ECMA code p. 29, coding p. 17 | tuck lands in panel 1; interlock expected |
 | ECMA B40.20.00.00 | Glued four-corner tray | ECMA code p. 41, coding pp. 34 to 35 | corner flaps glued inside the end walls, no interference |
 
@@ -999,6 +1001,19 @@ min(B, (A - T)/2). Inside mode: allowances T, T, 3T. ECMA draws the glue
 flap on the left (panels A, B, A, B); here the layout is the sleeve's
 (B, A, B, A, glue flap right), its mirror image with the same panel
 numbers. Unconfirmed: the three flap depths (ECMA draws all about B).
+
+**A55.20.01.03** (ECMA p. 27, 400 dpi): closure 55 "self locking
+enveloppe" at the bottom, last closing flap on panel 1; tuck top on panel
+3. Body and top closure are A60.20.00.03's (the reverse tuck end's bottom
+closure reflected to the top; `tuck_top_body()` now shared). The bottom
+is the FEFCO 0215 / 0216 snap lock (`_snaplock`): panel 3's flap notched,
+panel 1's tapering to a tongue that goes under it, the B flaps full depth
+on the half next to panel 1. Layers B flaps +1, panel 3 0, panel 1 -1,
+flaps T in from the corners. Proportions read off the drawing (B 147, A
+197 units): tongue 0.3 B long and half the A flap wide, A flaps B/2 +
+tongue deep (the drawing's 0.82 B, the same rule as FEFCO's), B flaps
+0.67 B. Deviations: the B flaps' round hook is drawn here as a straight
+shoulder and the tongue's corners are square.
 
 **B40.20.00.00**: base A x B, four single walls H, a corner glue flap at
 each end of the two A walls (40 "glued tray with 4 single walls", 20

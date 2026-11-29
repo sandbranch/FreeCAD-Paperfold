@@ -973,3 +973,16 @@ comparatively mechanical once the math is right.
   `tests/test_ecma_a10_10_03_03.py` (9, negative controls on each layer).
   20 Swedish texts. 845 pytest (3.14), 848 (3.11), PAPERFOLD-STYLES-OK,
   blank compared with p. 20.
+- 2026-11-29: ECMA A55.20.01.03 lock bottom (piece 3, second style), p. 27
+  at 400 dpi (`.refs/ecma/z_a5520.png`): the 1-2-3 snap lock of FEFCO
+  0215/0216 (panel 3 notched = L1, panel 1 tongue = L2, last closing as
+  code 01 says; B flaps full depth towards panel 1) under the A60 body
+  and tuck top (A60's body/top code moved to `tuck_top_body()`, A60
+  blanks unchanged, legacy tests pass). Defaults from the drawing: tongue
+  0.3 B, tongue width 0.5 A flap width, A flaps B/2 + tongue (= drawn
+  0.82 B), B flaps 0.67 B; corner clearance T. Not modelled: the round
+  hook at the B flap shoulder, round tongue corners. Snap params reused
+  with ECMA tooltips (same labels, so no SHARED_LABELS entry).
+  `tests/test_ecma_a55_20_01_03.py` (8). 21 Swedish texts. 858 pytest
+  (3.14), 861 (3.11), PAPERFOLD-STYLES-OK (23 styles); GUI renders of
+  A10.10.03.03 and A55.20.01.03 looked at.

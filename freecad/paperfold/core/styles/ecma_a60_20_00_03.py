@@ -49,8 +49,11 @@ _CRASH = [p.name for p in CRASH_PARAMS]
 _TOP_CLOSURE = {"lid_bottom", "tuck_bottom", "panel_2_dust_bottom", "panel_4_dust_bottom"}
 
 
-def generate(length, width, height, board_thickness, **kwargs) -> FlatPattern:
-    crash = {k: kwargs.pop(k) for k in list(kwargs) if k in _CRASH}
+def tuck_top_body(length, width, height, board_thickness, **kwargs):
+    """The reverse tuck end with its bottom closure reflected to the top
+    (tuck on panel 3) and an open bottom edge: ``(rte, panels, edges, xs)``
+    with ``xs`` the panel creases along the bottom (panel k from xs[k - 1]
+    to xs[k]). Shared with ECMA A55.20.01.03."""
     rte = _rte.generate(length, width, height, board_thickness, **kwargs)
     m = rte.metadata
     T = float(board_thickness)
@@ -100,7 +103,15 @@ def generate(length, width, height, board_thickness, **kwargs) -> FlatPattern:
             edges.append(e)  # glue flap
     x4 = xs[4]
     edges.append(Edge((x4, 0.0), (x4, Hp), LineType.CUT, role=edges[-1].role))
+    return rte, panels, edges, xs
 
+
+def generate(length, width, height, board_thickness, **kwargs) -> FlatPattern:
+    crash = {k: kwargs.pop(k) for k in list(kwargs) if k in _CRASH}
+    rte, panels, edges, xs = tuck_top_body(length, width, height, board_thickness, **kwargs)
+    m = rte.metadata
+    T = float(board_thickness)
+    Ap, Bp = m["crease_to_crease"]["A"], m["crease_to_crease"]["B"]
     r = _crashlock.resolve(Ap, Bp, T, profile="ecma",
                            **{k[len("crash_"):]: v for k, v in crash.items()})
     spans = [_crashlock.Span(f"panel_{k}", "L" if k in (1, 3) else "B",

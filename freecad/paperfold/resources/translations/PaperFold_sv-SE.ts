@@ -179,7 +179,7 @@
         <translation>Rapporten som meddelandemallar och argument (JSON), för översättning</translation>
     </message>
     <message>
-        <location filename="../../gui/_schema_strings.py" line="+430"/>
+        <location filename="../../gui/_schema_strings.py" line="+441"/>
         <source>Added to L to get the score-to-score length panels</source>
         <translation>Läggs till L för längdpanelernas mått bigg till bigg</translation>
     </message>
@@ -2165,6 +2165,56 @@
     </message>
     <message>
         <location line="+1"/>
+        <source>Depth of the bottom flaps on the A panels (across B)</source>
+        <translation>Djup på bottenflikarna på A-panelerna (tvärs över B)</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>Derive snap lock l flap depth automatically: B/2 + tongue length (the tongue&apos;s shoulders on the notch bottom)</source>
+        <translation>Beräkna snäpplåsets L-flikdjup automatiskt: B/2 + tungans längd (tungans skuldror mot urtagets botten)</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>Length of panel 1&apos;s tongue, which goes under panel 3&apos;s flap; also the depth of panel 3&apos;s notch</source>
+        <translation>Längd på panel 1:s tunga, som går in under panel 3:s flik; också djupet på panel 3:s urtag</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>Derive snap lock tongue length automatically: 0.3 x B</source>
+        <translation>Beräkna snäpplåsets tunglängd automatiskt: 0,3 x B</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>Width of panel 1&apos;s tongue (the notch is wider by twice the notch clearance)</source>
+        <translation>Bredd på panel 1:s tunga (urtaget är bredare med två gånger urtagsspelet)</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>Derive snap lock tongue width automatically: 0.5 x A flap width</source>
+        <translation>Beräkna snäpplåsets tungbredd automatiskt: 0,5 x A-flikens bredd</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>Depth of the bottom flaps on the B panels (along A)</source>
+        <translation>Djup på bottenflikarna på B-panelerna (längs A)</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>Derive snap lock w flap depth automatically: 0.67 x B, at most A/2 - T</source>
+        <translation>Beräkna snäpplåsets W-flikdjup automatiskt: 0,67 x B, högst A/2 - T</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>Width of the full-depth part of each B panel&apos;s flap, on the side towards panel 1</source>
+        <translation>Bredd på den fullt djupa delen av varje B-panels flik, på sidan mot panel 1</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>Derive snap lock w flap tongue width automatically: B/2</source>
+        <translation>Beräkna snäpplåsets W-fliktungbredd automatiskt: B/2</translation>
+    </message>
+    <message>
+        <location line="+1"/>
         <source>Derive crash corner nick automatically: 0.16 x L flap depth</source>
         <translation>Beräkna hörnhack för automatbotten automatiskt: 0,16 x L-flikdjup</translation>
     </message>
@@ -2489,7 +2539,7 @@
         <translation>Vikningsvy...</translation>
     </message>
     <message>
-        <location filename="../../gui/_schema_strings.py" line="-421"/>
+        <location filename="../../gui/_schema_strings.py" line="-431"/>
         <source>Derive {label} automatically: {rule}</source>
         <translation>Beräkna {label} automatiskt: {rule}</translation>
     </message>
@@ -3237,7 +3287,7 @@
 <context>
     <name>PaperFoldStyle</name>
     <message>
-        <location filename="../../gui/_schema_strings.py" line="-408"/>
+        <location filename="../../gui/_schema_strings.py" line="-419"/>
         <source>Half slotted container (HSC)</source>
         <translation>Halv amerikanerlåda (HSC)</translation>
     </message>
@@ -5153,16 +5203,71 @@
     </message>
     <message>
         <location line="+1"/>
+        <source>Lock bottom (snap lock) carton, tuck top</source>
+        <translation>Kartong med låsbotten (snäpplås), instickslock</translation>
+    </message>
+    <message>
+        <location line="+2"/>
+        <source>Depth of the bottom flaps on the A panels (across B)</source>
+        <translation>Djup på bottenflikarna på A-panelerna (tvärs över B)</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>B/2 + tongue length (the tongue&apos;s shoulders on the notch bottom)</source>
+        <translation>B/2 + tungans längd (tungans skuldror mot urtagets botten)</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>Length of panel 1&apos;s tongue, which goes under panel 3&apos;s flap; also the depth of panel 3&apos;s notch</source>
+        <translation>Längd på panel 1:s tunga, som går in under panel 3:s flik; också djupet på panel 3:s urtag</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>0.3 x B</source>
+        <translation>0,3 x B</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>Width of panel 1&apos;s tongue (the notch is wider by twice the notch clearance)</source>
+        <translation>Bredd på panel 1:s tunga (urtaget är bredare med två gånger urtagsspelet)</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>0.5 x A flap width</source>
+        <translation>0,5 x A-flikens bredd</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>Depth of the bottom flaps on the B panels (along A)</source>
+        <translation>Djup på bottenflikarna på B-panelerna (längs A)</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>0.67 x B, at most A/2 - T</source>
+        <translation>0,67 x B, högst A/2 - T</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>Width of the full-depth part of each B panel&apos;s flap, on the side towards panel 1</source>
+        <translation>Bredd på den fullt djupa delen av varje B-panels flik, på sidan mot panel 1</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>B/2</source>
+        <translation>B/2</translation>
+    </message>
+    <message>
+        <location line="+1"/>
         <source>Crash-lock bottom carton, tuck top</source>
         <translation>Kartong med automatbotten, instick upptill</translation>
     </message>
     <message>
-        <location line="+1"/>
+        <location line="-11"/>
         <source>ECMA H: height between the bottom and top creases</source>
         <translation>ECMA H: höjd mellan botten- och toppbiggarna</translation>
     </message>
     <message>
-        <location line="+1"/>
+        <location line="+12"/>
         <source>0.16 x L flap depth</source>
         <translation>0,16 x L-flikdjup</translation>
     </message>
@@ -5212,12 +5317,12 @@
         <translation>ECMA B: gavlarnas längd</translation>
     </message>
     <message>
-        <location line="-77"/>
+        <location line="-88"/>
         <source>H</source>
         <translation>H</translation>
     </message>
     <message>
-        <location line="+78"/>
+        <location line="+89"/>
         <source>ECMA H: wall height</source>
         <translation>ECMA H: vägghöjd</translation>
     </message>
