@@ -101,6 +101,7 @@ freecad/                       namespace package (no __init__.py)
       layout.py                sheet layout (step and repeat) and yield
       grain.py                 grain / flute direction input
       spec.py                  dimensioned specification sheet, SVG and PDF
+      _helvetica.py            Helvetica glyph widths (generated, Adobe AFM)
       svg.py                   quick SVG preview
     fc/                        FreeCAD document layer (App only, works in FreeCADCmd)
       sketch.py                build(pattern), make_box(style, L, W, H, T, **kwargs)
@@ -116,6 +117,7 @@ macros/PaperFold_MakeBox.FCMacro   bare macro, values at the top
 package.xml                    Addon Manager manifest
 docs/images/                   README screenshots
 tests/                         pytest (no FreeCAD needed), plus FreeCAD scripts
+tools/                         generators for checked-in data (Helvetica widths)
 ```
 
 ## Use
@@ -583,7 +585,17 @@ SVG page writer and PDF export lives in TechDrawGui, which refuses to load
 without the GUI ("Cannot load Gui module in console application"). The
 PDF here is PDF 1.4 with vector lines and the standard Helvetica fonts
 (not embedded; every reader has them); `qpdf --check` finds no errors, and
-pdftoppm renders it. Text is ASCII (other characters print as `?`).
+pdftoppm renders it.
+
+Text: the PDF writes WinAnsiEncoding, the Latin character set every PDF
+reader has for the standard fonts, so Swedish, Norwegian, Danish,
+Finnish, German, French and other West European names come out as typed
+(å ä ö æ ø é ü ß ç, plus € and ²). Letters outside that set lose their
+accent where Unicode allows it (Ș becomes S) and anything else prints as
+`?`. The SVG is UTF-8 and keeps every character. Text is placed with
+Adobe's Helvetica metrics. Checked by a test that writes a sheet with
+Nordic, German and French names, reads it back with `pdftotext` and runs
+`qpdf --check` on it (CI installs both; the test skips without them).
 
 ![Specification sheet of a FEFCO 0426](docs/images/spec_sheet.png)
 
@@ -910,3 +922,12 @@ every change, and the `freecad` and `addon` topics on GitHub.
 ## Licence
 
 LGPL-2.1-or-later, matching FreeCAD. See `LICENSE`.
+
+## Credits
+
+- Helvetica and Helvetica-Bold glyph widths in
+  `freecad/paperfold/core/_helvetica.py` are taken from Adobe's Core 14
+  AFM font metrics (Copyright (c) 1985, 1987, 1989, 1990, 1997 Adobe
+  Systems Incorporated), which may be used, copied and distributed for
+  any purpose; the file keeps Adobe's notice. Regenerate with
+  `tools/gen_helvetica_widths.py`.

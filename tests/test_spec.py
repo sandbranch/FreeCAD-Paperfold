@@ -8,7 +8,8 @@ import pytest
 from pytest import approx
 
 from freecad.paperfold.core import get_style
-from freecad.paperfold.core.spec import SHEETS, layout, to_pdf, to_svg, write
+from freecad.paperfold.core.spec import (SHEETS, _esc_pdf, _winansi, layout, text_width,
+                                         to_pdf, to_svg, write)
 
 
 @pytest.fixture
@@ -87,12 +88,57 @@ def test_rule_lengths(folder):
     assert sh.info["blank_m2"] == approx(folder.blank_area() / 1e6)
 
 
-def test_svg_is_well_formed_ascii(folder):
-    s = to_svg(folder, customer="Ångström & <Co>")
-    s.encode("ascii")
-    root = ET.fromstring(s)
+NORDIC = "Åsa Öberg, Ærø Æble ØST, Müller Straße, Café Noël, Ça 5 €"
+
+
+def test_svg_is_well_formed_utf8(folder, tmp_path):
+    s = to_svg(folder, customer="Ångström & <Co>\x07", job=NORDIC)
+    assert s.startswith('<?xml version="1.0" encoding="UTF-8"?>')
+    root = ET.fromstring(s.encode("utf-8"))
     assert root.get("width") == "420mm" and root.get("viewBox") == "0 0 420 297"
-    assert any(e.text and "?ngstr" in e.text for e in root.iter())
+    found = [e.text for e in root.iter() if e.text]
+    assert "Ångström & <Co> " in found  # control character became a space
+    assert any(NORDIC in t for t in found)
+    p = write(folder, str(tmp_path / "s.svg"), customer="Åsa")
+    assert "Åsa" in open(p, encoding="utf-8").read()
+
+
+def test_winansi_reduction():
+    assert _winansi(NORDIC) == NORDIC  # all in code page 1252
+    assert _winansi("Łódź Șerban 中") == "?ódz Serban ?"
+    assert _winansi("a\tb\x85c") == "a b c"
+    # Adobe widths: a ring = a, AE wider than A
+    assert text_width("å", 10) == text_width("a", 10) == approx(5.56)
+    assert text_width("Æ", 10) == approx(10.0) and text_width("Æ", 10, True) == approx(10.0)
+    assert text_width("ß", 10, bold=True) == approx(6.11)
+
+
+def test_pdf_escapes_latin1():
+    # octal escapes in WinAnsiEncoding, parentheses and backslash escaped
+    assert _esc_pdf("Åsa (ö) \\ €") == "\\305sa \\(\\366\\) \\\\ \\200"
+
+
+def _tool(name):
+    import shutil
+    path = shutil.which(name)
+    if not path:
+        pytest.skip(f"{name} not installed")
+    return path
+
+
+def test_pdf_text_round_trip(folder, tmp_path):
+    """pdftotext reads the Nordic and other Latin-1 text back exactly;
+    qpdf finds no structural problem."""
+    import subprocess
+    pdftotext, qpdf = _tool("pdftotext"), _tool("qpdf")
+    p = write(folder, str(tmp_path / "n.pdf"), customer="Åsa Öberg AB (Västerås)",
+              job=NORDIC, drawn_by="Jürgen Lefèvre", title="Förpackning ÅÄÖ åäö")
+    assert subprocess.run([qpdf, "--check", p], capture_output=True).returncode == 0
+    txt = subprocess.run([pdftotext, "-enc", "UTF-8", p, "-"], capture_output=True,
+                         check=True).stdout.decode("utf-8")
+    for want in ("Åsa Öberg AB (Västerås)", NORDIC, "Jürgen Lefèvre",
+                 "Förpackning ÅÄÖ åäö", "m²"):
+        assert want in txt, want
 
 
 def test_pdf_structure(folder, tmp_path):

@@ -25,8 +25,11 @@ One layout, two writers: :func:`layout` returns drawing primitives in
 sheet millimetres (y down), :func:`to_svg` and :func:`to_pdf` render
 them. The PDF is PDF 1.4 with the standard Helvetica fonts (not
 embedded; every PDF reader has them), vector lines, Flate compressed.
-Text is ASCII only. Text widths for centring use approximate Helvetica
-metrics (good to a few percent).
+Text in the PDF is WinAnsiEncoding (the standard fonts' Latin set: Swedish,
+Norwegian, Danish, Finnish, German, French and so on, see
+:func:`_winansi`), written as octal escapes so the file stays 7-bit; the
+SVG is UTF-8 and keeps any character. Text widths come from Adobe's
+Helvetica metrics (``_helvetica.py``).
 """
 
 from __future__ import annotations
@@ -35,9 +38,12 @@ import datetime as _dt
 import math
 import os
 import sys
+import unicodedata
 import zlib
 from dataclasses import dataclass, field
 
+from ._helvetica import BOLD as _HELV_BOLD
+from ._helvetica import REGULAR as _HELV_REGULAR
 from .export import _LOOK, grain_arrow, line_key
 from .pattern import FlatPattern, LineType
 
@@ -98,22 +104,32 @@ class Sheet:
     info: dict
 
 
-# Helvetica widths per 1000 em, approximate (by character class)
-_W = {**{c: 556 for c in "0123456789abdeghnopqu$#_"}, **{c: 500 for c in "ckszvxy?"},
-      **{c: 278 for c in " .,:;!|ijlI/[]\\ft"}, "r": 333, "-": 333, "(": 333, ")": 333,
-      "m": 833, "w": 722, "*": 389, "'": 191, '"': 355, "+": 584, "=": 584, "<": 584,
-      ">": 584, "%": 889, "&": 667, "@": 1015,
-      **{c: 667 for c in "ABEKPSVXY"}, **{c: 722 for c in "CDHNRU"}, "F": 611, "G": 778,
-      "J": 500, "L": 556, "M": 833, "O": 778, "Q": 778, "T": 611, "W": 944, "Z": 611}
+def _winansi(s) -> str:
+    """``s`` reduced to what WinAnsiEncoding (code page 1252) can show:
+    Latin-1 (a ring, a/o umlaut, ae, o slash, e acute, u umlaut, sharp s
+    and the rest) plus the euro sign, typographic quotes and so on stay;
+    other letters lose their accents where Unicode decomposes them
+    (Polish o acute stays, s comma below becomes s); anything else becomes
+    "?". Control characters become spaces."""
+    out = []
+    for c in str(s):
+        if ord(c) < 32 or 0x7F <= ord(c) < 0xA0:
+            out.append(" ")
+            continue
+        if c in _HELV_REGULAR:
+            out.append(c)
+            continue
+        base = "".join(b for b in unicodedata.normalize("NFKD", c)
+                       if not unicodedata.combining(b))
+        out.append(base if base and all(b in _HELV_REGULAR for b in base) else "?")
+    return "".join(out)
 
 
 def text_width(s: str, size: float, bold: bool = False) -> float:
-    w = sum(_W.get(c, 556) for c in s) / 1000 * size
-    return w * (1.05 if bold else 1.0)
-
-
-def _ascii(s: str) -> str:
-    return "".join(c if 32 <= ord(c) < 127 else "?" for c in str(s))
+    """Advance width in mm of ``s`` set in Helvetica (or Helvetica-Bold)
+    at ``size`` mm, from Adobe's font metrics, after :func:`_winansi`."""
+    w = _HELV_BOLD if bold else _HELV_REGULAR
+    return sum(w.get(c, 556) for c in _winansi(s)) / 1000 * size
 
 
 def _fmt(v: float) -> str:
@@ -397,7 +413,7 @@ def layout(pattern: FlatPattern, *, sheet: str = "auto", scale: float | None = N
         ("Box", _box_dims(pattern)),
         ("Board", (board + ", " if board else "") + (f"caliper T {_fmt(T_)} mm" if T_ is not None
                                                      else "caliper not given")),
-        ("Blank", f"{_fmt(bw)} x {_fmt(bh)} mm, {blank_m2:.4f} m2"),
+        ("Blank", f"{_fmt(bw)} x {_fmt(bh)} mm, {blank_m2:.4f} m\u00b2"),
         ("Rule", f"cut {knife / 1000:.3f} m, crease {crease / 1000:.3f} m"
          + (f", perf {perf / 1000:.3f} m" if perf else "")),
         ("Customer", customer or "-"),
@@ -432,7 +448,8 @@ def layout(pattern: FlatPattern, *, sheet: str = "auto", scale: float | None = N
 
 
 def _esc_xml(s: str) -> str:
-    return (_ascii(s).replace("&", "&amp;").replace("<", "&lt;").replace(">", "&gt;")
+    s = "".join(c if ord(c) >= 32 and c not in "\ufffe\uffff" else " " for c in str(s))
+    return (s.replace("&", "&amp;").replace("<", "&lt;").replace(">", "&gt;")
             .replace('"', "&quot;"))
 
 
@@ -443,7 +460,8 @@ def to_svg(pattern_or_sheet, **kw) -> str:
     def col(c):
         return "#%02x%02x%02x" % tuple(round(v * 255) for v in c)
 
-    out = [f'<svg xmlns="http://www.w3.org/2000/svg" width="{_fmt(sh.width)}mm" '
+    out = ['<?xml version="1.0" encoding="UTF-8"?>',
+           f'<svg xmlns="http://www.w3.org/2000/svg" xml:space="preserve" width="{_fmt(sh.width)}mm" '
            f'height="{_fmt(sh.height)}mm" viewBox="0 0 {_fmt(sh.width)} {_fmt(sh.height)}">',
            f'<desc>PaperFold specification sheet, {sh.name}, scale 1:{_fmt(sh.scale)}</desc>',
            f'<rect width="{_fmt(sh.width)}" height="{_fmt(sh.height)}" fill="#ffffff"/>']
@@ -470,7 +488,17 @@ def to_svg(pattern_or_sheet, **kw) -> str:
 
 
 def _esc_pdf(s: str) -> str:
-    return _ascii(s).replace("\\", "\\\\").replace("(", "\\(").replace(")", "\\)")
+    """A PDF literal string body in WinAnsiEncoding, kept 7-bit: bytes
+    above 126 as octal escapes, backslash and parentheses escaped."""
+    out = []
+    for b in _winansi(s).encode("cp1252"):
+        if b in (0x5C, 0x28, 0x29):
+            out.append("\\" + chr(b))
+        elif b > 126:
+            out.append(f"\\{b:03o}")
+        else:
+            out.append(chr(b))
+    return "".join(out)
 
 
 def to_pdf(pattern_or_sheet, **kw) -> bytes:
@@ -549,7 +577,7 @@ def write(pattern: FlatPattern, path: str, **kw) -> str:
         with open(path, "wb") as f:
             f.write(to_pdf(sh))
     elif ext == ".svg":
-        with open(path, "w", encoding="ascii") as f:
+        with open(path, "w", encoding="utf-8") as f:
             f.write(to_svg(sh))
     else:
         raise ValueError("spec sheet path must end in .pdf or .svg")

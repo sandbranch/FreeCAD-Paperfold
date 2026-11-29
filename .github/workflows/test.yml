@@ -15,7 +15,11 @@ jobs:
           # the FreeCAD 1.1.4 AppImage ships Python 3.11
           python-version: "3.11"
       - name: Install test dependencies
-        run: python -m pip install pytest ezdxf
+        run: |
+          # pdftotext and qpdf check the spec sheet PDF (tests skip without them)
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends poppler-utils qpdf
+          python -m pip install pytest ezdxf
       - name: Run pytest
         run: python -m pytest -q
 
