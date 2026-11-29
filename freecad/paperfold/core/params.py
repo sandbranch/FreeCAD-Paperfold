@@ -21,6 +21,27 @@ from typing import Any, Callable
 #: edition (2022) and the 11th (2007).
 FEFCO_EDITIONS = ("2022", "2007")
 
+#: Property editor names of options whose label differs between the
+#: styles that share them. FreeCAD's property editor shows one name per
+#: property name (``LockTabCount`` -> "Lock Tab Count", translated in
+#: context ``App::Property``; checked in FreeCAD 1.1.4
+#: ``Gui/propertyeditor/PropertyItem.cpp``, ``setPropertyName``), with no
+#: per-object variant, so a shared property gets this neutral label (and
+#: its translation) there. The task panel and the tooltips, which are per
+#: object, keep each style's own wording. ``tests/test_i18n.py`` checks
+#: every shared option with differing labels is listed.
+SHARED_LABELS = {
+    "ear_length": "Ear length",
+    "flap_length": "Flap length",
+    "height_allowance": "Height allowance",
+    "inner_flap_length": "Inner flap length",
+    "length_allowance": "Length allowance",
+    "lid_flap_length": "Lid flap length",
+    "lid_height": "Lid height",
+    "lock_tab_count": "Lock tab count",
+    "width_allowance": "Width allowance",
+}
+
 
 @dataclass(frozen=True)
 class Param:

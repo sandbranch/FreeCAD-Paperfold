@@ -142,6 +142,8 @@ try:
     say("out of range ->", t)
     assert t == "Slitsbredd utanför tillåtet intervall", t
     assert translate("App::Property", "Slot Width") == "Slitsbredd"
+    # a property shared by styles with different labels has a neutral name
+    assert translate("App::Property", "Lock Tab Count") == "Antal låsflikar"
     assert translate("App::Property", "Width of the slots between flaps") == \
         "Bredd på slitsarna mellan flikarna"
     sw = panel.fields["slot_width"]

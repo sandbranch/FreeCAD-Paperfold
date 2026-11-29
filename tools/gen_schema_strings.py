@@ -36,6 +36,10 @@ def strings() -> list[str]:
         if s:
             seen.setdefault(s, None)
 
+    from freecad.paperfold.core.params import SHARED_LABELS
+
+    for label in SHARED_LABELS.values():
+        add(label)
     for code, sc in SCHEMAS.items():
         add(sc.name)
         for d in (sc.length, sc.width, sc.height, sc.board_thickness):
@@ -77,19 +81,22 @@ def property_texts() -> list[tuple[str, str, str]]:
     newline) or "name" / "name_auto" (source: the label)."""
     sys.path.insert(0, ROOT)
     from freecad.paperfold.core import SCHEMAS
+    from freecad.paperfold.core.params import SHARED_LABELS
 
     seen: dict[str, tuple[str, str, str]] = {}
     for sc in SCHEMAS.values():
         for p in sc.params:
             if p.tooltip:
                 seen.setdefault(p.tooltip, (p.tooltip, "tooltip", p.tooltip))
+            # one display name per property: a shared option's neutral label
+            label = SHARED_LABELS.get(p.name, p.label)
             name = display_name(p.prop_name)
-            seen.setdefault(name, (name, "name", p.label))
+            seen.setdefault(name, (name, "name", label))
             if p.is_auto:
                 d = auto_doc(p)
                 seen.setdefault(d, (d, "auto", p.label + "\n" + p.auto))
                 na = display_name(p.prop_name + "Auto")
-                seen.setdefault(na, (na, "name_auto", p.label))
+                seen.setdefault(na, (na, "name_auto", label))
     return list(seen.values())
 
 

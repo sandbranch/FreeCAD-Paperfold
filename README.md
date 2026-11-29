@@ -1055,7 +1055,16 @@ the property editor (`App::Property`; FreeCAD translates both there), and
 the core's messages (`PaperFoldCore`): the structural check report in the
 fold panel, the sheet layout summary and every generator or exporter error
 the panels show (a parameter named in an error is shown by its translated
-label). The specification sheet and the notes in export files follow
+label). One limit, checked in FreeCAD 1.1.4's
+`Gui/propertyeditor/PropertyItem.cpp`: the property editor shows one name
+per property name (the CamelCase name split into words, translated in
+`App::Property`), with no per-object variant. An option several styles
+share under different labels (LockTabCount is "Locking tabs per end" on
+0421/0427 and "Locking tabs" on 0426) therefore gets a neutral label
+there (`params.SHARED_LABELS`: "Lock tab count", "Antal låsflikar"); the
+task panel and the tooltips, which are per object, keep each style's own
+wording, and a test fails if a shared option with differing labels lacks
+a neutral one. The specification sheet and the notes in export files follow
 FreeCAD's language too (below). Not translated: the English `Report` and
 `Summary` properties stored in the document, Report view messages (the
 Academy says not to), DXF/SVG/CFF2 layer names (die shops map them).
@@ -1089,7 +1098,7 @@ arguments as JSON in the hidden `ReportData`, which the panel translates
 (older documents fall back to translating the English lines).
 
 * `PaperFold.ts` is the template, `PaperFold_sv-SE.ts` the Swedish
-  translation (999 texts, all finished; shipped in the wheel too, for the
+  translation (1003 texts, all finished; shipped in the wheel too, for the
   command line tool), `PaperFold_sv-SE.qm` the compiled
   file FreeCAD loads. Both `.ts` and `.qm` are committed.
 * The core stays free of Qt, so `tools/gen_schema_strings.py` writes the

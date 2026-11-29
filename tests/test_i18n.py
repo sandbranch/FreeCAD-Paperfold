@@ -79,3 +79,31 @@ def test_qm_compiled_from_ts(locale):
     for (ctx, src), tr in ts_messages(TR / f"PaperFold_{locale}.ts").items():
         if tr.text != src:
             assert tr.text.encode("utf-16-be") in qm, (ctx, src)
+
+
+def test_shared_property_names_are_neutral():
+    """FreeCAD's property editor shows one name per property, so an option
+    shared by styles with different labels needs a neutral label
+    (params.SHARED_LABELS), and the property name's translation must be
+    that label's translation, not one style's wording."""
+    sys.path.insert(0, str(ROOT))
+    sys.path.insert(0, str(ROOT / "tools"))
+    from collections import defaultdict
+
+    import gen_schema_strings as gss
+    from freecad.paperfold.core import SCHEMAS
+    from freecad.paperfold.core.params import SHARED_LABELS
+
+    labels = defaultdict(set)
+    for sc in SCHEMAS.values():
+        for p in sc.params:
+            labels[p.name].add(p.label)
+    differing = {n for n, ls in labels.items() if len(ls) > 1}
+    assert differing == set(SHARED_LABELS), differing ^ set(SHARED_LABELS)
+    for locale in LOCALES:
+        msgs = ts_messages(TR / f"PaperFold_{locale}.ts")
+        for name, label in SHARED_LABELS.items():
+            prop = "".join(w.capitalize() for w in name.split("_"))
+            want = msgs[("PaperFoldStyle", label)].text
+            got = msgs[("App::Property", gss.display_name(prop))].text
+            assert got == want, (name, got, want)

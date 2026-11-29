@@ -174,7 +174,7 @@
         <translation>Rapporten som meddelandemallar och argument (JSON), för översättning</translation>
     </message>
     <message>
-        <location filename="../../gui/_schema_strings.py" line="+397"/>
+        <location filename="../../gui/_schema_strings.py" line="+401"/>
         <source>Added to L to get the score-to-score length panels</source>
         <translation>Läggs till L för längdpanelernas mått bigg till bigg</translation>
     </message>
@@ -351,7 +351,7 @@
     <message>
         <location line="+1"/>
         <source>Flap Length</source>
-        <translation>Ytterflikarnas längd</translation>
+        <translation>Fliklängd</translation>
     </message>
     <message>
         <location line="+1"/>
@@ -361,7 +361,7 @@
     <message>
         <location line="+1"/>
         <source>Flap Length Auto</source>
-        <translation>Ytterflikarnas längd (auto)</translation>
+        <translation>Fliklängd (auto)</translation>
     </message>
     <message>
         <location line="+1"/>
@@ -621,7 +621,7 @@
     <message>
         <location line="+1"/>
         <source>Lid Height</source>
-        <translation>Lockhöjd H+ (invändig)</translation>
+        <translation>Lockhöjd</translation>
     </message>
     <message>
         <location line="+1"/>
@@ -631,7 +631,7 @@
     <message>
         <location line="+1"/>
         <source>Lid Height Auto</source>
-        <translation>Lockhöjd H+ (invändig) (auto)</translation>
+        <translation>Lockhöjd (auto)</translation>
     </message>
     <message>
         <location line="+1"/>
@@ -671,7 +671,7 @@
     <message>
         <location line="+1"/>
         <source>Lid Flap Length</source>
-        <translation>Lockets hörnfliklängd</translation>
+        <translation>Lockflikarnas längd</translation>
     </message>
     <message>
         <location line="+1"/>
@@ -681,7 +681,7 @@
     <message>
         <location line="+1"/>
         <source>Lid Flap Length Auto</source>
-        <translation>Lockets hörnfliklängd (auto)</translation>
+        <translation>Lockflikarnas längd (auto)</translation>
     </message>
     <message>
         <location line="+1"/>
@@ -1021,7 +1021,7 @@
     <message>
         <location line="+1"/>
         <source>Lock Tab Count</source>
-        <translation>Låsflikar per gavel</translation>
+        <translation>Antal låsflikar</translation>
     </message>
     <message>
         <location line="+1"/>
@@ -1171,7 +1171,7 @@
     <message>
         <location line="+1"/>
         <source>Lock Tab Count Auto</source>
-        <translation>Låsflikar (auto)</translation>
+        <translation>Antal låsflikar (auto)</translation>
     </message>
     <message>
         <location line="+1"/>
@@ -3057,7 +3057,7 @@
 <context>
     <name>PaperFoldStyle</name>
     <message>
-        <location filename="../../gui/_schema_strings.py" line="-384"/>
+        <location filename="../../gui/_schema_strings.py" line="-379"/>
         <source>Half slotted container (HSC)</source>
         <translation>Halv amerikanerlåda (HSC)</translation>
     </message>
@@ -3092,12 +3092,12 @@
         <translation>Materialets tjocklek i mm</translation>
     </message>
     <message>
-        <location line="+1"/>
+        <location line="-13"/>
         <source>Length allowance</source>
         <translation>Längdtillägg</translation>
     </message>
     <message>
-        <location line="+1"/>
+        <location line="+14"/>
         <source>Added to L to get the score-to-score length panels</source>
         <translation>Läggs till L för längdpanelernas mått bigg till bigg</translation>
     </message>
@@ -3107,22 +3107,22 @@
         <translation>T (en materialtjocklek)</translation>
     </message>
     <message>
-        <location line="+1"/>
+        <location line="-11"/>
         <source>Width allowance</source>
         <translation>Breddtillägg</translation>
     </message>
     <message>
-        <location line="+1"/>
+        <location line="+12"/>
         <source>Added to B to get the score-to-score width panels</source>
         <translation>Läggs till B för breddpanelernas mått bigg till bigg</translation>
     </message>
     <message>
-        <location line="+1"/>
+        <location line="-18"/>
         <source>Height allowance</source>
         <translation>Höjdtillägg</translation>
     </message>
     <message>
-        <location line="+1"/>
+        <location line="+19"/>
         <source>Added to H to get the score-to-score height (flap crease to open edge)</source>
         <translation>Läggs till H för höjden bigg till kant (flikbigg till öppen kant)</translation>
     </message>
@@ -3302,12 +3302,12 @@
         <translation>B + breddtillägg</translation>
     </message>
     <message>
-        <location line="+1"/>
+        <location line="-53"/>
         <source>Inner flap length</source>
         <translation>Innerflikarnas längd</translation>
     </message>
     <message>
-        <location line="+1"/>
+        <location line="+54"/>
         <source>Length of the inner flaps (FEFCO draws them as long as the outer ones)</source>
         <translation>Innerflikarnas längd (FEFCO ritar dem lika långa som ytterflikarna)</translation>
     </message>
@@ -3587,7 +3587,7 @@
         <translation>Vikask med dubbla gavlar och enkelt instickslock</translation>
     </message>
     <message>
-        <location line="+28"/>
+        <location line="+27"/>
         <source>min(0.2 B, 30) for two tabs</source>
         <translation>min(0,2 B; 30) för två flikar</translation>
     </message>
@@ -3607,7 +3607,7 @@
         <translation>Vikask med dubbel framvägg, gavlar med öron och instickslock</translation>
     </message>
     <message>
-        <location line="-32"/>
+        <location line="-31"/>
         <source>Inside length, along the lid&apos;s hinge</source>
         <translation>Invändig längd, längs lockets gångjärnsbigg</translation>
     </message>
@@ -3622,27 +3622,27 @@
         <translation>Läggs till L för bottnens längd mellan gavelbiggarna</translation>
     </message>
     <message>
-        <location line="+31"/>
+        <location line="+30"/>
         <source>T (single end walls)</source>
         <translation>T (enkla gavlar)</translation>
     </message>
     <message>
-        <location line="-29"/>
+        <location line="-28"/>
         <source>Added to B for the base width between the wall creases</source>
         <translation>Läggs till B för bottnens bredd mellan väggbiggarna</translation>
     </message>
     <message>
-        <location line="+30"/>
+        <location line="+29"/>
         <source>3T (double front wall)</source>
         <translation>3T (dubbel framvägg)</translation>
     </message>
     <message>
-        <location line="-29"/>
+        <location line="-28"/>
         <source>Added to H for the wall height</source>
         <translation>Läggs till H för vägghöjden</translation>
     </message>
     <message>
-        <location line="+30"/>
+        <location line="+29"/>
         <source>Front ear length</source>
         <translation>Främre örats längd</translation>
     </message>
@@ -3717,12 +3717,12 @@
         <translation>0,6 x fliklängd</translation>
     </message>
     <message>
-        <location line="-134"/>
+        <location line="-133"/>
         <source>Tuck flap length</source>
         <translation>Insticksflikens längd</translation>
     </message>
     <message>
-        <location line="+94"/>
+        <location line="+93"/>
         <source>Depth of the lid&apos;s front tuck flap</source>
         <translation>Djup på lockets främre insticksflik</translation>
     </message>
@@ -3797,17 +3797,17 @@
         <translation>Vikask med dubbla gavlar och instickslock (postlåda)</translation>
     </message>
     <message>
-        <location line="-55"/>
+        <location line="-54"/>
         <source>5T (double end walls, 2.5T per end)</source>
         <translation>5T (dubbla gavlar, 2,5T per gavel)</translation>
     </message>
     <message>
-        <location line="+3"/>
+        <location line="-152"/>
         <source>Ear length</source>
         <translation>Örats längd</translation>
     </message>
     <message>
-        <location line="+1"/>
+        <location line="+155"/>
         <source>How far the front and rear walls&apos; ears reach into the end walls</source>
         <translation>Hur långt fram- och bakväggarnas öron når in i gavlarna</translation>
     </message>
@@ -4182,12 +4182,12 @@
         <translation>Hur långt lockbiggarna ligger bortom sidoflikarnas biggar</translation>
     </message>
     <message>
-        <location line="-248"/>
+        <location line="-247"/>
         <source>Lid depth</source>
         <translation>Lockdjup</translation>
     </message>
     <message>
-        <location line="+249"/>
+        <location line="+248"/>
         <source>Depth of the lid from its hinge to the tuck flap crease</source>
         <translation>Lockets djup från gångjärnsbiggen till insticksflikens bigg</translation>
     </message>
@@ -4242,12 +4242,12 @@
         <translation>insticksflikens sidospel + T</translation>
     </message>
     <message>
-        <location line="-250"/>
+        <location line="-249"/>
         <source>Dust flap length</source>
         <translation>Dammflikens längd</translation>
     </message>
     <message>
-        <location line="+251"/>
+        <location line="+250"/>
         <source>Depth of the dust (side) flaps</source>
         <translation>Djup på dammflikarna (sidoflikarna)</translation>
     </message>
@@ -4312,17 +4312,37 @@
         <translation>Invändig längd, mellan gavelstyckena</translation>
     </message>
     <message>
-        <location line="-217"/>
+        <location line="-212"/>
         <source>Width W (inside)</source>
         <translation>Bredd W (invändig)</translation>
     </message>
     <message>
+        <location line="-11"/>
+        <source>Flap length</source>
+        <translation>Fliklängd</translation>
+    </message>
+    <message>
+        <location line="+4"/>
+        <source>Lid flap length</source>
+        <translation>Lockflikarnas längd</translation>
+    </message>
+    <message>
         <location line="+1"/>
+        <source>Lid height</source>
+        <translation>Lockhöjd</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>Lock tab count</source>
+        <translation>Antal låsflikar</translation>
+    </message>
+    <message>
+        <location line="+6"/>
         <source>Inside width at the opening (FEFCO W; B in the 11th edition)</source>
         <translation>Invändig bredd vid öppningen (FEFCO W; B i 11:e upplagan)</translation>
     </message>
     <message>
-        <location line="+50"/>
+        <location line="+46"/>
         <source>Slotted case with a tuck-in lid and a snap-lock bottom</source>
         <translation>Amerikanerlåda med instickslock och snäpplåsbotten</translation>
     </message>
@@ -4487,7 +4507,7 @@
         <translation>2,5T (tre lager i botten, två upptill)</translation>
     </message>
     <message>
-        <location line="+64"/>
+        <location line="+63"/>
         <source>0.5 x height (cut corners, as drawn), height - 2T (round)</source>
         <translation>0,5 x höjd (avskurna hörn, som ritat), höjd - 2T (rundade)</translation>
     </message>

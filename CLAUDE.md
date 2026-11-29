@@ -884,3 +884,16 @@ comparatively mechanical once the math is right.
   "Anmärkningar". `tests/test_lang.py` (30), GUI i18n test drives both
   commands in Swedish (PAPERFOLD-I18N-OK), taskpanel and styles checks OK.
   713 pytest on 3.11 (710 + 1 skipped on 3.14).
+- 2026-11-29: shared property names (piece 3). Checked FreeCAD 1.1.4
+  `PropertyItem::setPropertyName` (gh api, tag 1.1.4): display text =
+  translate("App::Property", CamelCase split), no per-object hook; the
+  documentation (tooltip) is per object and already per style. So
+  `params.SHARED_LABELS` gives a neutral label for the 9 options shared
+  under differing labels (lock_tab_count "Lock tab count" / "Antal
+  låsflikar", lid_flap_length, lid_height, flap_length, ear_length,
+  inner_flap_length and the three allowances); `gen_schema_strings` uses it
+  for the App::Property name and name-auto entries and lists it in
+  PaperFoldStyle, `fill_property_texts` derives the Swedish. Task panel
+  labels stay per style. Test in `test_i18n.py` (the set of differing
+  options equals SHARED_LABELS; App::Property translation = the neutral
+  label's), GUI i18n asserts "Antal låsflikar". 1003 Swedish texts.
