@@ -1242,6 +1242,19 @@ What the sweep found and what changed (2026-11-29):
   0427.1 ears repeated a vertex on low walls (no step in the lead-in).
 * The fold report now names a glued tab's own target (`glued_to`).
 
+## Performance
+
+`tools/perf_check.py` (run with `tests/run_freecad.sh`) times, per style,
+Box creation, a recompute after a height change, the fold preview at
+fraction 1 (with the OCCT interference check), at 0.5 and a slider step.
+Measured on FreeCAD 1.1.4 headless (2026-11-29): nothing over 0.26 s; the
+largest blank, 0427.1 with 22 panels, recomputes in 0.07 to 0.09 s and
+its preview at 1 in 0.22 s, a slider step under 0.03 s; the pure-Python
+generator, fold and check take a few milliseconds. The first Box in a
+session takes about 6 s, all inside FreeCAD's `Document.addObject`
+(profiled), so there was nothing over the 0.5 s mark to optimise in
+PaperFold's own code.
+
 ## Translations
 
 The workbench uses Qt translation files the way FreeCAD addons do (Addon

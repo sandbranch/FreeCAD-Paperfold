@@ -1073,3 +1073,10 @@ comparatively mechanical once the math is right.
   42`), 0 bad. 1060 pytest (3.14 and 3.11), PAPERFOLD-LEGACY-OK (338
   boxes), -STYLES-OK, -FEATURE-OK, -TASKPANEL-OK (joint gap field now has
   Auto), -I18N-OK.
+- 2026-11-29: performance check (piece 4). `tools/perf_check.py`
+  (FreeCADCmd via run_freecad.sh; `PAPERFOLD_STYLES` picks styles): all
+  25 styles, every step under 0.26 s (0427.1 preview 0.22 s, 0711 fold at
+  1 0.22 s, slider steps under 0.03 s, pure Python a few ms). Only the
+  session's first Box is slow (about 6 s), and cProfile puts 5.86 of 5.90
+  s inside FreeCAD's `Document.addObject` (type loading), not ours; so
+  nothing to optimise. GUI-side (view provider colouring) not timed.
