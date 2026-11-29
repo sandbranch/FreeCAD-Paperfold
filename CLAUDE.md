@@ -712,3 +712,25 @@ comparatively mechanical once the math is right.
   `test_ecma_sleeve_hanging.py` (11), 415 pytest, PAPERFOLD-STYLES-OK and
   PAPERFOLD-GUISTYLES-OK (16 styles), blank SVG and fold renders looked at
   against the drawings.
+- 2026-11-29: FEFCO 0421 and 0601 (piece 4), settled by the FEFCO Code
+  12th edition (2022, 145 pp., FEFCO's own vector drawings, found via web
+  search as "2022-04-21_FEFCO Code_WEB_unprotected.pdf" on
+  kindermann-wellpappen.de; copy only in the session scratchpad, not in
+  the repo or .refs). 0421 p. 51 at 900 dpi: no lugs (the 11th-edition
+  reading was wrong or the drawing changed), two lock tabs per end, plain
+  lid; built as `fefco_0427._build(_variant="0421")` (0427 refactored into
+  `_build` + `generate` with `__signature__`; `lock_tab_count` 1/2 added,
+  0427 default 1 so its blanks are unchanged; tests all still pass).
+  `styles/fefco_0421.py`. 0601 p. 82 (blank 600 dpi, 3D 900 dpi): body
+  flaps outside the end pieces (frame with mitred corners in the 3D), end
+  piece strips and the front strip fold in as ledges under the lid.
+  `styles/fefco_0601.py`: three blanks, `pieces` with place matrices
+  (proper rotations; end 1 local x -> -x), stages body, ends, assemble,
+  end_flaps, ledge, lid; ledges `inside_measure` False and per-end
+  `closure` so flap_gaps does not pair them. Fibrebox Association "Box
+  Styles Basics" (IoPP pdf) read too: Bliss/rigid flaps "can be on the end
+  pieces or the body or both", so it did not settle 0601 by itself. Tests
+  `test_fefco_0421.py` (10), `test_fefco_0601.py` (6) with negative
+  controls; 439 pytest; PAPERFOLD-STYLES-OK and -GUISTYLES-OK (18 styles);
+  blanks and fold renders looked at against the 12th edition. Swedish
+  texts added. 0215/0216: the 12th edition was not checked for them.

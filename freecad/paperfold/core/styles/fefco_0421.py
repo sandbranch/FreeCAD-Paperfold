@@ -1,0 +1,84 @@
+"""FEFCO 0421: one-piece folder with double end walls, eared front and
+rear walls and a plain tuck-in lid.
+
+Source: FEFCO Code, 12th edition (2022), p. 51, layout 0421 (M/A),
+read at 900 dpi. The 11th edition's drawing (2007, p. 43) left the end
+walls unclear (what looked like lugs on the outer end panel); the 12th
+edition's vector drawing settles it:
+
+    * Across the blank: front wall H, base W, rear wall H, lid W, tuck;
+      L runs the other way (the lid spans the full base length).
+    * At both L ends of the base a double end wall: outer panel H, two
+      creases close together (the rim), inner panel ending in two locking
+      tabs that go into two slots at the base crease. The inner panel is a
+      little narrower than the outer one, whose edges run on the base's
+      wall creases.
+    * The front and rear walls carry an ear at each end, hinged on the end
+      crease line, which folds in between the outer and inner end panels.
+    * The lid has no side flaps (unlike 0427 on p. 53 of the same edition,
+      which is otherwise the same layout) and a tuck with cut corners.
+
+So this is the 0427 builder (:mod:`fefco_0427`, every first-principles
+rule there applies: layers outer / ear / inner, 2T rim, allowances 5T, T,
+T, lid depth B - T, tuck 3T short of each end) without the lid side flaps
+and the tuck ears, with two locking tabs per end centred a quarter of B
+from each wall (read off the drawing, 0.25 and 0.75 of the base).
+Deviation: the tuck's cut corners are drawn as rounded corners
+(``tuck_corner_radius``). Unconfirmed defaults: ear length, tuck length
+and corner radius (as 0427), locking tab width min(0.2 B, 30 mm).
+"""
+
+from __future__ import annotations
+
+from .. import grain as _grain
+from ..params import StyleSchema
+from ..pattern import FlatPattern
+from . import fefco_0427 as _m
+
+STYLE = _m.STYLE_0421
+NAME = _m.NAME_0421
+
+_DROP = ("lid_flap_length", "lid_flap_taper", "tuck_ears", "tuck_ear_length",
+         "tuck_ear_radius")
+
+
+def generate(length, width, height, board_thickness, *, length_allowance=None,
+             width_allowance=None, height_allowance=None, ear_length=None,
+             tuck_length=None, tuck_corner_radius=None, lock_tabs="yes",
+             lock_tab_width=None, lock_tab_count=2, arc_segments=16) -> FlatPattern:
+    """Flat blank of a FEFCO 0421 folder from inside L x B x H (see the
+    module docstring and :func:`fefco_0427.generate` for the parameters)."""
+    return _m._build(length, width, height, board_thickness,
+                     length_allowance=length_allowance, width_allowance=width_allowance,
+                     height_allowance=height_allowance, ear_length=ear_length,
+                     tuck_length=tuck_length, tuck_corner_radius=tuck_corner_radius,
+                     tuck_ears="no", lock_tabs=lock_tabs, lock_tab_width=lock_tab_width,
+                     lock_tab_count=lock_tab_count, arc_segments=arc_segments,
+                     _variant="0421")
+
+
+def _params():
+    out = []
+    for p in _m.SCHEMA.params:
+        if p.name in _DROP or p.name == "flute_direction":
+            continue
+        if p.name == "lock_tab_width":
+            p = type(p)(**{**p.__dict__, "auto": "min(0.2 B, 30) for two tabs"})
+        if p.name == "lock_tab_count":
+            p = type(p)(**{**p.__dict__, "default": 2})
+        out.append(p)
+    return tuple(out)
+
+
+SCHEMA = StyleSchema(
+    code=STYLE,
+    name=NAME,
+    standard="FEFCO",
+    length=_m.SCHEMA.length,
+    width=_m.SCHEMA.width,
+    height=_m.SCHEMA.height,
+    params=_params(),
+)
+
+generate = _grain.with_flute(generate)
+SCHEMA = _grain.with_flute_param(SCHEMA)

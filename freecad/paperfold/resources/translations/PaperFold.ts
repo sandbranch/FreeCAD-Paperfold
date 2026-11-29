@@ -868,11 +868,31 @@
     </message>
     <message>
         <location line="+1"/>
-        <source>Folder with double front wall, eared end walls and tuck-in lid</source>
+        <source>Folder with double end walls and plain tuck-in lid</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location line="+22"/>
+        <source>min(0.2 B, 30) for two tabs</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
         <location line="+1"/>
+        <source>Locking tabs per end</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>Locking tabs on each inner end panel: 1 (centred) or 2 (at a quarter of B from each wall)</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location line="+3"/>
+        <source>Folder with double front wall, eared end walls and tuck-in lid</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location line="-26"/>
         <source>Inside length, along the lid&apos;s hinge</source>
         <translation type="unfinished"></translation>
     </message>
@@ -887,27 +907,27 @@
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location line="+1"/>
+        <location line="+25"/>
         <source>T (single end walls)</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location line="+1"/>
+        <location line="-23"/>
         <source>Added to B for the base width between the wall creases</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location line="+1"/>
+        <location line="+24"/>
         <source>3T (double front wall)</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location line="+1"/>
+        <location line="-23"/>
         <source>Added to H for the wall height</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location line="+1"/>
+        <location line="+24"/>
         <source>Front ear length</source>
         <translation type="unfinished"></translation>
     </message>
@@ -947,12 +967,12 @@
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location line="+1"/>
+        <location line="-25"/>
         <source>height - 2T</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location line="+1"/>
+        <location line="+26"/>
         <source>Lid flap radius (rear)</source>
         <translation type="unfinished"></translation>
     </message>
@@ -982,7 +1002,7 @@
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location line="+1"/>
+        <location line="-33"/>
         <source>Tuck flap length</source>
         <translation type="unfinished"></translation>
     </message>
@@ -992,7 +1012,7 @@
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location line="+1"/>
+        <location line="+2"/>
         <source>Tuck corner radius</source>
         <translation type="unfinished"></translation>
     </message>
@@ -1002,22 +1022,22 @@
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location line="+1"/>
+        <location line="+30"/>
         <source>0.45 x tuck length</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location line="+1"/>
+        <location line="-28"/>
         <source>Locking tabs</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location line="+1"/>
+        <location line="+29"/>
         <source>The inner front panel locks into two slots in the base</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location line="+1"/>
+        <location line="-27"/>
         <source>yes</source>
         <translation type="unfinished"></translation>
     </message>
@@ -1037,7 +1057,7 @@
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location line="+1"/>
+        <location line="+25"/>
         <source>min(0.12 L, 40)</source>
         <translation type="unfinished"></translation>
     </message>
@@ -1057,7 +1077,7 @@
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location line="+1"/>
+        <location line="-24"/>
         <source>Arc samples</source>
         <translation type="unfinished"></translation>
     </message>
@@ -1067,17 +1087,17 @@
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location line="+1"/>
+        <location line="+24"/>
         <source>Folder with double end walls and tuck-in lid (mailer)</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location line="+1"/>
+        <location line="-46"/>
         <source>5T (double end walls, 2.5T per end)</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location line="+1"/>
+        <location line="+3"/>
         <source>Ear length</source>
         <translation type="unfinished"></translation>
     </message>
@@ -1092,7 +1112,7 @@
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location line="+1"/>
+        <location line="+42"/>
         <source>0.5 x height</source>
         <translation type="unfinished"></translation>
     </message>
@@ -1112,12 +1132,12 @@
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location line="+1"/>
+        <location line="-39"/>
         <source>0.6 x tuck length</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location line="+1"/>
+        <location line="+40"/>
         <source>Tuck ears</source>
         <translation type="unfinished"></translation>
     </message>
@@ -1157,17 +1177,17 @@
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location line="+1"/>
+        <location line="-45"/>
         <source>Inner end panels lock into slots in the base</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location line="+1"/>
+        <location line="+46"/>
         <source>min(0.3 B, 40)</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location line="+1"/>
+        <location line="+18"/>
         <source>Crash-lock bottom case</source>
         <translation type="unfinished"></translation>
     </message>
@@ -1587,7 +1607,92 @@
         <translation type="unfinished"></translation>
     </message>
     <message>
+        <location line="-67"/>
+        <source>Rigid box, body with lid and two end pieces</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
         <location line="+1"/>
+        <source>Inside length, between the end pieces</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>Width W (inside)</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>Inside width, front wall to rear wall</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>Added to L for the body&apos;s length between the end creases</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>3T (end piece inside the flaps)</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>Added to W for the base width between the wall creases</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>End flap depth</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>Depth of the body&apos;s end flaps, which lie outside the end pieces</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>min(0.15 x wall height, 30)</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>Front ledge depth</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>Depth of the front wall&apos;s strip that folds in under the lid</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>end flap depth</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>End ledge depth</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>Depth of the end pieces&apos; strips that fold in under the lid</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>Gap between blanks</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>Space between the body and the end pieces on the drawing</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location line="+52"/>
         <source>min(15, B/2)</source>
         <translation type="unfinished"></translation>
     </message>

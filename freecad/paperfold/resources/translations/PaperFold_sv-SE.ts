@@ -868,11 +868,31 @@
     </message>
     <message>
         <location line="+1"/>
+        <source>Folder with double end walls and plain tuck-in lid</source>
+        <translation>Vikask med dubbla gavlar och enkelt instickslock</translation>
+    </message>
+    <message>
+        <location line="+22"/>
+        <source>min(0.2 B, 30) for two tabs</source>
+        <translation>min(0,2 B; 30) för två flikar</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>Locking tabs per end</source>
+        <translation>Låsflikar per gavel</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>Locking tabs on each inner end panel: 1 (centred) or 2 (at a quarter of B from each wall)</source>
+        <translation>Låsflikar på varje inre gavelpanel: 1 (centrerad) eller 2 (en fjärdedel av B från varje vägg)</translation>
+    </message>
+    <message>
+        <location line="+3"/>
         <source>Folder with double front wall, eared end walls and tuck-in lid</source>
         <translation>Vikask med dubbel framvägg, gavlar med öron och instickslock</translation>
     </message>
     <message>
-        <location line="+1"/>
+        <location line="-26"/>
         <source>Inside length, along the lid&apos;s hinge</source>
         <translation>Invändig längd, längs lockets gångjärnsbigg</translation>
     </message>
@@ -887,27 +907,27 @@
         <translation>Läggs till L för bottnens längd mellan gavelbiggarna</translation>
     </message>
     <message>
-        <location line="+1"/>
+        <location line="+25"/>
         <source>T (single end walls)</source>
         <translation>T (enkla gavlar)</translation>
     </message>
     <message>
-        <location line="+1"/>
+        <location line="-23"/>
         <source>Added to B for the base width between the wall creases</source>
         <translation>Läggs till B för bottnens bredd mellan väggbiggarna</translation>
     </message>
     <message>
-        <location line="+1"/>
+        <location line="+24"/>
         <source>3T (double front wall)</source>
         <translation>3T (dubbel framvägg)</translation>
     </message>
     <message>
-        <location line="+1"/>
+        <location line="-23"/>
         <source>Added to H for the wall height</source>
         <translation>Läggs till H för vägghöjden</translation>
     </message>
     <message>
-        <location line="+1"/>
+        <location line="+24"/>
         <source>Front ear length</source>
         <translation>Främre örats längd</translation>
     </message>
@@ -947,12 +967,12 @@
         <translation>Djup på lockets sidoflikar</translation>
     </message>
     <message>
-        <location line="+1"/>
+        <location line="-25"/>
         <source>height - 2T</source>
         <translation>höjd - 2T</translation>
     </message>
     <message>
-        <location line="+1"/>
+        <location line="+26"/>
         <source>Lid flap radius (rear)</source>
         <translation>Lockflikens radie (bak)</translation>
     </message>
@@ -982,7 +1002,7 @@
         <translation>0,6 x fliklängd</translation>
     </message>
     <message>
-        <location line="+1"/>
+        <location line="-33"/>
         <source>Tuck flap length</source>
         <translation>Insticksflikens längd</translation>
     </message>
@@ -992,7 +1012,7 @@
         <translation>Djup på lockets främre insticksflik</translation>
     </message>
     <message>
-        <location line="+1"/>
+        <location line="+2"/>
         <source>Tuck corner radius</source>
         <translation>Insticksflikens hörnradie</translation>
     </message>
@@ -1002,22 +1022,22 @@
         <translation>Radie på insticksflikens två hörn</translation>
     </message>
     <message>
-        <location line="+1"/>
+        <location line="+30"/>
         <source>0.45 x tuck length</source>
         <translation>0,45 x instickslängd</translation>
     </message>
     <message>
-        <location line="+1"/>
+        <location line="-28"/>
         <source>Locking tabs</source>
         <translation>Låsflikar</translation>
     </message>
     <message>
-        <location line="+1"/>
+        <location line="+29"/>
         <source>The inner front panel locks into two slots in the base</source>
         <translation>Den inre frampanelen låses i två slitsar i bottnen</translation>
     </message>
     <message>
-        <location line="+1"/>
+        <location line="-27"/>
         <source>yes</source>
         <translation>ja</translation>
     </message>
@@ -1037,7 +1057,7 @@
         <translation>Bredd på varje låsflik</translation>
     </message>
     <message>
-        <location line="+1"/>
+        <location line="+25"/>
         <source>min(0.12 L, 40)</source>
         <translation>min(0,12 L; 40)</translation>
     </message>
@@ -1057,7 +1077,7 @@
         <translation>0,16 L</translation>
     </message>
     <message>
-        <location line="+1"/>
+        <location line="-24"/>
         <source>Arc samples</source>
         <translation>Punkter per båge</translation>
     </message>
@@ -1067,17 +1087,17 @@
         <translation>Punkter per båge i panelpolygonerna (skärkanterna behåller exakta bågar)</translation>
     </message>
     <message>
-        <location line="+1"/>
+        <location line="+24"/>
         <source>Folder with double end walls and tuck-in lid (mailer)</source>
         <translation>Vikask med dubbla gavlar och instickslock (postlåda)</translation>
     </message>
     <message>
-        <location line="+1"/>
+        <location line="-46"/>
         <source>5T (double end walls, 2.5T per end)</source>
         <translation>5T (dubbla gavlar, 2,5T per gavel)</translation>
     </message>
     <message>
-        <location line="+1"/>
+        <location line="+3"/>
         <source>Ear length</source>
         <translation>Örats längd</translation>
     </message>
@@ -1092,7 +1112,7 @@
         <translation>B/2 - T</translation>
     </message>
     <message>
-        <location line="+1"/>
+        <location line="+42"/>
         <source>0.5 x height</source>
         <translation>0,5 x höjd</translation>
     </message>
@@ -1112,12 +1132,12 @@
         <translation>0,35 x lockfliklängd</translation>
     </message>
     <message>
-        <location line="+1"/>
+        <location line="-39"/>
         <source>0.6 x tuck length</source>
         <translation>0,6 x instickslängd</translation>
     </message>
     <message>
-        <location line="+1"/>
+        <location line="+40"/>
         <source>Tuck ears</source>
         <translation>Insticksöron</translation>
     </message>
@@ -1157,17 +1177,17 @@
         <translation>min(räckvidd; instickslängd - T)</translation>
     </message>
     <message>
-        <location line="+1"/>
+        <location line="-45"/>
         <source>Inner end panels lock into slots in the base</source>
         <translation>De inre gavelpanelerna låses i slitsar i bottnen</translation>
     </message>
     <message>
-        <location line="+1"/>
+        <location line="+46"/>
         <source>min(0.3 B, 40)</source>
         <translation>min(0,3 B; 40)</translation>
     </message>
     <message>
-        <location line="+1"/>
+        <location line="+18"/>
         <source>Crash-lock bottom case</source>
         <translation>Låda med automatbotten (crash-lock)</translation>
     </message>
@@ -1587,7 +1607,92 @@
         <translation>Limflikens bredd</translation>
     </message>
     <message>
+        <location line="-67"/>
+        <source>Rigid box, body with lid and two end pieces</source>
+        <translation>Styv låda, stomme med lock och två gavelstycken</translation>
+    </message>
+    <message>
         <location line="+1"/>
+        <source>Inside length, between the end pieces</source>
+        <translation>Invändig längd, mellan gavelstyckena</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>Width W (inside)</source>
+        <translation>Bredd W (invändig)</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>Inside width, front wall to rear wall</source>
+        <translation>Invändig bredd, framvägg till bakvägg</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>Added to L for the body&apos;s length between the end creases</source>
+        <translation>Läggs till L för stommens längd mellan gavelbiggarna</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>3T (end piece inside the flaps)</source>
+        <translation>3T (gavelstycket innanför flikarna)</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>Added to W for the base width between the wall creases</source>
+        <translation>Läggs till W för bottnens bredd mellan väggbiggarna</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>End flap depth</source>
+        <translation>Gavelflikarnas djup</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>Depth of the body&apos;s end flaps, which lie outside the end pieces</source>
+        <translation>Djup på stommens gavelflikar, som ligger utanpå gavelstyckena</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>min(0.15 x wall height, 30)</source>
+        <translation>min(0,15 x vägghöjd; 30)</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>Front ledge depth</source>
+        <translation>Främre kantlistens djup</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>Depth of the front wall&apos;s strip that folds in under the lid</source>
+        <translation>Djup på framväggens remsa som viks in under locket</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>end flap depth</source>
+        <translation>gavelflikarnas djup</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>End ledge depth</source>
+        <translation>Gavelkantlistens djup</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>Depth of the end pieces&apos; strips that fold in under the lid</source>
+        <translation>Djup på gavelstyckenas remsor som viks in under locket</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>Gap between blanks</source>
+        <translation>Mellanrum mellan ämnena</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>Space between the body and the end pieces on the drawing</source>
+        <translation>Avstånd mellan stommen och gavelstyckena på ritningen</translation>
+    </message>
+    <message>
+        <location line="+52"/>
         <source>min(15, B/2)</source>
         <translation>min(15; B/2)</translation>
     </message>

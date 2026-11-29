@@ -65,12 +65,14 @@ from . import _slotted
 
 STYLE = "FEFCO 0427"
 NAME = "Folder with double end walls and tuck-in lid (mailer)"
+STYLE_0421 = "FEFCO 0421"
+NAME_0421 = "Folder with double end walls and plain tuck-in lid"
 
 FOLD_ANGLE = 90.0
 STAGES = ["body", "ears", "end", "rim", "inner", "lid_flaps", "lid"]
 
 
-def generate(
+def _build(
     length: float,
     width: float,
     height: float,
@@ -89,7 +91,9 @@ def generate(
     tuck_ear_radius: float | None = None,
     lock_tabs: str = "yes",
     lock_tab_width: float | None = None,
+    lock_tab_count: int = 1,
     arc_segments: int = 16,
+    _variant: str = "0427",
 ) -> FlatPattern:
     """Flat blank of a 0427 mailer from inside L x B x H.
 
@@ -123,6 +127,9 @@ def generate(
         slot in the base; ``"no"``: plain inner panels, no slots.
     lock_tab_width
         Width of each locking tab.
+    lock_tab_count
+        Locking tabs per inner end panel: 1 (centred) or 2 (centred at a
+        quarter of B from each wall, as FEFCO's 12th edition draws 0421).
     arc_segments
         Points per arc in panel polygons (cut edges keep exact arcs).
     """
@@ -132,6 +139,10 @@ def generate(
         raise ValueError("lock_tabs must be 'yes' or 'no'")
     if tuck_ears not in ("yes", "no"):
         raise ValueError("tuck_ears must be 'yes' or 'no'")
+    flaps = _variant == "0427"  # 0421: a plain lid, no side flaps
+    if int(lock_tab_count) not in (1, 2):
+        raise ValueError("lock_tab_count out of range")
+    ntab = int(lock_tab_count)
 
     def pick(v, default):
         return default if v is None else float(v)
@@ -150,7 +161,7 @@ def generate(
     Ed = Tl - g  # ear depth along the hinge
     Er = pick(tuck_ear_length, min(Ed, Bp - 3 * T))
     Rr = pick(tuck_ear_radius, min(Er, Ed))
-    wt = pick(lock_tab_width, min(0.3 * Bp, 40.0))
+    wt = pick(lock_tab_width, min(0.3 * Bp, 40.0) if ntab == 1 else min(0.2 * Bp, 30.0))
     tabs = lock_tabs == "yes"
 
     He = Hp - T  # outer end panel, base crease to rim
@@ -168,18 +179,21 @@ def generate(
     xT1 = xL1 + Tl
     xm = (xF1 + xB1) / 2
     fa, fb = xR1 + T, xL1 - T  # lid side flap hinge
-    sx0, sx1 = xm - wt / 2 - T / 2, xm + wt / 2 + T / 2  # slot
+    tab_x = [xm] if ntab == 1 else [xF1 + Bp / 4, xB1 - Bp / 4]  # tab centres
+    slots = [(t - wt / 2 - T / 2, t + wt / 2 + T / 2) for t in tab_x]
+    sx0, sx1 = slots[0][0], slots[-1][1]  # outermost slot edges
 
     checks = (
         ("allowances", min(Lp, Bp, Hp) > 0 and Hp > 3 * T),
         ("ear_length", 0 < El <= Bp / 2 - T / 2 + 1e-9),
-        ("lid_flap_length", 0 < Fl < Hp - T),
-        ("lid_flap_taper", 0 <= d < (fb - fa) / 2),
+        ("lid_flap_length", not flaps or 0 < Fl < Hp - T),
+        ("lid_flap_taper", not flaps or 0 <= d < (fb - fa) / 2),
         ("tuck_length", 0 < Tl < Hp - T / 2),
         ("tuck_corner_radius", 0 <= r <= Tl and 2 * r <= ty1 - ty0),
         ("tuck_ear_length", not ears or 0 < Er <= Bp - 2 * T),
         ("tuck_ear_radius", not ears or (Ed > 0 and 0 <= Rr <= min(Er, Ed) + 1e-9)),
-        ("lock_tab_width", not tabs or 0 < wt and sx1 - sx0 < Bp - 2 * c),
+        ("lock_tab_width", not tabs or (0 < wt and sx1 - sx0 < Bp - 2 * c
+                                        and (ntab == 1 or slots[0][1] < slots[1][0] - T))),
         ("length", ty1 - ty0 > 0 and Lp > 2 * Ds + T),
         ("arc_segments", arc_segments >= 1),
     )
@@ -198,9 +212,13 @@ def generate(
 
     # Base (first, so the fold preview keeps it put) ---------------------------
     if tabs:
-        base_poly = [(xF1, 0.0), (sx0, 0.0), (sx0, Ds), (sx1, Ds), (sx1, 0.0),
-                     (xB1, 0.0), (xB1, Lp), (sx1, Lp), (sx1, Lp - Ds), (sx0, Lp - Ds),
-                     (sx0, Lp), (xF1, Lp)]
+        base_poly = [(xF1, 0.0)]
+        for a, b in slots:
+            base_poly += [(a, 0.0), (a, Ds), (b, Ds), (b, 0.0)]
+        base_poly += [(xB1, 0.0), (xB1, Lp)]
+        for a, b in reversed(slots):
+            base_poly += [(b, Lp), (b, Lp - Ds), (a, Lp - Ds), (a, Lp)]
+        base_poly += [(xF1, Lp)]
     else:
         base_poly = rect(xF1, 0.0, xB1, Lp)
     panels.append(Panel("base", PanelKind.PANEL, base_poly, {"side": "base"}))
@@ -295,12 +313,14 @@ def generate(
         panels.append(Panel(outer, PanelKind.PANEL, box(a, 0.0, b, He),
                             {"side": end, "fold_stage": "end"}))
         if tabs:
-            crease((a, y0), (sx0, y0), EdgeRole.FLAP_CREASE, "base", outer)
-            crease((sx1, y0), (b, y0), EdgeRole.FLAP_CREASE, "base", outer)
-            cut((sx0, y0), (sx1, y0))
-            cut((sx0, y0), (sx0, Y(-Ds)))
-            cut((sx0, Y(-Ds)), (sx1, Y(-Ds)))
-            cut((sx1, Y(-Ds)), (sx1, y0))
+            xs = [a] + [v for ab in slots for v in ab] + [b]
+            for u, v in zip(xs[0::2], xs[1::2]):
+                crease((u, y0), (v, y0), EdgeRole.FLAP_CREASE, "base", outer)
+            for u, v in slots:
+                cut((u, y0), (v, y0))
+                cut((u, y0), (u, Y(-Ds)))
+                cut((u, Y(-Ds)), (v, Y(-Ds)))
+                cut((v, Y(-Ds)), (v, y0))
         else:
             crease((a, y0), (b, y0), EdgeRole.FLAP_CREASE, "base", outer)
         panels.append(Panel(rim, PanelKind.FLAP, box(a, He, b, He + 2 * T),
@@ -309,9 +329,11 @@ def generate(
         crease((a, Y(He)), (b, Y(He)), EdgeRole.FLAP_CREASE, outer, rim)
         vi = He + 2 * T + Hi
         if tabs:
-            ipoly = [(a, He + 2 * T), (b, He + 2 * T), (b, vi), (xm + wt / 2, vi),
-                     (xm + wt / 2, vi + Tt), (xm - wt / 2, vi + Tt), (xm - wt / 2, vi),
-                     (a, vi)]
+            ipoly = [(a, He + 2 * T), (b, He + 2 * T), (b, vi)]
+            for t in reversed(tab_x):
+                ipoly += [(t + wt / 2, vi), (t + wt / 2, vi + Tt), (t - wt / 2, vi + Tt),
+                          (t - wt / 2, vi)]
+            ipoly += [(a, vi)]
         else:
             ipoly = [(a, He + 2 * T), (b, He + 2 * T), (b, vi), (a, vi)]
         ipoly = [(x, Y(v)) for x, v in ipoly]
@@ -321,6 +343,8 @@ def generate(
                             {"side": end, "fold_stage": "inner", "lock_tab": tabs}))
         crease((a, Y(He + 2 * T)), (b, Y(He + 2 * T)), EdgeRole.FLAP_CREASE, rim, inner)
 
+        if not flaps:
+            continue
         nm = f"lid_flap_{end}"
         fpoly = [(fa, y0), (fb, y0), (fb - d, Y(Fl)), (fa + d, Y(Fl))]
         if s < 0:
@@ -341,11 +365,14 @@ def generate(
         pts = [(xF0, y0), (xF0 + 2 * T, y0), (xF0 + 2 * T, Y(El)), (xF1 - T, Y(El)),
                (xF1 - T, y0), (xF1 + c, y0), (xF1 + c, Y(vi))]
         if tabs:
-            pts += [(xm - wt / 2, Y(vi)), (xm - wt / 2, Y(vi + Tt)),
-                    (xm + wt / 2, Y(vi + Tt)), (xm + wt / 2, Y(vi))]
+            for t in tab_x:
+                pts += [(t - wt / 2, Y(vi)), (t - wt / 2, Y(vi + Tt)),
+                        (t + wt / 2, Y(vi + Tt)), (t + wt / 2, Y(vi))]
         pts += [(xB1 - c, Y(vi)), (xB1 - c, y0), (xB1 + T, y0), (xB1 + T, Y(El)),
-                (xR1 - 2 * T, Y(El)), (xR1 - 2 * T, y0), (fa, y0), (fa + d, Y(Fl)),
-                (fb - d, Y(Fl)), (fb, y0), (xL1, y0)]
+                (xR1 - 2 * T, Y(El)), (xR1 - 2 * T, y0)]
+        if flaps:
+            pts += [(fa, y0), (fa + d, Y(Fl)), (fb - d, Y(Fl)), (fb, y0)]
+        pts += [(xL1, y0)]
         return pts
 
     # each point is tagged with the segment that leaves it (None: a line)
@@ -398,11 +425,44 @@ def generate(
             "tuck_ear_radius": Rr,
             "lock_tabs": lock_tabs,
             "lock_tab_width": wt,
+            "lock_tab_count": ntab,
             "arc_segments": int(arc_segments),
         },
     }
+    if not flaps:
+        metadata["style"], metadata["name"] = STYLE_0421, NAME_0421
+        for k in ("flap_length", "flap_taper", "tuck_ear_length", "tuck_ear_radius"):
+            metadata["lid"].pop(k, None)
+        metadata["lid"]["tuck_ears"] = False
+        for k in ("lid_flap_length", "lid_flap_taper", "tuck_ears", "tuck_ear_length",
+                  "tuck_ear_radius"):
+            metadata["params"].pop(k)
+        metadata["unconfirmed"] = [u for u in metadata["unconfirmed"]
+                                   if not u.startswith("lid_flap")]
+        return FlatPattern(STYLE_0421, panels, edges, metadata)
     return FlatPattern(STYLE, panels, edges, metadata)
 
+
+def generate(*args, **kwargs) -> FlatPattern:
+    return _build(*args, **kwargs)
+
+
+LOCK_TAB_COUNT = Param("lock_tab_count", "Locking tabs per end", kind="int", default=1,
+                       minimum=1,
+                       tooltip="Locking tabs on each inner end panel: 1 (centred) or "
+                               "2 (at a quarter of B from each wall)")
+
+
+def _public_signature(fn, drop=()):
+    import inspect
+
+    sig = inspect.signature(fn)
+    return sig.replace(parameters=[p for p in sig.parameters.values()
+                                   if not p.name.startswith("_") and p.name not in drop])
+
+
+generate.__signature__ = _public_signature(_build)
+generate.__doc__ = _build.__doc__
 
 SCHEMA = StyleSchema(
     code=STYLE,
@@ -453,6 +513,7 @@ SCHEMA = StyleSchema(
         Param("lock_tab_width", "Locking tab width",
               tooltip="Width of each locking tab", auto="min(0.3 B, 40)",
               unconfirmed=True),
+        LOCK_TAB_COUNT,
         Param("arc_segments", "Arc samples", kind="int", default=16, minimum=1,
               tooltip="Points per arc in panel polygons (the cut edges keep "
                       "exact arcs)"),

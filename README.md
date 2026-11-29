@@ -4,11 +4,11 @@ A FreeCAD workbench (in progress) for parametric structural packaging
 dielines from the FEFCO (corrugated) and ECMA (folding carton) style codes.
 
 Status: milestones 1 to 6 of the plan in `CLAUDE.md`, milestone 7
-prepared but not submitted. The pure-Python geometry core has sixteen
+prepared but not submitted. The pure-Python geometry core has eighteen
 styles: FEFCO 0200, 0201, 0203 (slotted cases), 0301 (telescope box of
-two cornered trays), 0320 (full telescope, body and lid), 0409 and 0410 (wrap-arounds), 0426 and 0427 (die-cut
-folders with a tuck-in lid), 0711
-(crash-lock bottom) and ECMA A01.01.00.00 (sleeve), A20.20.01.01 and
+two cornered trays), 0320 (full telescope, body and lid), 0409 and 0410 (wrap-arounds), 0421, 0426 and 0427
+(die-cut folders with a tuck-in lid), 0601 (rigid box with two end
+pieces), 0711 (crash-lock bottom) and ECMA A01.01.00.00 (sleeve), A20.20.01.01 and
 A20.20.03.01 (straight and reverse tuck end cartons), A20.21.03.03 (tuck
 end carton with a hanging tab and euro slot), A60.20.00.03 (crash-lock bottom carton) and
 B40.20.00.00 (glued four-corner tray). In FreeCAD, the PaperFold
@@ -630,8 +630,10 @@ mountains.
 | FEFCO 0320 | Full telescope half slotted box | p. 36 | lid lands over the body, inside exact |
 | FEFCO 0409 | Wrap-around blank with front panel end flaps | p. 41 | inside exact, front flap glued outside, no interference |
 | FEFCO 0410 | Wrap-around blank | p. 41 | inside exact, front flap glued outside, no interference |
+| FEFCO 0421 | Folder with double end walls and plain tuck-in lid | FEFCO code 12th ed. (2022) p. 51 | inside exact, two tabs through two slots per end, no interference |
 | FEFCO 0426 | Folder with double front wall, eared end walls, tuck-in lid | p. 44 | inside exact, front ears between the front panels, no interference at all |
 | FEFCO 0427 | Folder with double end walls (mailer) | p. 44 | inside exact, tuck ears inside the lid flaps, no interference at all |
+| FEFCO 0601 | Rigid box, body with lid and two end pieces | 12th ed. p. 82 | inside exact, end pieces inside the flaps, ledges under the lid, no interference |
 | FEFCO 0711 | Crash-lock bottom case | p. 61 | inside exact; the L flaps' interlock is an expected overlap |
 | ECMA A01.01.00.00 | Sleeve | ECMA code p. 19, closures pp. 17 to 18 | inside exact, open both ends (inside length = H) |
 | ECMA A20.20.01.01 | Straight tuck end | ECMA code p. 24, coding p. 17 | both tucks land in panel 3 |
@@ -743,23 +745,40 @@ flaps, which is also why FEFCO draws them shorter), lid flap length
 reports the side flaps' "dust flap clearance" as -T/2: they run to the
 tuck crease beside the tuck, not behind it, and nothing overlaps.
 
-**0421** (not implemented): p. 43 read at 1200 dpi. Same family as 0427
-(double end walls with lock tabs, ears on the front and rear walls, plain
-lid with a small tuck). The outer end panel is wider at its base hinge,
-reaching about 1.5T to 2T past each side crease for roughly the lower half
-of its height, then steps back (a straight slant on the front side, a curve
-on the rear side) to about T to 2T inside the creases up to the rim; the
-ears' top edges slant to match. Read literally the wide part sits inside
-the front and rear walls' ends (walls and ears hinge on the end crease
-line), and the end crease is drawn running on across it, so the drawing
-does not settle how the corner is made; left open rather than guessed.
+**0421**: built from the FEFCO Code 12th edition (2022, p. 51, read at
+900 dpi), whose vector drawing settles what the 11th edition's (p. 43)
+left open: the end walls' edges run on the base's wall creases (no lugs),
+the inner end panel has two locking tabs into two slots, and the lid has
+no side flaps; otherwise the layout is 0427's (p. 53 of the same edition).
+So it is the 0427 builder without lid side flaps and tuck ears, with
+`lock_tab_count` 2 (tabs centred a quarter of B from each wall, read off
+the drawing; 0427 gained the same option, default 1). The tuck's cut
+corners are drawn as rounded corners. Unconfirmed: as 0427, tab width
+min(0.2 B, 30). Where to read it: the 12th edition is on a converter's
+site (kindermann-wellpappen.de, "2022-04-21_FEFCO Code_WEB_unprotected.pdf");
+not kept in the repository.
 
-**Not implemented, and why**: 0601 (p. 57; body flaps stitched to two
-separate end pieces, but the generic sketch does not show whether they lie
-outside or inside the end pieces, nor which way the end pieces' top strips
-fold); 0215 / 0216 (snap-lock "1-2-3" bottoms; no public source explains
-how the hooks and tongue lock, and vendor descriptions contradict each
-other).
+**0601**: from the 12th edition, p. 82 (blank at 600 dpi, 3D sketch at
+900 dpi), which settles the two questions the 11th edition left open: the
+near end is drawn as a three-sided frame with mitred corners round a
+recessed panel, so the body's end flaps lie outside the end pieces; and a
+horizontal band along the top of both end walls and the front wall shows
+the end pieces' strips and the front wall's strip folded inwards as
+ledges under the lid. Three blanks (body, two end pieces W x H with a
+45 degree cornered strip), assembled in the fold preview (`pieces`, stage
+`assemble` before the end flaps close). First principles: walls W + T
+apart, rear wall H + T, end pieces one caliper inside the flaps (body
+L + 3T), front ledge one caliper under the lid (front wall T lower), end
+ledges one more below; flaps start T from each corner crease and stop T
+short of the wall tops; the front ledge stops T short of each end
+(deviation: drawn full length). Unconfirmed: flap and ledge depths
+(min(0.15 x wall height, 30)). Negative controls: end piece in the flaps'
+plane, front ledge raised into the lid.
+
+**Not implemented, and why**: 0215 / 0216 (snap-lock "1-2-3" bottoms; no
+public source explains how the hooks and tongue lock, and vendor
+descriptions contradict each other; the 12th edition was not checked for
+them).
 
 **A20.20.01.01**: the reverse tuck generator with the bottom closure on
 panel 1 (former code A2320); same clearances and unconfirmed parameters.
