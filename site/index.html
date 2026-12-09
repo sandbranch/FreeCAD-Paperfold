@@ -1,0 +1,335 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>PaperFold for FreeCAD</title>
+<meta name="claude:search" content="The website of PaperFold, a free FreeCAD workbench that makes parametric packaging dielines from the FEFCO corrugated and ECMA folding carton style codes. It shows the 25 styles, the 3D fold preview with its structural check, DXF, SVG and CFF2 export, sheet layout, the specification sheet, the command line tool and how to install it. Dark kraft-brown bands with corrugated-board tan and crease-line blue accents, and FreeCAD renders of folding boxes on white sheets.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=Barlow:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+/* VOICE everyday: a maker's project site, exact about the codes and every number's source
+   IDEA a converter's die sheet: dark kraft bands, corrugated tan board, blue dashed crease lines, numbered plates
+   PICTURE two plates in the first screen: the flat blank in its task panel and the same box folded and checked
+   COLOUR kraft-ink brown ground for bands, white sheets for renders, corrugated tan support, crease-line blue accent
+   TYPE Barlow Condensed for titles, Barlow for text (shared with the Dome and Canopy sites)
+   LAYOUT title and key figures across the top, the two plates beneath; phone: title, plates stacked, figures */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#15181c);--ink:light-dark(#1b1e22,#e9e6e1);--mute:light-dark(#5b6068,#a7abb2);--band:#2a231d;--band2:#362d25;--bandink:#f3ede4;--wood:#cfa86f;--wood2:light-dark(#86561b,#dcb781);--glass:#7aa5ee;--rule:light-dark(#e2ddd5,#2c3036);--sheet:#ffffff}
+:root[data-theme=light]{color-scheme:light}
+:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:72px}
+body{margin:0;background:var(--bg);color:var(--ink);font:16.5px/1.6 Barlow,system-ui,sans-serif;overflow-x:clip}
+img{max-width:100%;display:block}
+a{color:var(--wood2)}
+h1,h2,h3{font-family:"Barlow Condensed",Barlow,sans-serif;font-weight:700;line-height:1.05;letter-spacing:-.01em;text-wrap:balance;margin:0}
+h1{font-size:clamp(40px,6vw,72px)}
+h2{font-size:clamp(32px,4vw,46px);margin-bottom:14px}
+h3{font-size:24px;margin:0 0 6px}
+p{margin:0 0 14px;max-width:68ch}
+.wrap{max-width:1240px;margin:0 auto}
+.band{padding:clamp(32px,5vw,72px) max(5vw,16px)}
+.dark{background:var(--band);color:var(--bandink)}
+.dark a{color:#e6c38f}
+.dark .mute{color:#bdb6ac}
+.mute{color:var(--mute)}
+nav{position:sticky;top:0;z-index:5;background:var(--band);color:var(--bandink);border-bottom:1px solid #45392e}
+nav .wrap{display:flex;flex-wrap:wrap;align-items:center;gap:4px 18px;padding:10px max(5vw,16px)}
+nav b{font:700 24px "Barlow Condensed",sans-serif;margin-right:auto;color:#fff}
+nav b span{color:var(--wood)}
+nav a{color:#ddd5ca;text-decoration:none;font-weight:500;padding:8px 0}
+nav a:hover,nav a:focus-visible{color:#fff;text-decoration:underline}
+.hero .lede{font-size:19px;max-width:60ch;color:#ded6cb;margin-top:16px}
+.top{display:grid;grid-template-columns:minmax(0,1.4fr) minmax(0,1fr);gap:28px;align-items:end}
+.figs{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px 22px}
+.figs div{border-top:2px solid var(--wood);padding-top:6px}
+.figs div:nth-child(2){border-top:2px dashed var(--glass)}
+.figs strong{display:block;font:700 34px/1 "Barlow Condensed",sans-serif;color:#fff;white-space:nowrap}
+.figs span{color:#bdb6ac;font-size:14.5px}
+.plates{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px;margin-top:34px}
+.plate{background:var(--sheet);border-radius:6px;overflow:hidden;color:#1b1e22}
+.plate img{width:100%;aspect-ratio:16/10;object-fit:cover}
+.plate p{margin:0;padding:10px 14px 12px;font-size:15px;max-width:none}
+.plate p b{font-family:"Barlow Condensed",sans-serif;font-size:19px;margin-right:6px;color:#7a4f1c}
+.btns{display:flex;flex-wrap:wrap;gap:12px;margin-top:22px}
+.btn{display:inline-flex;align-items:center;min-height:44px;padding:0 20px;border-radius:4px;background:var(--wood);color:#1b1e22 !important;font-weight:600;text-decoration:none}
+.btn.ghost{background:transparent;color:#f3ede4 !important;border:1.5px solid #75695c}
+.btn:focus-visible{outline:3px solid var(--glass);outline-offset:2px}
+.two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.25fr);gap:clamp(20px,4vw,48px);align-items:start}
+.grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px;margin-top:22px}
+.grid.pair{grid-template-columns:repeat(2,minmax(0,1fr))}
+figure{margin:0;background:var(--sheet);border:1px solid var(--rule);border-radius:6px;overflow:hidden}
+.dark figure{border-color:#45392e}
+figure img{width:100%;aspect-ratio:16/10;object-fit:cover}
+figure.nat img{aspect-ratio:auto;object-fit:contain}
+figure.tall img{max-height:560px;width:auto;margin:0 auto}
+figcaption{padding:9px 12px 11px;font-size:14.5px;line-height:1.45;color:#3c4148}
+figcaption b{color:#1b1e22}
+.stackfig{display:grid;gap:16px}
+.scroll{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-size:15px}
+th,td{text-align:left;padding:8px 10px;border-bottom:1px solid var(--rule);vertical-align:top}
+.dark th,.dark td{border-color:#4a3e33}
+th{font-weight:600;font-size:14px;color:var(--mute)}
+.dark th{color:#bdb6ac}
+td.n{text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}
+ul{padding-left:20px;margin:0 0 14px}
+li{margin-bottom:6px;max-width:70ch}
+code{font-size:.92em;background:light-dark(#f4eee4,#23272d);padding:1px 5px;border-radius:3px;overflow-wrap:anywhere}
+.dark code{background:#40352b}
+pre{background:#1b1e22;color:#e9e6e1;padding:14px 16px;border-radius:6px;overflow-x:auto;font-size:14px;line-height:1.5}
+.cols{columns:2 300px;column-gap:40px}
+.cols li{break-inside:avoid}
+.note{border-left:3px dashed var(--glass);padding:4px 0 4px 14px;color:var(--mute);font-size:15px}
+.dark .note{color:#bdb6ac}
+footer.dark{border-top:1px solid #45392e}
+footer .wrap{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.6fr);gap:28px}
+footer ul{list-style:none;padding:0}
+footer li{max-width:none}
+@media(max-width:900px){.top,.two,footer .wrap{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:600px){.plates,.grid,.grid.pair{grid-template-columns:minmax(0,1fr)}nav .wrap{gap:0 14px}nav a{font-size:15px}table{font-size:13px}th,td{padding:6px 4px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--rule)}.stack td{display:flex;justify-content:space-between;gap:12px;border:0;padding:3px 0;text-align:right}.stack td::before{content:attr(data-l);text-align:left;color:var(--mute);flex:none;max-width:45%}.dark .stack td::before{color:#bdb6ac}}
+</style>
+</head>
+<body>
+<nav><div class="wrap"><b>PaperFold <span>for FreeCAD</span></b><a href="#styles">Styles</a><a href="#fold">Fold check</a><a href="#production">Production</a><a href="#cli">Command line</a><a href="#install">Install</a><a href="https://github.com/sandbranch/FreeCAD-Paperfold">GitHub</a></div></nav>
+
+<header class="band dark hero"><div class="wrap">
+  <div class="top">
+    <div>
+      <h1>Box dielines from the FEFCO and ECMA codes</h1>
+      <p class="lede">A free FreeCAD workbench for structural packaging. Pick a corrugated case or a folding carton by its code, type the sizes the way that code gives them, and get the cut, crease and perforation lines as parametric sketches. Fold it into 3D to check the closed box, nest it on a sheet, and export the dieline for the die maker.</p>
+      <div class="btns"><a class="btn" href="#install">Install it</a><a class="btn ghost" href="https://github.com/sandbranch/FreeCAD-Paperfold">Source on GitHub</a></div>
+    </div>
+    <div class="figs">
+      <div><strong>25 styles</strong><span>15 FEFCO corrugated, 10 ECMA folding carton</span></div>
+      <div><strong>DXF, SVG, CFF2</strong><span>layered dielines in true mm, read back to check</span></div>
+      <div><strong>100,000</strong><span>random boxes in the robustness sweep, none bad</span></div>
+      <div><strong>LGPL-2.1</strong><span>free to use, change and share</span></div>
+    </div>
+  </div>
+  <div class="plates">
+    <div class="plate"><img src="img/task_panel.jpg" alt="FreeCAD with the PaperFold task panel open and the flat blank of a FEFCO 0201 case drawn with solid cut lines and blue dashed creases"><p><b>1</b>The blank: a FEFCO 0201 case redrawn as you type its inside sizes.</p></div>
+    <div class="plate"><img src="img/fold_preview.jpg" alt="The same FEFCO 0201 folded shut in FreeCAD, with the structural check report ending in check OK"><p><b>2</b>Folded and checked: inside sizes, joint, flap gaps and interference.</p></div>
+  </div>
+</div></header>
+
+<section class="band" id="styles"><div class="wrap">
+  <div class="two">
+    <div>
+      <h2>25 styles, each read from its code</h2>
+      <p><b>New box</b> opens a task panel with a style dropdown and a <b>style browser</b>: a thumbnail of every style's blank, drawn by the generators themselves. FEFCO styles take the <i>inside</i> length, width and height and the board caliper T; ECMA styles take A x B x H <i>crease centre to crease centre</i>, or inside sizes if you measure the product.</p>
+      <p>The Advanced section holds every other parameter. An <b>auto</b> box means the value is derived, and its field shows the value used. A <code>*</code> marks a default that no published source backs, so you know which numbers to check with your converter.</p>
+      <p>Two editions of the FEFCO code were read (11th, 2007, and 12th, 2022); the 12th is the default wherever they differ, and <code>Edition</code> "2007" gives the older blank. Every style module's docstring says which numbers come from the drawing, which are first-principles geometry and which are unconfirmed.</p>
+      <p class="note">Styles are written from the FEFCO and ECMA codes and from geometry. No dimensions or drawings were taken from pattern books.</p>
+    </div>
+    <figure class="nat tall"><img src="img/style_browser.jpg" alt="The style browser in the task panel: thumbnails of FEFCO 0410, 0421, 0426 and 0427 blanks, with 0427 selected and its inside dimensions below" loading="lazy"><figcaption><b>The style browser.</b> Click a thumbnail to switch style; the blank's size and line counts are shown below.</figcaption></figure>
+  </div>
+  <div class="scroll" style="margin-top:28px"><table class="stack">
+    <thead><tr><th>Code</th><th>Style</th><th>Read from</th></tr></thead>
+    <tbody>
+      <tr><td data-l="Code">FEFCO 0200</td><td data-l="Style">Half slotted container</td><td data-l="Read from">12th ed. p. 18; 11th p. 26</td></tr>
+      <tr><td data-l="Code">FEFCO 0201</td><td data-l="Style">Regular slotted container</td><td data-l="Read from">12th p. 18; 11th p. 26; converter tables</td></tr>
+      <tr><td data-l="Code">FEFCO 0203</td><td data-l="Style">Full overlap container</td><td data-l="Read from">12th p. 19; 11th p. 27</td></tr>
+      <tr><td data-l="Code">FEFCO 0215</td><td data-l="Style">Slotted case, tuck-in lid, snap-lock bottom</td><td data-l="Read from">12th p. 22</td></tr>
+      <tr><td data-l="Code">FEFCO 0216</td><td data-l="Style">Slotted case with a snap-lock bottom</td><td data-l="Read from">12th p. 23</td></tr>
+      <tr><td data-l="Code">FEFCO 0301</td><td data-l="Style">Telescope box, tray and lid with corner flaps</td><td data-l="Read from">12th p. 32; 11th p. 33</td></tr>
+      <tr><td data-l="Code">FEFCO 0320</td><td data-l="Style">Full telescope half slotted box</td><td data-l="Read from">12th p. 36; 11th p. 36</td></tr>
+      <tr><td data-l="Code">FEFCO 0409</td><td data-l="Style">Wrap-around blank with front panel end flaps</td><td data-l="Read from">12th p. 47; 11th p. 41</td></tr>
+      <tr><td data-l="Code">FEFCO 0410</td><td data-l="Style">Wrap-around blank</td><td data-l="Read from">12th p. 48; 11th p. 41</td></tr>
+      <tr><td data-l="Code">FEFCO 0421</td><td data-l="Style">Folder with double end walls and plain tuck-in lid</td><td data-l="Read from">12th p. 51</td></tr>
+      <tr><td data-l="Code">FEFCO 0426</td><td data-l="Style">Folder with double front wall, eared end walls, tuck-in lid</td><td data-l="Read from">12th p. 53; 11th p. 44</td></tr>
+      <tr><td data-l="Code">FEFCO 0427</td><td data-l="Style">Folder with double end walls (mailer)</td><td data-l="Read from">12th p. 53; 11th p. 44</td></tr>
+      <tr><td data-l="Code">FEFCO 0427.1</td><td data-l="Style">Two-piece folder with double end walls and tuck-in lid</td><td data-l="Read from">12th p. 53, vector paths</td></tr>
+      <tr><td data-l="Code">FEFCO 0601</td><td data-l="Style">Rigid box, body with lid and two end pieces</td><td data-l="Read from">12th p. 82; 11th p. 57</td></tr>
+      <tr><td data-l="Code">FEFCO 0711</td><td data-l="Style">Crash-lock bottom case</td><td data-l="Read from">12th p. 92; 11th p. 61</td></tr>
+      <tr><td data-l="Code">ECMA A01.01.00.00</td><td data-l="Style">Sleeve</td><td data-l="Read from">ECMA code p. 19</td></tr>
+      <tr><td data-l="Code">ECMA A10.10.03.03</td><td data-l="Style">Seal end carton, full overlapping flaps</td><td data-l="Read from">p. 20</td></tr>
+      <tr><td data-l="Code">ECMA A20.20.01.01</td><td data-l="Style">Straight tuck end</td><td data-l="Read from">p. 24</td></tr>
+      <tr><td data-l="Code">ECMA A20.20.03.01</td><td data-l="Style">Reverse tuck end</td><td data-l="Read from">pp. 6 to 8, 17, 25</td></tr>
+      <tr><td data-l="Code">ECMA A20.21.03.03</td><td data-l="Style">Tuck end with hanging tab (euro slot)</td><td data-l="Read from">p. 25</td></tr>
+      <tr><td data-l="Code">ECMA A55.20.01.03</td><td data-l="Style">Snap lock bottom carton, tuck top</td><td data-l="Read from">p. 27</td></tr>
+      <tr><td data-l="Code">ECMA A60.20.00.03</td><td data-l="Style">Crash-lock bottom carton, tuck top</td><td data-l="Read from">p. 29</td></tr>
+      <tr><td data-l="Code">ECMA B20.01.00.50</td><td data-l="Style">Tray with nib-locked fold-over ends and tuck-in lid</td><td data-l="Read from">p. 39, vector paths</td></tr>
+      <tr><td data-l="Code">ECMA B40.20.00.00</td><td data-l="Style">Glued four-corner tray</td><td data-l="Read from">p. 41</td></tr>
+      <tr><td data-l="Code">ECMA B40.22.00.61</td><td data-l="Style">Collapsible glued tray with hinged cover tray</td><td data-l="Read from">p. 42, vector paths</td></tr>
+    </tbody>
+  </table></div>
+</div></section>
+
+<section class="band dark"><div class="wrap">
+  <h2>Folded in FreeCAD</h2>
+  <p>Every style folds in the preview, one solid per panel at the board's thickness: walls in paper colour, flaps darker, joint tabs blue. These are the test renders, half folded unless noted.</p>
+  <div class="grid">
+    <figure><img src="img/fold_04271.jpg" alt="FEFCO 0427.1 half folded: the body with its double end walls and the separate lid piece with rounded side flaps" loading="lazy"><figcaption><b>FEFCO 0427.1.</b> Two pieces; the end walls hold the lid piece on, nothing glued.</figcaption></figure>
+    <figure><img src="img/fold_0711.jpg" alt="FEFCO 0711 half folded, showing the crash-lock bottom flaps with their diagonal creases and notches" loading="lazy"><figcaption><b>FEFCO 0711.</b> Crash-lock bottom with the cut details from the 12th edition.</figcaption></figure>
+    <figure><img src="img/fold_0601.jpg" alt="FEFCO 0601 half folded: the rigid box body with its walls rising and an end piece beside it" loading="lazy"><figcaption><b>FEFCO 0601.</b> Rigid box: body, lid and two separate end pieces.</figcaption></figure>
+    <figure><img src="img/fold_b20.jpg" alt="ECMA B20.01.00.50 tray half folded, the lid standing up and the fold-over end walls rising" loading="lazy"><figcaption><b>ECMA B20.01.00.50.</b> Fold-over ends locked by nibs in slots in the base.</figcaption></figure>
+    <figure><img src="img/fold_b40_22.jpg" alt="ECMA B40.22.00.61 half folded, with blue glue squares on the wall ends and diagonal creases on the end walls" loading="lazy"><figcaption><b>ECMA B40.22.00.61.</b> Collapsible tray, its cover's end walls folding on diagonals.</figcaption></figure>
+    <figure><img src="img/fold_a20_21.jpg" alt="ECMA A20.21.03.03 carton fully closed, with the hanging tab standing out from the top" loading="lazy"><figcaption><b>ECMA A20.21.03.03.</b> Closed; the double hanging tab clears the lid.</figcaption></figure>
+  </div>
+</div></section>
+
+<section class="band" id="fold"><div class="wrap">
+  <div class="two">
+    <div>
+      <h2>Fold preview and structural check</h2>
+      <p><b>Fold preview</b> adds a fold object linked to the box, with a slider from flat to closed. The creases form a graph of panels; a spanning tree from the first wall carries the motion, and a crease that closes a loop must agree with the tree once folded. Creases hinge the boards' mid-planes, which is what both dimension conventions assume; flaps that stack are offset through the thickness.</p>
+      <p>With <b>Sequential</b> on, the creases fold in the order a packer closes a case: walls, glued joint, minor flaps, tucks, major flaps.</p>
+      <p>At 100 % the check reports the inside size, the gap and glued overlap at the manufacturer's joint, gaps between flaps that meet, where tucks land, and the OCCT common volume of every pair of panels not joined by a crease. Overlaps that real board makes on purpose (an inside glue tab, a crash-lock interlock) are listed as <b>expected</b> with the reason; anything else makes the last line <code>check: PROBLEMS</code>.</p>
+      <p>The same check runs in pure Python by clipping convex prisms, and agrees with OCCT. It found two generator bugs early on: an outside joint tab drawn as a mountain crease, and ECMA dust flaps running T/2 into the tuck.</p>
+    </div>
+    <div class="stackfig">
+      <figure class="nat"><img src="img/dieline_0427.jpg" alt="The flat blank of a FEFCO 0427 mailer: double end walls with lock slots, ears, lid flaps and a tuck with rounded ears" loading="lazy" style="max-height:440px;width:auto;margin:0 auto"><figcaption><b>FEFCO 0427 mailer.</b> The blank, with the tuck ears FEFCO draws.</figcaption></figure>
+    </div>
+  </div>
+  <div class="grid pair">
+    <figure class="nat"><img src="img/fold_0427.jpg" alt="The FEFCO 0427 mailer at 0, 50 and 100 percent folded" loading="lazy"><figcaption><b>0427 at 0, 50 and 100 %.</b> The tuck ears go inside the lid side flaps.</figcaption></figure>
+    <figure class="nat"><img src="img/fold_0320.jpg" alt="FEFCO 0320 telescope box: body and lid blanks flat, both folded, then the lid placed over the body" loading="lazy"><figcaption><b>FEFCO 0320.</b> Body and lid fold, then the lid is placed over the body.</figcaption></figure>
+  </div>
+  <h3 style="margin-top:36px">Measured on the defaults</h3>
+  <div class="scroll"><table class="stack">
+    <thead><tr><th>Measure</th><th>FEFCO 0201, 300 x 200 x 150, T 4</th><th>ECMA reverse tuck, 60 x 30 x 120 inside, T 0.5</th></tr></thead>
+    <tbody>
+      <tr><td data-l="Measure">Inside L x H x B</td><td data-l="FEFCO 0201">300.00 x 150.00 x 200.00</td><td data-l="ECMA">60.00 x 120.00 x 30.00</td></tr>
+      <tr><td data-l="Measure">Manufacturer's joint</td><td data-l="FEFCO 0201">gap 3.00, glued overlap 29.00</td><td data-l="ECMA">gap 0.50, glued overlap 14.50</td></tr>
+      <tr><td data-l="Measure">Flaps meeting</td><td data-l="FEFCO 0201">outer flaps gap 0.00</td><td data-l="ECMA">dust flaps 1.50 apart</td></tr>
+      <tr><td data-l="Measure">Unexpected interference</td><td data-l="FEFCO 0201">none</td><td data-l="ECMA">none</td></tr>
+      <tr><td data-l="Measure">Expected overlap</td><td data-l="FEFCO 0201">inside joint tab under the inner flaps, 60.0 mm³ each</td><td data-l="ECMA">glue flap under a dust flap, 0.008 mm³</td></tr>
+    </tbody>
+  </table></div>
+  <p class="mute" style="margin-top:12px">Sizes in mm. Every default for 0201 and the ECMA reverse tuck end is listed in the README with its source, or marked unconfirmed.</p>
+</div></section>
+
+<section class="band dark" id="production"><div class="wrap">
+  <h2>Files a die maker can use</h2>
+  <div class="two">
+    <div>
+      <p><b>Export dieline</b> writes the selected box or sheet layout. FEFCO blanks are drawn from the inside of the box and ECMA blanks printed side up, as each code draws them; <code>face</code> mirrors to the other side, and both files say which face they show.</p>
+      <ul>
+        <li><b>DXF R12</b> (ASCII, true arcs, mm), read back with ezdxf, FreeCAD's own DXF importer and Inkscape.</li>
+        <li><b>SVG</b> in mm, one Inkscape layer per line type, each cut loop as one closed path.</li>
+        <li><b>CFF2</b>, the format die makers exchange: cut 1, crease 2, perforation 3, written from the 1998 specification and read back field by field with an independent reader (Aspose.CAD).</li>
+      </ul>
+      <p><b>Grain and flutes:</b> set ECMA's MD or FEFCO's flute direction and a grey double arrow appears on the blank and in every export; the sheet layout then will not turn the blank.</p>
+    </div>
+    <div class="scroll"><table class="stack">
+      <thead><tr><th>Lines</th><th>Default layer</th><th>"simple"</th><th>Linetype</th></tr></thead>
+      <tbody>
+        <tr><td data-l="Lines">Cut, outline and slots</td><td data-l="Layer"><code>CUT</code></td><td data-l="Simple"><code>CUT</code></td><td data-l="Linetype">continuous</td></tr>
+        <tr><td data-l="Lines">Valley crease</td><td data-l="Layer"><code>CREASE_VALLEY</code></td><td data-l="Simple"><code>CREASE</code></td><td data-l="Linetype">dashed, blue</td></tr>
+        <tr><td data-l="Lines">Mountain crease</td><td data-l="Layer"><code>CREASE_MOUNTAIN</code></td><td data-l="Simple"><code>CREASE</code></td><td data-l="Linetype">dash-dot, red</td></tr>
+        <tr><td data-l="Lines">Perforation</td><td data-l="Layer"><code>PERF</code></td><td data-l="Simple"><code>PERF</code></td><td data-l="Linetype">dotted, green</td></tr>
+      </tbody>
+    </table>
+    <p class="mute" style="margin-top:12px">No standard for packaging layer names was found, so each layer is named for what is on it and any name can be remapped.</p></div>
+  </div>
+</div></section>
+
+<section class="band"><div class="wrap">
+  <div class="two">
+    <div>
+      <h2>Sheet layout</h2>
+      <p><b>Sheet layout</b> places as many copies of a blank as fit on a sheet and reports count and yield live. Copies are spaced from the real outline, not the bounding box, so staggered rows sink into the notches of the row below. Head-to-tail pairs turn every second blank by 180 degrees to nest flaps into flaps, and <b>common line</b> lets neighbours share a cut and reports the knife length saved.</p>
+      <p>Measured: a FEFCO 0427 mailer, 200 x 150 x 60, T 3, on 1600 x 1200 with common line gives 6 blanks either way, but the yield on the used area rises from 73.7 % to 80.4 % with pairs. An ECMA reverse tuck end on 700 x 500 gives 6 blanks, and common line saves 443 mm of knife.</p>
+    </div>
+    <figure class="nat"><img src="img/sheet_layout.jpg" alt="FEFCO 0427 mailer blanks laid out on a sheet in head-to-tail pairs, sharing cut lines" loading="lazy"><figcaption><b>Head to tail, common line.</b> FEFCO 0427 blanks nested on one sheet.</figcaption></figure>
+  </div>
+  <div class="two" style="margin-top:40px">
+    <div>
+      <h2>Specification sheet</h2>
+      <p><b>Specification sheet</b> saves a PDF or SVG for the customer and production: the blank to a standard scale with its line types, chain dimensions between every crease, the overall size, a line legend, the grain or flute arrow, notes on unconfirmed defaults, and a title block with the style, box size, board, blank area, rule lengths, customer, job and drawing number.</p>
+      <p>The sheet is A3 at the largest standard scale from 1:1 to 1:50 that fits, or A4 to A0 by choice. The PDF is written directly in pure Python (vector lines, standard Helvetica), so it works headless where FreeCAD's TechDraw PDF export cannot.</p>
+      <figure class="nat" style="max-width:420px"><img src="img/layout_panel.jpg" alt="The sheet layout task panel: sheet size, gutter, margin, common line and head to tail options, with the count and yield below" loading="lazy"><figcaption><b>The layout panel.</b> 4 blanks, 80.4 % of the used area.</figcaption></figure>
+    </div>
+    <figure class="nat"><img src="img/spec_sheet.jpg" alt="An A3 specification sheet of a FEFCO 0426 with chain dimensions, a line legend, notes and a title block" loading="lazy"><figcaption><b>FEFCO 0426 on A3 at 1:5.</b> Dimensions, legend, notes and title block.</figcaption></figure>
+  </div>
+</div></section>
+
+<section class="band dark" id="cli"><div class="wrap two">
+  <div>
+    <h2>Without FreeCAD too</h2>
+    <p>The geometry core, the exporters, the fold check and the sheet layout are pure Python with no dependencies, so they run on their own. <code>pip install .</code> from the checkout adds the <code>paperfold</code> command; <code>--json</code> gives machine-readable output and <code>--lang sv</code> writes in Swedish.</p>
+    <pre>paperfold styles
+paperfold info 0427 300 200 100 3 -p lock_tabs=no
+paperfold export 0201 300 200 150 4 -o rsc.dxf
+paperfold check 0320 300 200 150 4
+paperfold layout 0427 200 150 60 3 --sheet 1600x1200 --common-line -o sheet.dxf
+paperfold spec 0426 300 200 100 3 -o spec.pdf --board "C flute"
+paperfold catalogue -o styles.pdf</pre>
+    <p class="mute"><code>check</code> exits with status 1 on PROBLEMS; errors exit with 2. <code>catalogue</code> writes one A4 page per style with its blank and every resolved parameter.</p>
+  </div>
+  <div>
+    <h3>In Swedish, and kind to old files</h3>
+    <p>The workbench follows FreeCAD's language setting and ships a Swedish translation of 1003 texts: commands, panels, style names, every field and tooltip, the check report, errors, the specification sheet and the notes in export files.</p>
+    <figure><img src="img/panel_sv.jpg" alt="FreeCAD in Swedish with the PaperFold task panel showing FEFCO 0201 as Amerikanerlåda and its fields in Swedish" loading="lazy"><figcaption><b>Svenska.</b> The task panel and style browser with FreeCAD set to Swedish.</figcaption></figure>
+    <p style="margin-top:14px">A document saved by an older version reopens with the blanks it was saved with: tested on 340 boxes saved by ten older commits, every blank unchanged edge for edge.</p>
+  </div>
+</div></section>
+
+<section class="band" id="install"><div class="wrap two">
+  <div>
+    <h2>Install and use</h2>
+    <p>Link or copy the repository folder into FreeCAD's <code>Mod</code> directory, restart FreeCAD and pick the <b>PaperFold</b> workbench. Tested on FreeCAD 1.1.4. The Addon Manager manifest is prepared but not yet submitted to the index.</p>
+    <pre>git clone https://github.com/sandbranch/FreeCAD-Paperfold.git</pre>
+    <p>The box is parametric: style, length, width, height, board thickness and every option are properties, so they can be edited in the property editor or bound to a spreadsheet, and the blank and fold preview follow on recompute.</p>
+  </div>
+  <div>
+    <h3>Commands</h3>
+    <ul>
+      <li><b>New box</b>: the task panel, style browser and live blank.</li>
+      <li><b>Edit box</b> (or double click the box).</li>
+      <li><b>Fold preview</b>: flat to closed, and the structural check at 100 %.</li>
+      <li><b>Sheet layout...</b>: step and repeat, count, yield and knife length.</li>
+      <li><b>Export dieline...</b>: DXF, SVG or CFF2.</li>
+      <li><b>Specification sheet...</b>: a dimensioned PDF or SVG.</li>
+    </ul>
+    <p class="mute">From the Python console: <code>make_parametric_box("0201", 300, 200, 150, 4)</code> and <code>make_fold_preview(box)</code>.</p>
+  </div>
+</div></section>
+
+<section class="band dark"><div class="wrap two">
+  <div>
+    <h2>Checked, not assumed</h2>
+    <ul>
+      <li>1061 pytest tests pass (run 2026-12-09), with negative controls that show each check can fail.</li>
+      <li>A robustness sweep over every style with random sizes and boards from 0.05 to 15 mm: each case is either refused with a clear error or gives valid geometry and a passing fold check. 100,000 cases, no bad one.</li>
+      <li>CI on GitHub runs pytest and the official FreeCAD 1.1.4 AppImage: seven headless and six GUI checks, one of them with FreeCAD in Swedish.</li>
+      <li>Exported files read back with ezdxf, FreeCAD, Inkscape and Aspose.CAD; the PDF with <code>pdftotext</code> and <code>qpdf --check</code>.</li>
+      <li>Every step under 0.26 s per style in FreeCAD 1.1.4, timed.</li>
+    </ul>
+  </div>
+  <div>
+    <h2>Not done yet</h2>
+    <ul>
+      <li>About 200 FEFCO styles exist; 25 styles are built.</li>
+      <li>Several proportions are unconfirmed defaults, marked <code>*</code>: check them with your converter.</li>
+      <li>The fold check runs only at 100 %, not partway; panel solids use sampled arcs.</li>
+      <li>No free-form nesting: copies sit on a lattice, at 0 or 90 degrees plus the 180 degree pair.</li>
+      <li>The task panel takes mm only; the properties take expressions.</li>
+      <li>Not submitted to the Addon Manager index yet.</li>
+      <li>Out of scope: plastics packaging, print artwork and photoreal rendering.</li>
+    </ul>
+  </div>
+</div></section>
+
+<footer class="band dark"><div class="wrap">
+  <div>
+    <h3>PaperFold for FreeCAD</h3>
+    <p class="mute">LGPL-2.1-or-later. Source, issues and documentation on <a href="https://github.com/sandbranch/FreeCAD-Paperfold">GitHub</a>.</p>
+  </div>
+  <div>
+    <h3>The workbench family by sandbranch</h3>
+    <ul class="mute">
+      <li><a href="https://sandbranch.github.io/FreeCAD-Dome/">Dome</a>: geodesic dome frameworks and timber dome houses.</li>
+      <li><a href="https://sandbranch.github.io/FreeCAD-Canopy/">Canopy</a>: treehouse platforms and tree houses among one to four trees.</li>
+      <li><a href="https://sandbranch.github.io/FreeCAD-Mortise/">Mortise</a>: timber framing with parametric mortise and tenon joints.</li>
+      <li><a href="https://sandbranch.github.io/FreeCAD-Knut/">Knut</a>: stacked log walls with corner notches and grooves cut automatically.</li>
+      <li><a href="https://sandbranch.github.io/FreeCAD-Freehand/">Freehand</a>: shape a solid directly, starting with Push/Pull on any face.</li>
+      <li><a href="https://sandbranch.github.io/FreeCAD-Formrelax/">Formrelax</a>: form finding by dynamic relaxation for chains, cable nets and membranes.</li>
+      <li><b>PaperFold</b>: FEFCO and ECMA packaging dielines (this site).</li>
+      <li><a href="https://sandbranch.github.io/FreeCAD-Snapcheck/">Snapcheck</a>: a macro that checks a snap-fit joint against plastic strain limits.</li>
+    </ul>
+  </div>
+</div></footer>
+</body>
+</html>
